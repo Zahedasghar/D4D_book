@@ -1,0 +1,209 @@
+/*-- scss:defaults --*/
+
+// Fonts
+$font-family-sans-serif: "Source Sans Pro", system-ui, -apple-system, sans-serif;
+$font-family-monospace: "Fira Code", "Courier New", monospace;
+
+// Colors - Pakistan-inspired palette
+$green: #01411C;        // Pakistan flag green
+$white: #FFFFFF;        // Pakistan flag white
+$primary: #01411C;
+$secondary: #2E7D32;
+$link-color: #1565C0;
+
+// Callout colors
+$callout-color-note: #0288D1;
+$callout-color-tip: #388E3C;
+$callout-color-warning: #F57C00;
+$callout-color-important: #D32F2F;
+
+// Code blocks
+$code-block-bg: #F5F5F5;
+$code-color: #263238;
+
+/*-- scss:rules --*/
+
+// Body and typography
+body {
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+// Headings
+h1, h2, h3, h4, h5, h6 {
+  color: $primary;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  border-bottom: 3px solid $primary;
+  padding-bottom: 0.5rem;
+}
+
+h2 {
+  border-bottom: 1px solid lighten($primary, 50%);
+  padding-bottom: 0.3rem;
+}
+
+// Links
+a {
+  color: $link-color;
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Code blocks
+pre {
+  background-color: $code-block-bg;
+  border: 1px solid #E0E0E0;
+  border-radius: 4px;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+code {
+  background-color: lighten($code-block-bg, 2%);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+// Inline code
+:not(pre) > code {
+  color: $code-color;
+  background-color: #F0F0F0;
+}
+
+// Tables
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5rem 0;
+}
+
+th {
+  background-color: $primary;
+  color: white;
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #E0E0E0;
+}
+
+tr:hover {
+  background-color: #F5F5F5;
+}
+
+// Callouts
+.callout {
+  border-radius: 4px;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  border-left: 4px solid;
+}
+
+.callout-note {
+  background-color: lighten($callout-color-note, 50%);
+  border-left-color: $callout-color-note;
+}
+
+.callout-tip {
+  background-color: lighten($callout-color-tip, 50%);
+  border-left-color: $callout-color-tip;
+}
+
+.callout-warning {
+  background-color: lighten($callout-color-warning, 50%);
+  border-left-color: $callout-color-warning;
+}
+
+.callout-important {
+  background-color: lighten($callout-color-important, 50%);
+  border-left-color: $callout-color-important;
+}
+
+// Blockquotes
+blockquote {
+  border-left: 4px solid $secondary;
+  padding-left: 1rem;
+  margin-left: 0;
+  font-style: italic;
+  color: #424242;
+}
+
+// Sidebar
+.sidebar-navigation {
+  font-size: 0.95rem;
+}
+
+// Chapter navigation
+.nav-footer {
+  border-top: 2px solid $primary;
+  padding-top: 1rem;
+}
+
+// Figures
+figure {
+  text-align: center;
+  margin: 2rem 0;
+}
+
+figcaption {
+  font-style: italic;
+  color: #616161;
+  margin-top: 0.5rem;
+}
+
+// Pakistan flag colors accent (optional decorative element)
+.pk-flag-accent {
+  border-left: 8px solid $green;
+  border-right: 8px solid $white;
+  padding-left: 1rem;
+}
+
+// Exercise sections
+.exercise {
+  background-color: #E8F5E9;
+  border-left: 4px solid #4CAF50;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  border-radius: 4px;
+}
+
+// Solutions
+details {
+  background-color: #FFF9C4;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 4px;
+  border: 1px solid #FBC02D;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #F57F17;
+  &:hover {
+    color: #F9A825;
+  }
+}
+
+// Print styles
+@media print {
+  .sidebar-navigation,
+  .nav-footer {
+    display: none;
+  }
+  
+  pre, code {
+    border: 1px solid #E0E0E0;
+  }
+}

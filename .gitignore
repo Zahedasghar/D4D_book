@@ -1,0 +1,15 @@
+# Quarto
+/.quarto/
+r_pakistan_book/.quarto/
+**/_book/
+*_files/
+
+# R
+.Rproj.user/
+.Rhistory
+.Ruserdata
+# NOTE: not ignoring *.RData globally since data/pkir.RData is a tracked data file
+
+# OS
+.DS_Store
+Thumbs.db
