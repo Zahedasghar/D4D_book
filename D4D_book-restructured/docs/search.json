@@ -107,7 +107,7 @@
     "href": "01-why-r.html#what-r-is-not-good-at",
     "title": "1  Why R?",
     "section": "\n1.4 What R is not good at",
-    "text": "1.4 What R is not good at\nBeing honest about this saves frustration later:\n\n\nIt is not a spreadsheet. You do not click on cells. Looking at data is something you ask for, not something that is always in front of you. This is the single biggest adjustment for Excel users.\n\nIt is not fast to learn on day one. The first week is slower than Excel. The tenth week is not close.\n\nIt is not ideal for very large data. Anything up to a few million rows is comfortable on a normal laptop. Beyond that you want a database, though R can talk to one.\n\nError messages can be cryptic. ?sec-troubleshooting exists for this reason.",
+    "text": "1.4 What R is not good at\nBeing honest about this saves frustration later:\n\n\nIt is not a spreadsheet. You do not click on cells. Looking at data is something you ask for, not something that is always in front of you. This is the single biggest adjustment for Excel users.\n\nIt is not fast to learn on day one. The first week is slower than Excel. The tenth week is not close.\n\nIt is not ideal for very large data. Anything up to a few million rows is comfortable on a normal laptop. Beyond that you want a database, though R can talk to one.\n\nError messages can be cryptic. Appendix A exists for this reason.",
     "crumbs": [
       "Part I — Getting Started",
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Why R?</span>"
@@ -129,10 +129,516 @@
     "href": "01-why-r.html#where-this-book-is-going",
     "title": "1  Why R?",
     "section": "\n1.6 Where this book is going",
-    "text": "1.6 Where this book is going\nThe rest of Part I gets R onto your machine and teaches you enough of the language to be dangerous. Part II gets your data in. Part III is the heart of it — the wrangling verbs you will use every single day. Parts IV and V put it all to work on real questions about Pakistan.\n\nYour turn\nThink of one analysis you have done by hand in the last year — a table for a report, a chart for a presentation, a set of summary figures for a colleague.\n\nWrite down the steps you took, in order, in plain English.\nMark which steps you would have to repeat if the underlying data were revised.\nKeep this list. By ?sec-quarto-reports you will be able to write it as a script, and it is a satisfying thing to come back to.",
+    "text": "1.6 Where this book is going\nThe rest of Part I gets R onto your machine and teaches you enough of the language to be dangerous. Part II gets your data in. Part III is the heart of it — the wrangling verbs you will use every single day. Parts IV and V put it all to work on real questions about Pakistan.\n\nYour turn\nThink of one analysis you have done by hand in the last year — a table for a report, a chart for a presentation, a set of summary figures for a colleague.\n\nWrite down the steps you took, in order, in plain English.\nMark which steps you would have to repeat if the underlying data were revised.\nKeep this list. By Chapter 17 you will be able to write it as a script, and it is a satisfying thing to come back to.",
     "crumbs": [
       "Part I — Getting Started",
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Why R?</span>"
+    ]
+  },
+  {
+    "objectID": "02-installing.html",
+    "href": "02-installing.html",
+    "title": "2  Installing R, RStudio and Positron",
+    "section": "",
+    "text": "2.1 Step 1: Install R\nYou need two things: R itself, and an editor to write R in. R is the engine; the editor is the dashboard. This chapter installs both and explains the choice between the two main editors.\nR comes from CRAN, the Comprehensive R Archive Network.\nGo to cran.r-project.org and pick your system:\nInstall the latest release. This book assumes R 4.3 or newer, because several conveniences it uses (the native pipe |&gt;, the lambda shorthand \\(x)) need it.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Installing R, RStudio and Positron</span>"
+    ]
+  },
+  {
+    "objectID": "02-installing.html#step-1-install-r",
+    "href": "02-installing.html#step-1-install-r",
+    "title": "2  Installing R, RStudio and Positron",
+    "section": "",
+    "text": "Windows — click Download R for Windows, then base, then the download link. Run the installer and accept the defaults.\n\nmacOS — click Download R for macOS and choose the .pkg that matches your chip. Apple Silicon (M1/M2/M3/M4) machines want the arm64 build; older Intel Macs want the plain one.\n\nLinux — follow the instructions for your distribution. On Ubuntu it is usually cleanest to add the CRAN repository rather than use the default r-base, which lags behind.\n\n\n\n\n\n\n\nWarningInstall R before the editor\n\n\n\nThe editor looks for R when it first starts. Installing them the other way round usually works, but if the editor says it cannot find R, this is why.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Installing R, RStudio and Positron</span>"
+    ]
+  },
+  {
+    "objectID": "02-installing.html#step-2-choose-an-editor",
+    "href": "02-installing.html#step-2-choose-an-editor",
+    "title": "2  Installing R, RStudio and Positron",
+    "section": "\n2.2 Step 2: Choose an editor",
+    "text": "2.2 Step 2: Choose an editor\nTwo good options, from the same company (Posit).\n\n2.2.1 RStudio\nThe established choice. It has been the standard R editor for over a decade, which means every tutorial, every StackOverflow answer and every screenshot you find online was written with RStudio in mind. It is stable, familiar, and supported everywhere.\nDownload from posit.co/download/rstudio-desktop.\n\n2.2.2 Positron\nThe newer choice. Positron is built on the same foundation as VS Code, and it is designed to handle R and Python side by side. It has a more modern editor core — better autocomplete, better search across files, a proper extension ecosystem, and much better handling of large projects.\nDownload from positron.posit.co.\n\n2.2.3 Which should you use?\n\n\n\nRStudio\nPositron\n\n\n\nMaturity\nVery stable\nNewer, evolving\n\n\nTutorials match it\nAlmost all\nMost concepts transfer\n\n\nR + Python together\nAwkward\nExcellent\n\n\nLarge projects\nFine\nBetter\n\n\nQuarto support\nExcellent\nExcellent\n\n\n\nIf you are completely new to R, start with RStudio. When you are stuck and searching online, having your screen match what you find is worth a great deal.\nIf you already program, or work in Python as well as R, go straight to Positron.\nThe R code is identical either way. Nothing in this book depends on your choice, and moving between them later costs an afternoon at most.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Installing R, RStudio and Positron</span>"
+    ]
+  },
+  {
+    "objectID": "02-installing.html#step-3-learn-the-four-panes",
+    "href": "02-installing.html#step-3-learn-the-four-panes",
+    "title": "2  Installing R, RStudio and Positron",
+    "section": "\n2.3 Step 3: Learn the four panes",
+    "text": "2.3 Step 3: Learn the four panes\nBoth editors show you the same four regions.\n\n\nConsole (usually bottom-left) — where R actually runs. You can type here directly and get an answer immediately. Good for experiments; bad for anything you want to keep, because it is not saved.\n\nEditor / Source (top-left) — where you write scripts. This is saved. Almost everything you write should live here.\n\nEnvironment (top-right) — the objects currently in memory. Your datasets and variables appear here as you create them.\n\nFiles / Plots / Help (bottom-right) — file browser, where your graphs appear, and the documentation.\n\nThe single most useful shortcut in either editor:\n\n\n\n\n\n\n\nAction\nWindows/Linux\nmacOS\n\n\n\nRun current line or selection\n\nCtrl + Enter\n\n\nCmd + Enter\n\n\n\nInsert the pipe \\|&gt;\n\n\nCtrl + Shift + M\n\n\nCmd + Shift + M\n\n\n\nInsert &lt;-\n\n\nAlt + -\n\n\nOption + -\n\n\n\nRestart R\n\nCtrl + Shift + F10\n\n\nCmd + Shift + F10\n\n\n\n\n\n\n\n\n\n\nTipTurn off “restore workspace”\n\n\n\nIn RStudio: Tools → Global Options → General. Set Restore .RData into workspace at startup to unchecked, and Save workspace to .RData on exit to Never. Positron has the same settings.\nThis forces R to start empty every time, which means your script must recreate everything it needs. That is exactly the discipline you want — otherwise you end up with analyses that only work on your machine because of an object you created three weeks ago and forgot about.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Installing R, RStudio and Positron</span>"
+    ]
+  },
+  {
+    "objectID": "02-installing.html#step-4-install-the-packages",
+    "href": "02-installing.html#step-4-install-the-packages",
+    "title": "2  Installing R, RStudio and Positron",
+    "section": "\n2.4 Step 4: Install the packages",
+    "text": "2.4 Step 4: Install the packages\nBase R is deliberately minimal. Almost everything useful comes from packages. Run this once in the Console:\n\ninstall.packages(c(\n  # Core\n  \"tidyverse\",   # dplyr, ggplot2, readr, tidyr, stringr, purrr and more\n  \"janitor\",     # cleaning column names and messy spreadsheets\n  \"here\",        # sane file paths\n\n  # Importing\n  \"readxl\",      # Excel files\n  \"haven\",       # Stata (.dta) and SPSS (.sav) files\n\n  # Tables and output\n  \"gt\",          # publication-quality tables\n  \"gtsummary\",   # summary tables from data or models\n  \"scales\",      # axis formatting: commas, percentages, currency\n\n  # Survey and spatial\n  \"survey\",      # complex survey designs\n  \"srvyr\",       # tidyverse interface to survey\n  \"sf\"           # spatial data and maps\n))\n\nThis takes a while — ten to twenty minutes on a slow connection, because tidyverse alone pulls in dozens of dependencies. Let it finish.\n\n\n\n\n\n\nWarningInstall once, load every session\n\n\n\ninstall.packages() is like installing an app on your phone: you do it once. library() is like opening the app: you do it every session, at the top of every script. A very common beginner error is putting install.packages() at the top of a script, which reinstalls everything every time you run it.\n\n\nCheck that it worked:\n\nlibrary(tidyverse)\n\nYou should see a message listing the attached packages and a note about conflicts (dplyr::filter() masking stats::filter()). That message is normal and is not an error.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Installing R, RStudio and Positron</span>"
+    ]
+  },
+  {
+    "objectID": "02-installing.html#step-5-confirm-everything-works",
+    "href": "02-installing.html#step-5-confirm-everything-works",
+    "title": "2  Installing R, RStudio and Positron",
+    "section": "\n2.5 Step 5: Confirm everything works",
+    "text": "2.5 Step 5: Confirm everything works\n\nR.version.string          # should say 4.3.0 or higher\npackageVersion(\"dplyr\")   # should be 1.1.0 or higher\n\nThen a real test:\n\nlibrary(tidyverse)\n\ntibble(\n  province = c(\"Punjab\", \"Sindh\", \"KP\", \"Balochistan\"),\n  literacy = c(66.3, 61.8, 55.1, 46.0)\n) |&gt;\n  ggplot(aes(x = reorder(province, literacy), y = literacy)) +\n  geom_col(fill = \"#0f2440\") +\n  coord_flip() +\n  labs(x = NULL, y = \"Literacy rate (%)\")\n\nIf a bar chart appears in the plots pane, you are fully set up.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Installing R, RStudio and Positron</span>"
+    ]
+  },
+  {
+    "objectID": "02-installing.html#a-note-on-updating",
+    "href": "02-installing.html#a-note-on-updating",
+    "title": "2  Installing R, RStudio and Positron",
+    "section": "\n2.6 A note on updating",
+    "text": "2.6 A note on updating\nR itself: update once or twice a year. Major version upgrades (4.3 → 4.4) mean reinstalling your packages, so do it when you have a quiet afternoon, not the day before a deadline.\nPackages: update.packages() when something is not working as documented. Otherwise leave them alone during an active project. There is a whole approach to freezing package versions per project — the renv package — which Chapter 18 introduces once you have a reason to care.\n\nYour turn\n\nInstall R and one editor. Run R.version.string in the console.\nInstall the packages listed above. Run library(tidyverse) and read the startup message carefully — those conflict notes tell you which function names are being overridden.\nTurn off workspace restoration as described.\nRun the bar chart. Then change the colour to \"#c9a227\" and run it again. You have now edited and re-run R code, which is most of the job.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Installing R, RStudio and Positron</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html",
+    "href": "03-r-basics.html",
+    "title": "3  R Basics",
+    "section": "",
+    "text": "3.1 Objects and assignment\nThis chapter covers the minimum you need to read and write R comfortably. It is deliberately short. You do not need to master the language before doing useful work — you need enough vocabulary to follow the rest of the book, and the rest arrives as you go.\nR stores things in named objects. You create one with &lt;-:\npopulation_millions &lt;- 241.5\ncountry &lt;- \"Pakistan\"\nType the name to see the value:\npopulation_millions\n#&gt; [1] 241.5\nThe keyboard shortcut for &lt;- is Alt + - (Option + - on Mac). You can use = instead, and it works, but &lt;- is the convention and every piece of R code you read will use it.\nNames are case-sensitive: Population and population are different objects. Use lowercase with underscores — gdp_growth, district_name — and your future self will thank you.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#the-four-types-you-will-actually-meet",
+    "href": "03-r-basics.html#the-four-types-you-will-actually-meet",
+    "title": "3  R Basics",
+    "section": "\n3.2 The four types you will actually meet",
+    "text": "3.2 The four types you will actually meet\n\nx &lt;- 42.7          # numeric  — any number\ny &lt;- \"Islamabad\"   # character — text, always in quotes\nz &lt;- TRUE          # logical  — TRUE or FALSE, no quotes\nw &lt;- NA            # missing  — the absence of a value\n\nCheck what you have with class():\n\nclass(x)\n#&gt; [1] \"numeric\"\nclass(y)\n#&gt; [1] \"character\"\n\nNA deserves special attention because it behaves in a way that surprises people:\n\n5 + NA\n#&gt; [1] NA\nmean(c(10, 20, NA))\n#&gt; [1] NA\n\nR is telling you the truth: if one value is unknown, the average is unknown. To skip missing values you must ask explicitly:\n\nmean(c(10, 20, NA), na.rm = TRUE)\n#&gt; [1] 15\n\n\n\n\n\n\n\nWarningna.rm = TRUE is a decision, not a formality\n\n\n\nDropping missing values changes what you are measuring. If 30% of districts have no poverty estimate, mean(mpi, na.rm = TRUE) is the average of the districts that reported — which may be systematically different from the ones that did not. Always know how many you dropped. sum(is.na(x)) tells you.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#vectors",
+    "href": "03-r-basics.html#vectors",
+    "title": "3  R Basics",
+    "section": "\n3.3 Vectors",
+    "text": "3.3 Vectors\nA vector is several values of the same type, built with c() (“combine”):\n\nprovinces &lt;- c(\"Punjab\", \"Sindh\", \"KP\", \"Balochistan\")\nliteracy  &lt;- c(66.3, 61.8, 55.1, 46.0)\n\nlength(provinces)\n#&gt; [1] 4\n\nOperations apply to the whole vector at once — this is called vectorisation and it is one of R’s best features:\n\nliteracy + 1\n#&gt; [1] 67.3 62.8 56.1 47.0\nliteracy &gt; 60\n#&gt; [1]  TRUE  TRUE FALSE FALSE\n\nThat last one returns a logical vector, which is the foundation of all filtering. Pick elements with square brackets:\n\nprovinces[2]\n#&gt; [1] \"Sindh\"\nprovinces[literacy &gt; 60]\n#&gt; [1] \"Punjab\" \"Sindh\"",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#data-frames",
+    "href": "03-r-basics.html#data-frames",
+    "title": "3  R Basics",
+    "section": "\n3.4 Data frames",
+    "text": "3.4 Data frames\nA data frame is a table: several vectors of the same length, side by side. This is the object you will spend your entire R life working with.\nWe use tibbles, which are data frames with better printing:\n\nlibrary(tibble)\n\npak &lt;- tibble(\n  province = c(\"Punjab\", \"Sindh\", \"KP\", \"Balochistan\"),\n  literacy = c(66.3, 61.8, 55.1, 46.0),\n  pop_m    = c(127.7, 55.7, 40.9, 14.9)\n)\n\npak\n\n\n  \n\n\n\nLook inside with glimpse(), which is the function you will reach for constantly:\n\nlibrary(dplyr)\nglimpse(pak)\n#&gt; Rows: 4\n#&gt; Columns: 3\n#&gt; $ province &lt;chr&gt; \"Punjab\", \"Sindh\", \"KP\", \"Balochistan\"\n#&gt; $ literacy &lt;dbl&gt; 66.3, 61.8, 55.1, 46.0\n#&gt; $ pop_m    &lt;dbl&gt; 127.7, 55.7, 40.9, 14.9\n\nIt shows dimensions, column names, column types, and the first few values — usually everything you need to orient yourself in an unfamiliar dataset.\nOther quick views:\n\nnames(pak)   # column names only\n#&gt; [1] \"province\" \"literacy\" \"pop_m\"\nnrow(pak)    # number of rows\n#&gt; [1] 4\n\nPull out a single column with $:\n\npak$literacy\n#&gt; [1] 66.3 61.8 55.1 46.0\nmean(pak$literacy)\n#&gt; [1] 57.3",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#functions",
+    "href": "03-r-basics.html#functions",
+    "title": "3  R Basics",
+    "section": "\n3.5 Functions",
+    "text": "3.5 Functions\nA function takes inputs and returns an output:\n\nmean(literacy)\n#&gt; [1] 57.3\nround(mean(literacy), 1)\n#&gt; [1] 57.3\n\nArguments have names. These are identical:\n\nround(3.14159, 2)\nround(x = 3.14159, digits = 2)\n\nNaming arguments makes code clearer when there are several of them. When you are unsure what a function takes, ask:\n\n?round\n\nThe help page opens in the Help pane. Read the Usage and Arguments sections first, and scroll to the bottom for Examples, which are usually the fastest way to understand a function.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#the-pipe",
+    "href": "03-r-basics.html#the-pipe",
+    "title": "3  R Basics",
+    "section": "\n3.6 The pipe",
+    "text": "3.6 The pipe\nThe pipe |&gt; takes what is on its left and passes it as the first argument to what is on its right. These do the same thing:\n\nround(mean(literacy), 1)\n#&gt; [1] 57.3\n\nliteracy |&gt; mean() |&gt; round(1)\n#&gt; [1] 57.3\n\nFor one step the pipe is not worth it. For five steps it is transformative, because nested function calls have to be read inside-out while pipes read left to right:\n\n# Without the pipe — read from the middle outwards\nhead(arrange(filter(alif, province == \"Punjab\"), infrastructure_score), 10)\n\n# With the pipe — read like a sentence\nalif |&gt;\n  filter(province == \"Punjab\") |&gt;\n  arrange(infrastructure_score) |&gt;\n  head(10)\n\nThe shortcut is Ctrl + Shift + M.\n\n\n\n\n\n\nNote|&gt; and %&gt;%\n\n\n\nYou will see %&gt;% in older code. It comes from the magrittr package and does essentially the same job. |&gt; is built into R itself since version 4.1 and needs no package, so this book uses it throughout. If you are reading older material, mentally substitute one for the other.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#comments",
+    "href": "03-r-basics.html#comments",
+    "title": "3  R Basics",
+    "section": "\n3.7 Comments",
+    "text": "3.7 Comments\nAnything after # is ignored by R:\n\n# Provincial literacy rates, PSLM 2019-20\nliteracy &lt;- c(66.3, 61.8, 55.1, 46.0)  # percent, population 10+\n\nComment why, not what. # add one to x next to x + 1 is noise. # 2019-20 is the last year before the base change is worth its space.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#logical-operators",
+    "href": "03-r-basics.html#logical-operators",
+    "title": "3  R Basics",
+    "section": "\n3.8 Logical operators",
+    "text": "3.8 Logical operators\nYou will use these constantly for filtering:\n\n\nOperator\nMeaning\n\n\n\n==\nequal to\n\n\n!=\nnot equal to\n\n\n\n&gt; &lt; &gt;= &lt;=\n\ncomparisons\n\n\n&\nand\n\n\n\\|\nor\n\n\n!\nnot\n\n\n%in%\nis a member of\n\n\nis.na()\nis missing\n\n\n\n\nliteracy &gt; 60 & literacy &lt; 70\n#&gt; [1]  TRUE  TRUE FALSE FALSE\nprovinces %in% c(\"Punjab\", \"Sindh\")\n#&gt; [1]  TRUE  TRUE FALSE FALSE\n\n\n\n\n\n\n\nWarning= assigns, == compares\n\n\n\nprovince = \"Punjab\" tries to create something. province == \"Punjab\" asks a question. Mixing these up is the most common error in the first month, and the error message is rarely helpful about it.\n\n\nNote that %in% is much cleaner than chaining |:\n\n# Clumsy\nprovince == \"Punjab\" | province == \"Sindh\" | province == \"KP\"\n\n# Better\nprovince %in% c(\"Punjab\", \"Sindh\", \"KP\")",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "03-r-basics.html#reading-error-messages",
+    "href": "03-r-basics.html#reading-error-messages",
+    "title": "3  R Basics",
+    "section": "\n3.9 Reading error messages",
+    "text": "3.9 Reading error messages\nErrors are normal. Even experienced users generate dozens a day. Three that you will meet in your first week:\n\nliteracy2\n#&gt; Error:\n#&gt; ! object 'literacy2' not found\n\nThe object does not exist. You misspelled it, or you never ran the line that created it, or you restarted R.\n\nmean(\"hello\")\n#&gt; [1] NA\n\nWrong type of input — you cannot average text.\n\nMean(literacy)\n#&gt; Error in `Mean()`:\n#&gt; ! could not find function \"Mean\"\n\nMean is not mean. Case matters.\nThe strategy that works: read the error out loud, find the object or function it names, and check that specific thing. Most errors are typos or a line you forgot to run.\n\nYour turn\nCreate a tibble of four cities with their populations in millions:\n\n\nCity\nPopulation (m)\n\n\n\nKarachi\n20.4\n\n\nLahore\n13.0\n\n\nFaisalabad\n3.7\n\n\nRawalpindi\n2.3\n\n\n\nThen:\n\nUse glimpse() to inspect it.\nCalculate the mean population two ways — with nested functions, and with the pipe.\nAdd a logical column called mega that is TRUE where population exceeds 10 million. (Hint: tibble() lets you refer to columns you just made, or use pak$col &lt;- ....)\nUse [ and a logical test to extract just the names of the cities over 5 million.\nDeliberately misspell a function name and read the error message.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>R Basics</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html",
+    "href": "04-projects-and-paths.html",
+    "title": "4  Projects and File Paths",
+    "section": "",
+    "text": "4.1 The problem\nThis chapter is about where your files live and how R finds them. It looks like housekeeping. It is actually the difference between an analysis that still runs next year and one that does not.\nHere is a line of code that works perfectly on the machine it was written on:\nhies &lt;- read_dta(\"C:/Users/Zahid/Desktop/new folder/HIES 2024/final_v3.dta\")\nIt fails for everyone else on earth. It fails for you too, once you rename the folder, move to a new laptop, or share the project with a colleague. And it tells the reader nothing about the structure of your work — is final_v3 the raw file or the cleaned one? Where did it come from?\nThe fix has two parts: projects, which give R a fixed starting point, and here(), which builds paths relative to that point.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html#rstudio-projects",
+    "href": "04-projects-and-paths.html#rstudio-projects",
+    "title": "4  Projects and File Paths",
+    "section": "\n4.2 RStudio Projects",
+    "text": "4.2 RStudio Projects\nA project is a folder with a .Rproj file in it. That file does very little on its own; its job is to mark the folder as the root of your work. When you open a project, R’s working directory is set to that folder, and everything is addressed relative to it.\nCreate one: File → New Project → New Directory → New Project, choose a name and a location. Positron does the same through File → New Folder from Template, or simply opening a folder that already has a .Rproj file.\nAlways open your work by double-clicking the .Rproj file, not by opening individual .R files. This is the habit that makes everything else work.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html#a-folder-structure-that-scales",
+    "href": "04-projects-and-paths.html#a-folder-structure-that-scales",
+    "title": "4  Projects and File Paths",
+    "section": "\n4.3 A folder structure that scales",
+    "text": "4.3 A folder structure that scales\nUse this layout, or something close to it:\nmy-analysis/\n├── my-analysis.Rproj\n├── README.md\n├── data/\n│   ├── raw/          # never edited, exactly as downloaded\n│   └── processed/    # cleaned outputs, safe to delete and regenerate\n├── R/\n│   ├── 01-import.R\n│   ├── 02-clean.R\n│   └── 03-analyse.R\n├── output/\n│   ├── figures/\n│   └── tables/\n└── report.qmd\nThree principles are doing the work here.\ndata/raw/ is read-only. Never overwrite a downloaded file. If PBS publishes cpi_july_2026.xlsx, that file stays exactly as it arrived. Your cleaning script reads it and writes something new to data/processed/. When you discover a mistake in your cleaning three months later — and you will — the original is still there.\nNumbered scripts show the order. Someone opening your project for the first time knows to run 01 before 02. This includes you, in six months.\noutput/ is disposable. Everything in it should be regenerable by running the scripts. If you cannot delete the whole folder and rebuild it, something important is only stored in a file rather than in code.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html#the-here-package",
+    "href": "04-projects-and-paths.html#the-here-package",
+    "title": "4  Projects and File Paths",
+    "section": "\n4.4 The here package",
+    "text": "4.4 The here package\nInside a project, here() builds a path from the project root:\n\nlibrary(here)\n\nalif &lt;- read_csv(here(\"data\", \"Alifailan.csv\"))\n\nOr with slashes, which is more compact and equally valid:\n\nalif &lt;- read_csv(here(\"data/Alifailan.csv\"))\n\nCheck where here() thinks the root is:\n\nhere()\n\nThis should print your project folder. If it prints something unexpected — your home directory, or a folder above the one you want — you have opened R outside the project. Close it, and open the .Rproj file.\n\n4.4.1 Why not just \"data/Alifailan.csv\"?\nRelative paths work as long as your working directory is the project root. That is true when you run a script, but it is not always true when rendering Quarto documents, which by default run in the folder containing the document. A .qmd file in reports/ looking for \"data/file.csv\" will fail, because R looks in reports/data/.\nhere() sidesteps this entirely — it always resolves from the project root, no matter where the calling file sits. This book’s _quarto.yml also sets execute-dir: project for the same reason, and belt-and-braces is fine here.\n\n\n\n\n\n\nTipWindows backslashes\n\n\n\nCopying a path from Windows Explorer gives you C:\\Users\\.... R reads \\ as an escape character, so this errors. Either double them (C:\\\\Users\\\\) or use forward slashes (C:/Users/), which work on every platform. Better still, use here() and never think about it.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html#what-not-to-put-in-scripts",
+    "href": "04-projects-and-paths.html#what-not-to-put-in-scripts",
+    "title": "4  Projects and File Paths",
+    "section": "\n4.5 What not to put in scripts",
+    "text": "4.5 What not to put in scripts\nTwo functions belong in the console, never in a saved script:\n\nsetwd(\"C:/some/path\")   # breaks on every other machine\nrm(list = ls())         # gives false confidence\n\nsetwd() is what projects replace. rm(list = ls()) looks like it gives you a clean slate, but it does not: it clears objects while leaving loaded packages, changed options, and modified settings in place. The real clean slate is restarting R (Ctrl + Shift + F10), which is fast and actually complete.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html#the-restart-test",
+    "href": "04-projects-and-paths.html#the-restart-test",
+    "title": "4  Projects and File Paths",
+    "section": "\n4.6 The restart test",
+    "text": "4.6 The restart test\nHere is how you find out whether your analysis is genuinely reproducible.\n\nRestart R.\nRun your script from the very first line.\nDoes it produce the same result?\n\nIf yes, you can hand it to anyone. If no, something in your workflow depends on state that exists only in your current session — an object you made interactively and forgot, a package you loaded by hand, a file you edited outside the script.\nDo this at the end of every working session. It takes thirty seconds and it is the single highest-value habit in this book.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html#naming-files",
+    "href": "04-projects-and-paths.html#naming-files",
+    "title": "4  Projects and File Paths",
+    "section": "\n4.7 Naming files",
+    "text": "4.7 Naming files\nSmall thing, large payoff:\n\n\nNo spaces. district_data.csv, not district data.csv.\n\nNo special characters. Avoid &, #, %, and accented characters.\n\nDates as YYYY-MM-DD. 2026-08-15-cpi.csv sorts chronologically by default; 15-8-26-cpi.csv does not.\n\nPad numbers. 01, 02 … 10 sorts correctly. 1, 2 … 10 puts 10 after 1.\n\nSay what it is. hies_income_cleaned.rds beats final_v3_USE_THIS.rds.\n\nNote that the datasets shipped with this book include District level Data.xlsx and Dist names.xlsx — with spaces and capitals. They come from the real world and are left as they arrived, which is itself a lesson: you do not always control the names you are given, and here(\"data\", \"District level Data.xlsx\") handles them fine.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "04-projects-and-paths.html#saving-intermediate-results",
+    "href": "04-projects-and-paths.html#saving-intermediate-results",
+    "title": "4  Projects and File Paths",
+    "section": "\n4.8 Saving intermediate results",
+    "text": "4.8 Saving intermediate results\nCleaning a large survey file can take minutes. You do not want to repeat it every time you tweak a chart. Save the cleaned object:\n\n# Save one object\nsaveRDS(hies_clean, here(\"data/processed/hies_clean.rds\"))\n\n# Load it back\nhies_clean &lt;- readRDS(here(\"data/processed/hies_clean.rds\"))\n\n.rds holds exactly one object and you assign it on the way back in. This is almost always what you want.\n\n\n\n\n\n\nWarning.rds and .RData are different\n\n\n\n.RData files hold several objects with their names, and are loaded with load() rather than readRDS(). Using readRDS() on a .RData file produces an error about an “unknown input format” that gives no hint about the real cause. If you meet that error, check the extension.\nreadRDS(\"data/pkir.RData\")   # error\nload(\"data/pkir.RData\")      # correct — objects appear in your environment\n\n\n\nYour turn\n\nCreate a new project called pakistan-practice.\n\nInside it create the folder structure shown above. You can do this in your file browser, or in R:\ndir.create(\"data/raw\", recursive = TRUE)\ndir.create(\"data/processed\", recursive = TRUE)\ndir.create(\"R\")\ndir.create(\"output/figures\", recursive = TRUE)\n\nCopy Alifailan.csv into data/raw/.\nWrite R/01-import.R that loads tidyverse and here, reads the file with here(), and runs glimpse() on it.\nRestart R and run the script from a clean session. Confirm it works.\nWrite a two-line README.md saying what the project is for. Every project deserves this and almost none of them get it.",
+    "crumbs": [
+      "Part I — Getting Started",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Projects and File Paths</span>"
+    ]
+  },
+  {
+    "objectID": "05-importing-data.html",
+    "href": "05-importing-data.html",
+    "title": "5  Importing Data",
+    "section": "",
+    "text": "5.1 CSV files\nPakistani data arrives in four formats, and you will meet all of them:\nThis chapter reads each one, and — more importantly — teaches you to check what you got rather than assuming it is fine.\nThe simplest case:\nalif &lt;- read_csv(here(\"data/Alifailan.csv\"))\nread_csv() prints a message telling you how it guessed each column type. Read it. It is the first line of defence against a numeric column being silently read as text.\nglimpse(alif)\n#&gt; Rows: 146\n#&gt; Columns: 9\n#&gt; $ `Rank 2016`                       &lt;dbl&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1…\n#&gt; $ District                          &lt;chr&gt; \"Vehari\", \"Faisalabad\", \"Gujrat\", \"C…\n#&gt; $ Province                          &lt;chr&gt; \"Punjab\", \"Punjab\", \"Punjab\", \"Punja…\n#&gt; $ `infrastructure score`            &lt;dbl&gt; 94.85, 94.59, 94.46, 94.23, 94.21, 9…\n#&gt; $ Electricity                       &lt;dbl&gt; 93.28, 95.82, 94.01, 87.48, 98.05, 9…\n#&gt; $ `Drinking water`                  &lt;dbl&gt; 99.33, 99.63, 98.88, 97.07, 99.10, 9…\n#&gt; $ Toilet                            &lt;dbl&gt; 97.89, 98.51, 97.06, 97.60, 96.55, 9…\n#&gt; $ `Boundary wall`                   &lt;dbl&gt; 98.08, 94.11, 97.26, 96.01, 98.65, 9…\n#&gt; $ `Building condition satisfactory` &lt;dbl&gt; 85.65, 84.86, 85.10, 93.01, 78.71, 8…\nThis is the Alif Ailaan district education ranking. Note the column names: Rank 2016, infrastructure score, Drinking water. Spaces and inconsistent capitalisation make these painful to type, and you would have to write `Drinking water` with backticks every time.\nFix it immediately:\nalif &lt;- alif |&gt; clean_names()\nnames(alif)\n#&gt; [1] \"rank_2016\"                       \"district\"                       \n#&gt; [3] \"province\"                        \"infrastructure_score\"           \n#&gt; [5] \"electricity\"                     \"drinking_water\"                 \n#&gt; [7] \"toilet\"                          \"boundary_wall\"                  \n#&gt; [9] \"building_condition_satisfactory\"\nclean_names() from janitor lowercases everything, replaces spaces with underscores, and strips characters that cause trouble. Make this the second line of every import you ever write.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Importing Data</span>"
+    ]
+  },
+  {
+    "objectID": "05-importing-data.html#csv-files",
+    "href": "05-importing-data.html#csv-files",
+    "title": "5  Importing Data",
+    "section": "",
+    "text": "5.1.1 Common CSV problems\nThe file uses semicolons. Common in exports from software configured for European locales.\n\nread_csv2(\"file.csv\")            # semicolon separator, comma decimal\nread_delim(\"file.csv\", delim = \"|\")   # anything else\n\nThere are junk rows above the header.\n\nread_csv(here(\"data/file.csv\"), skip = 3)\n\nMissing values are coded oddly. Statistical agencies use all sorts of sentinels:\n\nread_csv(here(\"data/file.csv\"), na = c(\"\", \"NA\", \"-\", \"..\", \"N/A\", \"999\"))\n\nThat last one matters. If 999 means “not reported” and you do not declare it, your mean will be spectacularly wrong and nothing will warn you.\nA column is being guessed wrong. read_csv() looks at the first 1000 rows. If a district code is numeric for 1000 rows and then hits 03-A, it breaks. Force the type:\n\nread_csv(here(\"data/file.csv\"),\n         col_types = cols(district_code = col_character()))",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Importing Data</span>"
+    ]
+  },
+  {
+    "objectID": "05-importing-data.html#excel-files",
+    "href": "05-importing-data.html#excel-files",
+    "title": "5  Importing Data",
+    "section": "\n5.2 Excel files",
+    "text": "5.2 Excel files\n\ndistricts &lt;- read_excel(here(\"data/District level Data.xlsx\"))\ndim(districts)\n#&gt; [1] 137  39\n\nBefore reading anything, see what sheets exist:\n\nexcel_sheets(here(\"data/District level Data.xlsx\"))\n#&gt; [1] \"Sheet1\"\n\nThen read the one you want by name or number:\n\nread_excel(here(\"data/file.xlsx\"), sheet = \"Table 3\")\nread_excel(here(\"data/file.xlsx\"), sheet = 2)\n\nLook at what we actually got:\n\nnames(districts) |&gt; head(8)\n#&gt; [1] \"Sno\"                         \"Province\"                   \n#&gt; [3] \"District\"                    \"Stunting-MICS\"              \n#&gt; [5] \"WASTING\\r\\n(MICS)\"           \"Exclusive breasfeeding\"     \n#&gt; [7] \"Access to electricity\"       \"Households with a telephone\"\n\nSome of these column names contain literal line breaks — \"WASTING\\n(MICS)\" — because someone formatted the header cell to wrap. This is exactly what clean_names() handles:\n\ndistricts &lt;- districts |&gt; clean_names()\nnames(districts) |&gt; head(8)\n#&gt; [1] \"sno\"                         \"province\"                   \n#&gt; [3] \"district\"                    \"stunting_mics\"              \n#&gt; [5] \"wasting_mics\"                \"exclusive_breasfeeding\"     \n#&gt; [7] \"access_to_electricity\"       \"households_with_a_telephone\"\n\n\n5.2.1 Reading part of a sheet\nExcel files often have a title, a blank row, then the table, then footnotes. readxl gives you three tools:\n\n# Skip rows above the table\nread_excel(path, skip = 4)\n\n# Read only the first N rows of data\nread_excel(path, n_max = 30)\n\n# Read an exact cell range\nread_excel(path, range = \"B5:H42\")\n\n# Range on a named sheet\nread_excel(path, range = \"Table1!A3:F50\")\n\nrange = is the precise tool when the layout is stable. skip = plus n_max = is more forgiving when the table might grow.\n\n\n\n\n\n\nWarningExcel dates arrive as numbers\n\n\n\nExcel stores dates as days since 1899-12-30. When a date column comes in as 39690 rather than a date, convert it:\nlibrary(janitor)\ndf |&gt; mutate(hire_date = excel_numeric_to_date(hire_date))\nYou will see this in action in Chapter 6.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Importing Data</span>"
+    ]
+  },
+  {
+    "objectID": "05-importing-data.html#stata-files",
+    "href": "05-importing-data.html#stata-files",
+    "title": "5  Importing Data",
+    "section": "\n5.3 Stata files",
+    "text": "5.3 Stata files\nStata .dta is the format of Pakistani survey microdata — HIES, PSLM, the Labour Force Survey.\n\nlibrary(haven)\n\nhies &lt;- read_dta(here(\"data/raw/sec_1b_emp_income.dta\"))\nglimpse(hies)\n\nStata files carry two things a CSV cannot: value labels and variable labels. Both are preserved by haven, but they change how the data behaves, which surprises people.\nA labelled column has class haven_labelled:\n\nclass(hies$province)\n#&gt; [1] \"haven_labelled\" \"vctrs_vctr\" \"double\"\n\nUnderneath it is a number (1, 2, 3, 4) with a lookup table attached (Punjab, Sindh, KP, Balochistan). This means string comparisons silently fail:\n\n# Returns zero rows even though Punjab is obviously present\nhies |&gt; filter(province == \"Punjab\")\n\nThe filter compares the underlying numbers against the text \"Punjab\", finds no match, and returns nothing. No error, no warning — just an empty result, which is far more dangerous than a crash.\nConvert before comparing:\n\nhies &lt;- hies |&gt;\n  mutate(across(where(is.labelled), ~ as.character(as_factor(.x))))\n\nas_factor() swaps in the labels; as.character() turns the factor into plain text. After this, filter(province == \"Punjab\") behaves as you expect.\n\n\n\n\n\n\nTipInspect the labels first\n\n\n\nBefore converting, see what the codes mean:\nattr(hies$province, \"labels\")\ncount(hies, province)\nSometimes the labels are missing for some values — a province coded 5 with no label attached. Islamabad is a recurring offender in PBS files. Finding this before you convert saves an afternoon.\n\n\nVariable labels — the long descriptions — are worth keeping for documentation:\n\n# See all variable labels at once\nmap_chr(hies, ~ attr(.x, \"label\") %||% NA_character_) |&gt;\n  enframe(name = \"variable\", value = \"description\")",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Importing Data</span>"
+    ]
+  },
+  {
+    "objectID": "05-importing-data.html#spss-files",
+    "href": "05-importing-data.html#spss-files",
+    "title": "5  Importing Data",
+    "section": "\n5.4 SPSS files",
+    "text": "5.4 SPSS files\nNearly identical, different function:\n\nmics &lt;- read_sav(here(\"data/Birth.sav\"))\n\nEverything said about labelled columns applies equally. Same conversion, same trap.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Importing Data</span>"
+    ]
+  },
+  {
+    "objectID": "05-importing-data.html#always-audit-after-import",
+    "href": "05-importing-data.html#always-audit-after-import",
+    "title": "5  Importing Data",
+    "section": "\n5.5 Always audit after import",
+    "text": "5.5 Always audit after import\nReading a file is not the same as understanding it. Run these four checks every single time.\n1. Dimensions — is it the size you expected?\n\ndim(alif)\n#&gt; [1] 146   9\n\n146 districts. If the source document says 147, one row is missing and you want to know now, not after you have built five charts.\n2. Structure — are the types right?\n\nglimpse(districts)\n#&gt; Rows: 137\n#&gt; Columns: 39\n#&gt; $ sno                                                     &lt;dbl&gt; NA, 1, 2, 4, 5…\n#&gt; $ province                                                &lt;chr&gt; NA, \"Punjab\", …\n#&gt; $ district                                                &lt;chr&gt; NA, \"Attock\", …\n#&gt; $ stunting_mics                                           &lt;dbl&gt; NA, 22.63272, …\n#&gt; $ wasting_mics                                            &lt;dbl&gt; NA, 5.609843, …\n#&gt; $ exclusive_breasfeeding                                  &lt;dbl&gt; NA, 53.99789, …\n#&gt; $ access_to_electricity                                   &lt;dbl&gt; NA, 99.3, 95.0…\n#&gt; $ households_with_a_telephone                             &lt;dbl&gt; NA, 94.60378, …\n#&gt; $ households_with_a_computer_laptop_tablet                &lt;dbl&gt; NA, 15.864518,…\n#&gt; $ households_with_internet                                &lt;dbl&gt; NA, 31.224186,…\n#&gt; $ ownership_of_mobile_phone_women                         &lt;dbl&gt; NA, 39.84015, …\n#&gt; $ ict_skills_women_15_49                                  &lt;dbl&gt; NA, 3.300467, …\n#&gt; $ neonatal_mortality_rate_per_thousands                   &lt;dbl&gt; NA, 29.41805, …\n#&gt; $ infant_mortality_rate_per_thousands                     &lt;dbl&gt; NA, 39.87629, …\n#&gt; $ anc_health_professional                                 &lt;dbl&gt; NA, 89.71231, …\n#&gt; $ antenatal_care_coverage_atleast_4_times_by_any_provider &lt;dbl&gt; NA, 60.34280, …\n#&gt; $ skilled_attendant_at_delivery                           &lt;dbl&gt; NA, 77.45238, …\n#&gt; $ institutional_deliveries                                &lt;dbl&gt; NA, 76.60690, …\n#&gt; $ dtp_hep_b_and_hib_penta_immunization_coverage           &lt;dbl&gt; NA, 85.35456, …\n#&gt; $ measles_immunization_coverage                           &lt;dbl&gt; NA, 78.73293, …\n#&gt; $ no_vaccination                                          &lt;dbl&gt; NA, 3.5301612,…\n#&gt; $ early_initiation_breasfeeding_1hour                     &lt;dbl&gt; NA, 18.876174,…\n#&gt; $ net_attendance_primary                                  &lt;dbl&gt; NA, 72.13303, …\n#&gt; $ oosc_primary                                            &lt;dbl&gt; NA, 9.192867, …\n#&gt; $ birth_registration                                      &lt;dbl&gt; NA, 86.59233, …\n#&gt; $ child_labour                                            &lt;dbl&gt; NA, 5.805631, …\n#&gt; $ basic_drinking_water_facility                           &lt;dbl&gt; NA, 90.86224, …\n#&gt; $ acess_to_safe_drinking_water                            &lt;dbl&gt; NA, 50.45053, …\n#&gt; $ basic_sanitation                                        &lt;dbl&gt; NA, 84.21100, …\n#&gt; $ open_defecation                                         &lt;dbl&gt; NA, 10.0457678…\n#&gt; $ minimum_acceptabe_diet_mad_all_children                 &lt;dbl&gt; NA, 23.756486,…\n#&gt; $ zero_dose_no_dtp3                                       &lt;dbl&gt; NA, 9.1818521,…\n#&gt; $ content_of_antenatal_care                               &lt;dbl&gt; NA, 79.06552, …\n#&gt; $ skin_to_skin_care                                       &lt;dbl&gt; NA, 2.7001304,…\n#&gt; $ literacy_rate_women_15_49                               &lt;dbl&gt; NA, 51.76790, …\n#&gt; $ women_having_births_last_2_yrs                          &lt;dbl&gt; NA, 20.44929, …\n#&gt; $ improved_main_material_for_roof                         &lt;dbl&gt; NA, 82.01422, …\n#&gt; $ improved_main_material_for_floor                        &lt;dbl&gt; NA, 86.13252, …\n#&gt; $ improved_main_material_for_wall                         &lt;dbl&gt; NA, 82.96644, …\n\nScan for numeric columns that came in as &lt;chr&gt;. That means something in the column is not a number — a footnote marker, a dash, a “n.a.”.\n3. Missingness — where are the holes?\n\ndistricts |&gt;\n  summarise(across(everything(), ~ sum(is.na(.x)))) |&gt;\n  pivot_longer(everything(), names_to = \"variable\", values_to = \"n_missing\") |&gt;\n  filter(n_missing &gt; 0) |&gt;\n  arrange(desc(n_missing))\n\n\n  \n\n\n\n4. Categories — are the labels consistent?\n\nalif |&gt; count(province, sort = TRUE)\n\n\n  \n\n\n\nThis one catches a lot. \"Punjab\" and \"punjab\" and \"PUNJAB\" are three different values to R. So are \"KP\" and \"Khyber Pakhtunkhwa\". Whenever you plan to join or group by a column, count it first.\n\n\n\n\n\n\nNoteThe audit is the work\n\n\n\nIt is tempting to treat these checks as a formality before the real analysis. They are the real analysis. Almost every wrong number in published applied work traces back to something an audit like this would have caught in ten seconds — a duplicated row, an unlabelled category, a “999” treated as a value.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Importing Data</span>"
+    ]
+  },
+  {
+    "objectID": "05-importing-data.html#writing-data-out",
+    "href": "05-importing-data.html#writing-data-out",
+    "title": "5  Importing Data",
+    "section": "\n5.6 Writing data out",
+    "text": "5.6 Writing data out\n\n# CSV — universal, but loses column types\nwrite_csv(alif, here(\"data/processed/alif_clean.csv\"))\n\n# RDS — preserves everything exactly, R-only\nsaveRDS(alif, here(\"data/processed/alif_clean.rds\"))\n\n# Excel — when a colleague insists\nwritexl::write_xlsx(alif, here(\"output/alif_clean.xlsx\"))\n\nUse .rds for anything that stays inside your own pipeline: it round-trips factors, dates and labels perfectly. Use .csv when handing data to someone else, because everything can read it.\n\nYour turn\n\nRead data/Alifailan.csv and clean the names. How many districts are in each province?\nRead data/District level Data.xlsx. How many columns does it have? Which three have the most missing values?\n\ndata/car-prices.xlsx has only two columns. Read it and run glimpse(). Why is Prices a character column rather than numeric? (You will fix this in the next chapter.)\nRead data/defense.xlsx and count the rows. Look at the country column with head(df$country, 10) — do you notice anything that would break a join?\nWrite the cleaned Alif Ailaan data to data/processed/ as both .csv and .rds. Compare the file sizes.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Importing Data</span>"
+    ]
+  },
+  {
+    "objectID": "06-cleaning-messy-data.html",
+    "href": "06-cleaning-messy-data.html",
+    "title": "6  Cleaning Messy Data",
+    "section": "",
+    "text": "6.1 Case 1: a spreadsheet with everything wrong\nReal files are not tidy. They have titles above the header, blank columns, duplicated rows, currency stored as text, dates stored as numbers, and district names spelled three different ways.\nThis chapter works through two genuinely messy files that ship with this book and fixes them completely. The techniques transfer directly to whatever PBS publishes next.\nLook at dirty_data.xlsx exactly as it arrives:\nraw &lt;- read_excel(here(\"data/dirty_data.xlsx\"))\nraw |&gt; head(4)\nCount the problems:",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Cleaning Messy Data</span>"
+    ]
+  },
+  {
+    "objectID": "06-cleaning-messy-data.html#case-1-a-spreadsheet-with-everything-wrong",
+    "href": "06-cleaning-messy-data.html#case-1-a-spreadsheet-with-everything-wrong",
+    "title": "6  Cleaning Messy Data",
+    "section": "",
+    "text": "Row 1 of the file is a note — “Data most recently refreshed on:” — so the real header has been read as data.\nColumn names are ...1, ...2 and so on, or nonsense like Dec-27 2020.\nThere is a column literally called do not edit! ---&gt;.\nTwo different columns are both called Certification.\nDates are Excel serial numbers.\nThere are blank rows and blank columns.\nThere are duplicate records.\n\n\n6.1.1 Step 1: skip the junk row\nThe real header is on row 2, so skip one:\n\nraw &lt;- read_excel(here(\"data/dirty_data.xlsx\"), skip = 1)\nnames(raw)\n#&gt;  [1] \"First Name\"         \"Last Name\"          \"Employee Status\"   \n#&gt;  [4] \"Subject\"            \"Hire Date\"          \"% Allocated\"       \n#&gt;  [7] \"Full time?\"         \"do not edit! ---&gt;\"  \"Certification...9\" \n#&gt; [10] \"Certification...10\" \"Active?\"\n\nNow the names are meaningful, even if ugly.\n\n6.1.2 Step 2: clean the names\n\ndirty &lt;- raw |&gt; clean_names()\nnames(dirty)\n#&gt;  [1] \"first_name\"        \"last_name\"         \"employee_status\"  \n#&gt;  [4] \"subject\"           \"hire_date\"         \"percent_allocated\"\n#&gt;  [7] \"full_time\"         \"do_not_edit\"       \"certification_9\"  \n#&gt; [10] \"certification_10\"  \"active\"\n\nNote what clean_names() did with the two Certification columns — it made them certification and certification_2, so both are usable and neither silently overwrote the other. It also turned do not edit! ---&gt; into something typeable.\n\n6.1.3 Step 3: drop empty rows and columns\n\ndirty &lt;- dirty |&gt; remove_empty(c(\"rows\", \"cols\"))\ndim(dirty)\n#&gt; [1] 12 10\n\nremove_empty() deletes anything that is entirely NA. Compare with the original dimensions to see what went.\n\n6.1.4 Step 4: drop constant columns\nA column where every row has the same value carries no information:\n\ndirty &lt;- dirty |&gt; remove_constant()\nnames(dirty)\n#&gt; [1] \"first_name\"        \"last_name\"         \"employee_status\"  \n#&gt; [4] \"subject\"           \"hire_date\"         \"percent_allocated\"\n#&gt; [7] \"full_time\"         \"certification_9\"   \"certification_10\"\n\n\n\n\n\n\n\nWarningremove_constant() is a judgement call\n\n\n\nIf you filter to one province and then remove constant columns, you delete the province column. That may be what you want, or it may be a variable you need for a later join. Run it, look at what disappeared, and decide — do not chain it blindly.\n\n\n\n6.1.5 Step 5: fix Excel dates\n\ndirty &lt;- dirty |&gt;\n  mutate(hire_date = excel_numeric_to_date(as.numeric(hire_date)))\n\ndirty |&gt; select(first_name, last_name, hire_date) |&gt; head(4)\n\n\n  \n\n\n\nexcel_numeric_to_date() handles the 1899-12-30 origin for you. There is a date_system = \"mac pre-2011\" argument for very old Mac files, which you will almost certainly never need.\n\n6.1.6 Step 6: find duplicates\n\ndirty |&gt;\n  get_dupes(first_name, last_name) |&gt;\n  select(dupe_count, first_name, last_name, subject) |&gt;\n  head(6)\n\n\n  \n\n\n\nget_dupes() returns only the rows that are duplicated, with a dupe_count column. This is much better than distinct() as a first move, because it lets you look at the duplicates before deciding what to do.\nSometimes duplicates are errors. Sometimes they are legitimate — the same teacher teaching two subjects. Inspect, then act:\n\n# Only after you have confirmed they are genuine errors\ndirty |&gt; distinct(first_name, last_name, .keep_all = TRUE)\n\n.keep_all = TRUE keeps every column, retaining the first row of each group.\n\n6.1.7 The complete pipeline\nWritten as one chain, which is how it should live in your script:\n\nclean &lt;- read_excel(here(\"data/dirty_data.xlsx\"), skip = 1) |&gt;\n  clean_names() |&gt;\n  remove_empty(c(\"rows\", \"cols\")) |&gt;\n  remove_constant() |&gt;\n  mutate(hire_date = excel_numeric_to_date(as.numeric(hire_date)))\n\nglimpse(clean)\n#&gt; Rows: 12\n#&gt; Columns: 9\n#&gt; $ first_name        &lt;chr&gt; \"Jason\", \"Jason\", \"Alicia\", \"Ada\", \"Desus\", \"Chien-S…\n#&gt; $ last_name         &lt;chr&gt; \"Bourne\", \"Bourne\", \"Keys\", \"Lovelace\", \"Nice\", \"Wu\"…\n#&gt; $ employee_status   &lt;chr&gt; \"Teacher\", \"Teacher\", \"Teacher\", \"Teacher\", \"Adminis…\n#&gt; $ subject           &lt;chr&gt; \"PE\", \"Drafting\", \"Music\", NA, \"Dean\", \"Physics\", \"C…\n#&gt; $ hire_date         &lt;date&gt; 2008-08-30, 2019-01-14, 2001-08-15, 2005-08-08, 201…\n#&gt; $ percent_allocated &lt;dbl&gt; 0.75, 0.25, 1.00, 1.00, 1.00, 0.50, 0.50, 0.50, 0.50…\n#&gt; $ full_time         &lt;chr&gt; \"Yes\", \"Yes\", \"Yes\", \"Yes\", \"Yes\", \"Yes\", \"Yes\", \"No…\n#&gt; $ certification_9   &lt;chr&gt; \"Physical ed\", \"Physical ed\", \"Instr. music\", \"PENDI…\n#&gt; $ certification_10  &lt;chr&gt; \"Theater\", \"Theater\", \"Vocal music\", \"Computers\", NA…\n\nSix lines, fully reproducible, and it will run identically next year on the refreshed file.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Cleaning Messy Data</span>"
+    ]
+  },
+  {
+    "objectID": "06-cleaning-messy-data.html#case-2-prices-stored-as-text",
+    "href": "06-cleaning-messy-data.html#case-2-prices-stored-as-text",
+    "title": "6  Cleaning Messy Data",
+    "section": "\n6.2 Case 2: prices stored as text",
+    "text": "6.2 Case 2: prices stored as text\ncar-prices.xlsx is a small file with a specific, extremely common problem:\n\ncars_raw &lt;- read_excel(here(\"data/car-prices.xlsx\")) |&gt; clean_names()\ncars_raw |&gt; head(6)\n\n\n  \n\n\n\nTwo issues:\n\n\nprices is text — \"PKR 1,976,000\" — because of the currency prefix and thousands separators.\nSome rows are category headers (“Suzuki”) with no price at all, mixed in with the data rows.\n\n\n6.2.1 Extracting the number\nStrip everything that is not a digit, then convert:\n\ncars &lt;- cars_raw |&gt;\n  mutate(\n    price_pkr = prices |&gt;\n      str_remove_all(\"[^0-9]\") |&gt;   # keep digits only\n      na_if(\"\") |&gt;                  # empty string becomes NA\n      as.numeric()\n  )\n\ncars |&gt; select(cars, price_pkr) |&gt; head(6)\n\n\n  \n\n\n\nThe regular expression [^0-9] means “any character that is not a digit”, and str_remove_all() deletes every one of them. \"PKR 1,976,000\" becomes \"1976000\", which as.numeric() handles.\nThe na_if(\"\") step matters. Rows like \"Suzuki\" contain no digits at all, so after stripping they are an empty string, and as.numeric(\"\") gives NA with a warning. Converting explicitly keeps the console quiet and makes the intent obvious to a reader.\n\n\n\n\n\n\nTipThe parse_number() shortcut\n\n\n\nreadr has a function that does most of this in one step:\ncars_raw |&gt; mutate(price_pkr = parse_number(prices))\nIt strips currency symbols and separators automatically. Use it when the format is simple. Use the explicit str_remove_all() version when the text is irregular enough that you want to see exactly what is being thrown away.\n\n\n\n6.2.2 Separating headers from data\nThe category rows are the ones with no price:\n\ncars_clean &lt;- cars |&gt;\n  filter(!is.na(price_pkr)) |&gt;\n  select(model = cars, price_pkr)\n\ncars_clean |&gt; head(5)\n\n\n  \n\n\nnrow(cars_clean)\n#&gt; [1] 136\n\nBetter still, capture the make before dropping the header rows, so you keep the information rather than discarding it:\n\ncars_full &lt;- cars |&gt;\n  mutate(make = if_else(is.na(price_pkr), cars, NA_character_)) |&gt;\n  fill(make, .direction = \"down\") |&gt;\n  filter(!is.na(price_pkr)) |&gt;\n  select(make, model = cars, price_pkr)\n\ncars_full |&gt; head(6)\n\n\n  \n\n\n\nfill() carries the last non-missing value downward, which turns a header row into a proper grouping column. This pattern — header rows becoming a variable — comes up constantly with government spreadsheets.\n\ncars_full |&gt;\n  summarise(n = n(), median_price = median(price_pkr), .by = make) |&gt;\n  arrange(desc(n))",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Cleaning Messy Data</span>"
+    ]
+  },
+  {
+    "objectID": "06-cleaning-messy-data.html#cleaning-text-columns",
+    "href": "06-cleaning-messy-data.html#cleaning-text-columns",
+    "title": "6  Cleaning Messy Data",
+    "section": "\n6.3 Cleaning text columns",
+    "text": "6.3 Cleaning text columns\nThree problems recur in Pakistani administrative data.\n\n6.3.1 Whitespace\nTrailing spaces are invisible and break every comparison:\n\nx &lt;- c(\"Punjab\", \"Punjab \", \" Punjab\")\nx == \"Punjab\"\n#&gt; [1]  TRUE FALSE FALSE\nstr_trim(x) == \"Punjab\"\n#&gt; [1] TRUE TRUE TRUE\n\nstr_squish() goes further, also collapsing internal runs of spaces:\n\nstr_squish(\"  Dera  Ghazi   Khan \")\n#&gt; [1] \"Dera Ghazi Khan\"\n\nApply to every text column at once:\n\ndf |&gt; mutate(across(where(is.character), str_squish))\n\n\n6.3.2 Inconsistent case\n\nc(\"PUNJAB\", \"punjab\", \"Punjab\") |&gt; str_to_title()\n#&gt; [1] \"Punjab\" \"Punjab\" \"Punjab\"\n\n\n6.3.3 Recoding categories\ncase_when() handles multi-way recoding readably:\n\nprovinces &lt;- c(\"KPK\", \"Khyber Pakhtunkhwa\", \"N.W.F.P.\", \"Punjab\")\n\ncase_when(\n  provinces %in% c(\"KPK\", \"Khyber Pakhtunkhwa\", \"N.W.F.P.\") ~ \"KP\",\n  .default = provinces\n)\n#&gt; [1] \"KP\"     \"KP\"     \"KP\"     \"Punjab\"\n\n.default catches everything not matched above. When you are doing simple one-to-one substitution, case_match() is tidier:\n\ncase_match(\n  provinces,\n  c(\"KPK\", \"Khyber Pakhtunkhwa\", \"N.W.F.P.\") ~ \"KP\",\n  .default = provinces\n)\n#&gt; [1] \"KP\"     \"KP\"     \"KP\"     \"Punjab\"",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Cleaning Messy Data</span>"
+    ]
+  },
+  {
+    "objectID": "06-cleaning-messy-data.html#recoding-missing-values",
+    "href": "06-cleaning-messy-data.html#recoding-missing-values",
+    "title": "6  Cleaning Messy Data",
+    "section": "\n6.4 Recoding missing values",
+    "text": "6.4 Recoding missing values\nStatistical agencies use sentinel codes. If you do not convert them, they enter your averages as real numbers:\n\nscores &lt;- c(72, 88, 999, 65, -99)\n\nmean(scores)                                  # meaningless\n#&gt; [1] 225\nmean(na_if(na_if(scores, 999), -99), na.rm = TRUE)  # correct\n#&gt; [1] 75\n\nFor a whole data frame:\n\ndf |&gt; mutate(across(where(is.numeric), ~ na_if(.x, 999)))\n\nBest of all, declare them at import so they never become numbers:\n\nread_csv(path, na = c(\"\", \"NA\", \"999\", \"-99\", \"..\"))",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Cleaning Messy Data</span>"
+    ]
+  },
+  {
+    "objectID": "06-cleaning-messy-data.html#audit-as-you-go-loudly",
+    "href": "06-cleaning-messy-data.html#audit-as-you-go-loudly",
+    "title": "6  Cleaning Messy Data",
+    "section": "\n6.5 Audit as you go, loudly",
+    "text": "6.5 Audit as you go, loudly\nThe most important habit in cleaning is checking what each step did, and printing the result rather than trusting it.\n\nbefore &lt;- nrow(cars)\nafter  &lt;- nrow(cars_full)\n\ncat(\"Rows before filtering:\", before, \"\\n\")\n#&gt; Rows before filtering: 152\ncat(\"Rows after filtering :\", after, \"\\n\")\n#&gt; Rows after filtering : 136\ncat(\"Dropped              :\", before - after, \"\\n\")\n#&gt; Dropped              : 16\n\nIf that number is not what you expected, stop and find out why. A silent drop from 146 districts to 121 because a join failed is the kind of thing that ends up in a published table.\n\n\n\n\n\n\nNoteFail loudly\n\n\n\nCleaning code should shout when something is odd, not smooth it over. Prefer a step that errors on unexpected input to one that quietly returns NA. Print row counts, print category counts, print how many values changed. The extra lines cost nothing and catch real mistakes.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Cleaning Messy Data</span>"
+    ]
+  },
+  {
+    "objectID": "06-cleaning-messy-data.html#a-reusable-cleaning-skeleton",
+    "href": "06-cleaning-messy-data.html#a-reusable-cleaning-skeleton",
+    "title": "6  Cleaning Messy Data",
+    "section": "\n6.6 A reusable cleaning skeleton",
+    "text": "6.6 A reusable cleaning skeleton\n\nraw &lt;- read_excel(here(\"data/raw/newfile.xlsx\"), skip = 1)\n\n# --- AUDIT: what did we get? ---\ndim(raw)\nnames(raw)\nglimpse(raw)\n\n# --- CLEAN ---\nclean &lt;- raw |&gt;\n  clean_names() |&gt;\n  remove_empty(c(\"rows\", \"cols\")) |&gt;\n  mutate(across(where(is.character), str_squish)) |&gt;\n  mutate(across(where(is.numeric), ~ na_if(.x, 999)))\n\n# --- AUDIT: what changed? ---\ncat(\"Rows:\", nrow(raw), \"-&gt;\", nrow(clean), \"\\n\")\nclean |&gt; count(province)\nclean |&gt; summarise(across(everything(), ~ sum(is.na(.x))))\n\n# --- SAVE ---\nsaveRDS(clean, here(\"data/processed/newfile_clean.rds\"))\n\n\nYour turn\n\nClean dirty_data.xlsx yourself from scratch without looking back at the pipeline above. Compare your result.\nIn the cleaned data, use get_dupes() on different column combinations. Which combination identifies genuinely duplicated people rather than legitimate repeated rows?\n\ndata/defense.xlsx has a country column with values like \"Ukraine:\" and \"Oman:\" — trailing colons. Read it, strip the colons with str_remove(country, \":$\"), and check with count(). What does $ mean in that pattern?\nIn car-prices.xlsx, compute the median price by make. Which make has the widest price range?\nTake District level Data.xlsx, clean the names, and list every column that is more than 20% missing.",
+    "crumbs": [
+      "Part II — Getting Data In",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Cleaning Messy Data</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html",
+    "href": "07-dplyr-verbs.html",
+    "title": "7  The Wrangling Verbs",
+    "section": "",
+    "text": "7.1 filter() — choosing rows\nAlmost everything you do to a dataset is one of six operations. dplyr gives each one a verb, and they compose with the pipe into anything you need.\nThis chapter uses the Alif Ailaan district education data throughout.\nEach row is a district. The columns are an overall infrastructure score and its components — the percentage of schools with electricity, drinking water, toilets, a boundary wall, and a satisfactory building.\nalif |&gt; filter(province == \"Balochistan\")\nMultiple conditions, comma-separated, are combined with AND:\nalif |&gt;\n  filter(province == \"Punjab\", infrastructure_score &lt; 80) |&gt;\n  select(district, infrastructure_score)\nFor OR, use |:\nalif |&gt;\n  filter(infrastructure_score &gt; 95 | infrastructure_score &lt; 40) |&gt;\n  select(district, province, infrastructure_score)\n%in% for membership:\nalif |&gt;\n  filter(province %in% c(\"AJK\", \"Gilgit Baltistan\")) |&gt;\n  count(province)\nbetween() for ranges:\nalif |&gt;\n  filter(between(infrastructure_score, 70, 75)) |&gt;\n  select(district, infrastructure_score) |&gt;\n  head()",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html#filter-choosing-rows",
+    "href": "07-dplyr-verbs.html#filter-choosing-rows",
+    "title": "7  The Wrangling Verbs",
+    "section": "",
+    "text": "Warningfilter() drops missing values\n\n\n\nIf infrastructure_score is NA for a district, filter(score &gt; 50) excludes it — NA &gt; 50 is NA, which is not TRUE. That is usually right, but it is silent. To keep them:\nfilter(is.na(infrastructure_score) | infrastructure_score &gt; 50)\nAlways know how many rows a filter removed. nrow() before and after.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html#select-choosing-columns",
+    "href": "07-dplyr-verbs.html#select-choosing-columns",
+    "title": "7  The Wrangling Verbs",
+    "section": "\n7.2 select() — choosing columns",
+    "text": "7.2 select() — choosing columns\n\nalif |&gt; select(district, province, infrastructure_score) |&gt; head(3)\n\n\n  \n\n\n\nDrop with -:\n\nalif |&gt; select(-rank_2016) |&gt; names()\n#&gt; [1] \"district\"                        \"province\"                       \n#&gt; [3] \"infrastructure_score\"            \"electricity\"                    \n#&gt; [5] \"drinking_water\"                  \"toilet\"                         \n#&gt; [7] \"boundary_wall\"                   \"building_condition_satisfactory\"\n\nHelper functions make this much more powerful:\n\nalif |&gt; select(district, starts_with(\"d\")) |&gt; names()\n#&gt; [1] \"district\"       \"drinking_water\"\nalif |&gt; select(district, where(is.numeric)) |&gt; names() |&gt; head(4)\n#&gt; [1] \"district\"             \"rank_2016\"            \"infrastructure_score\"\n#&gt; [4] \"electricity\"\n\nThe full set: starts_with(), ends_with(), contains(), matches() for regex, where() for a type test, and everything() for the rest.\nRename while selecting — new name on the left:\n\nalif |&gt;\n  select(district, score = infrastructure_score, water = drinking_water) |&gt;\n  head(3)\n\n\n  \n\n\n\nUse rename() when you want to keep all the columns:\n\nalif |&gt; rename(score = infrastructure_score) |&gt; names() |&gt; head(4)\n#&gt; [1] \"rank_2016\" \"district\"  \"province\"  \"score\"\n\nReorder by putting a column first and sweeping the rest along:\n\nalif |&gt; select(province, district, everything()) |&gt; names() |&gt; head(4)\n#&gt; [1] \"province\"             \"district\"             \"rank_2016\"           \n#&gt; [4] \"infrastructure_score\"",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html#arrange-sorting",
+    "href": "07-dplyr-verbs.html#arrange-sorting",
+    "title": "7  The Wrangling Verbs",
+    "section": "\n7.3 arrange() — sorting",
+    "text": "7.3 arrange() — sorting\n\nalif |&gt;\n  arrange(infrastructure_score) |&gt;\n  select(district, province, infrastructure_score) |&gt;\n  head(5)\n\n\n  \n\n\n\nDescending with desc():\n\nalif |&gt;\n  arrange(desc(infrastructure_score)) |&gt;\n  select(district, province, infrastructure_score) |&gt;\n  head(5)\n\n\n  \n\n\n\nSort by several columns — the second breaks ties in the first:\n\nalif |&gt;\n  arrange(province, desc(infrastructure_score)) |&gt;\n  select(province, district, infrastructure_score) |&gt;\n  head(6)\n\n\n  \n\n\n\nMissing values always sort to the bottom regardless of direction.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html#mutate-creating-columns",
+    "href": "07-dplyr-verbs.html#mutate-creating-columns",
+    "title": "7  The Wrangling Verbs",
+    "section": "\n7.4 mutate() — creating columns",
+    "text": "7.4 mutate() — creating columns\n\nalif |&gt;\n  mutate(basic_facilities = (electricity + drinking_water + toilet) / 3) |&gt;\n  select(district, electricity, drinking_water, toilet, basic_facilities) |&gt;\n  head(4)\n\n\n  \n\n\n\nNew columns go at the end. Reference columns you just made in the same mutate():\n\nalif |&gt;\n  mutate(\n    basic = (electricity + drinking_water + toilet) / 3,\n    gap   = infrastructure_score - basic\n  ) |&gt;\n  select(district, basic, gap) |&gt;\n  head(4)\n\n\n  \n\n\n\nConditional columns with if_else() for two outcomes:\n\nalif |&gt;\n  mutate(status = if_else(infrastructure_score &gt;= 80, \"Adequate\", \"Deficient\")) |&gt;\n  count(status)\n\n\n  \n\n\n\nAnd case_when() for more:\n\nalif |&gt;\n  mutate(\n    band = case_when(\n      infrastructure_score &gt;= 90 ~ \"Very high\",\n      infrastructure_score &gt;= 75 ~ \"High\",\n      infrastructure_score &gt;= 60 ~ \"Medium\",\n      .default = \"Low\"\n    )\n  ) |&gt;\n  count(band)\n\n\n  \n\n\n\ncase_when() evaluates top to bottom and stops at the first match, so order matters. Put the most restrictive condition first.\n\n7.4.1 across() — the same operation on many columns\nRounding one column at a time is tedious. Do them all:\n\nalif |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 1))) |&gt;\n  head(3)\n\n\n  \n\n\n\nThe ~ round(.x, 1) is a shorthand function where .x stands for each column in turn. Select which columns to hit:\n\nalif |&gt;\n  mutate(across(c(electricity, drinking_water, toilet), ~ .x / 100)) |&gt;\n  select(district, electricity, drinking_water, toilet) |&gt;\n  head(3)\n\n\n  \n\n\n\n\n\n\n\n\n\nWarningrowSums(na.rm = TRUE) turns all-missing rows into zero\n\n\n\nA tempting way to build an index:\nmutate(total = rowSums(across(c(a, b, c)), na.rm = TRUE))\nIf a district is missing every component, this gives 0, not NA — and zero looks like a real, very bad score. Always track missingness alongside:\nmutate(\n  n_reported = rowSums(!is.na(across(c(a, b, c)))),\n  total      = if_else(n_reported == 0, NA_real_,\n                       rowSums(across(c(a, b, c)), na.rm = TRUE))\n)",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html#summarise-collapsing-rows",
+    "href": "07-dplyr-verbs.html#summarise-collapsing-rows",
+    "title": "7  The Wrangling Verbs",
+    "section": "\n7.5 summarise() — collapsing rows",
+    "text": "7.5 summarise() — collapsing rows\nOn its own, summarise() reduces the whole table to one row:\n\nalif |&gt;\n  summarise(\n    n           = n(),\n    mean_score  = mean(infrastructure_score, na.rm = TRUE),\n    median_score = median(infrastructure_score, na.rm = TRUE),\n    worst       = min(infrastructure_score, na.rm = TRUE),\n    best        = max(infrastructure_score, na.rm = TRUE)\n  )\n\n\n  \n\n\n\nIt becomes powerful with grouping. Use the .by argument:\n\nalif |&gt;\n  summarise(\n    n_districts = n(),\n    mean_score  = mean(infrastructure_score, na.rm = TRUE),\n    .by = province\n  ) |&gt;\n  arrange(desc(mean_score))\n\n\n  \n\n\n\n\n\n\n\n\n\nNote.by versus group_by()\n\n\n\nYou will see older code written as:\nalif |&gt;\n  group_by(province) |&gt;\n  summarise(mean_score = mean(infrastructure_score)) |&gt;\n  ungroup()\nThat works, but grouping persists until you remove it, and forgetting ungroup() causes bugs that are genuinely hard to spot — a later mutate() silently operating within groups. The .by argument applies grouping to that one call and no further, which removes the whole class of problem. This book uses .by throughout.\n\n\nGroup by several columns:\n\nalif |&gt;\n  mutate(band = if_else(infrastructure_score &gt;= 80, \"Adequate\", \"Deficient\")) |&gt;\n  summarise(n = n(), .by = c(province, band)) |&gt;\n  arrange(province, band) |&gt;\n  head(8)\n\n\n  \n\n\n\n\n7.5.1 Useful summary functions\n\n\nFunction\nReturns\n\n\n\nn()\nnumber of rows in the group\n\n\nn_distinct(x)\nnumber of unique values\n\n\n\nmean(), median()\n\ncentral tendency\n\n\n\nsd(), IQR()\n\nspread\n\n\n\nmin(), max(), range()\n\nextremes\n\n\nquantile(x, 0.25)\nany percentile\n\n\nsum(is.na(x))\ncount of missing\n\n\n\nfirst(), last()\n\nedge values in current order",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html#count-the-shortcut-you-use-most",
+    "href": "07-dplyr-verbs.html#count-the-shortcut-you-use-most",
+    "title": "7  The Wrangling Verbs",
+    "section": "\n7.6 count() — the shortcut you use most",
+    "text": "7.6 count() — the shortcut you use most\n\nalif |&gt; count(province)\n\n\n  \n\n\n\ncount(x) is exactly summarise(n = n(), .by = x) but shorter. Sort as you go:\n\nalif |&gt; count(province, sort = TRUE)\n\n\n  \n\n\n\nCount combinations:\n\nalif |&gt;\n  mutate(has_power = electricity &gt; 90) |&gt;\n  count(province, has_power) |&gt;\n  head(6)\n\n\n  \n\n\n\nUse count() constantly. It is the fastest way to find out whether a categorical column is as clean as you assumed — before you join on it, group by it, or plot it.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
+    ]
+  },
+  {
+    "objectID": "07-dplyr-verbs.html#putting-it-together",
+    "href": "07-dplyr-verbs.html#putting-it-together",
+    "title": "7  The Wrangling Verbs",
+    "section": "\n7.7 Putting it together",
+    "text": "7.7 Putting it together\nA full question: within each province, which district has the widest gap between electricity provision and drinking water provision?\n\nalif |&gt;\n  mutate(gap = electricity - drinking_water) |&gt;\n  slice_max(gap, n = 1, by = province) |&gt;\n  select(province, district, electricity, drinking_water, gap) |&gt;\n  arrange(desc(gap))\n\n\n  \n\n\n\nslice_max() with by = takes the top row within each group. Its relatives are worth knowing:\n\nslice_max(df, col, n = 5)      # top 5\nslice_min(df, col, n = 5)      # bottom 5\nslice_head(df, n = 3)          # first 3 as currently ordered\nslice_sample(df, n = 10)       # 10 at random\n\nAnother: rank provinces by the share of districts scoring below 70.\n\nalif |&gt;\n  summarise(\n    n_districts = n(),\n    n_weak      = sum(infrastructure_score &lt; 70, na.rm = TRUE),\n    pct_weak    = 100 * n_weak / n_districts,\n    .by = province\n  ) |&gt;\n  arrange(desc(pct_weak))\n\n\n  \n\n\n\nNote the trick in n_weak: a logical vector summed gives the count of TRUE values, because TRUE counts as 1. sum(condition) is the idiomatic way to count matches.\n\nYour turn\nUsing alif throughout:\n\nWhich five districts have the lowest toilet coverage? Show district, province and the value.\nHow many districts in each province have electricity above 90%?\nCreate a column weakest_component that names whichever of electricity, drinking_water or toilet is lowest for each district. (Hint: case_when() comparing the three with pmin().)\nCompute, for each province, the mean of every numeric column at once using summarise(across(...)).\nFind the district whose infrastructure_score is furthest from its province’s mean. You will need to compute the provincial mean and join it back — or use mutate() with .by, which computes within groups without collapsing.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>The Wrangling Verbs</span>"
     ]
   },
   {
@@ -235,6 +741,314 @@
     ]
   },
   {
+    "objectID": "09-joining-data.html",
+    "href": "09-joining-data.html",
+    "title": "9  Joining Datasets",
+    "section": "",
+    "text": "9.1 The join family\nAlmost every interesting question needs two sources. Does school infrastructure predict district poverty? That is Alif Ailaan joined to the MPI report. Do food prices differ by market location? That is WFP prices joined to WFP market coordinates.\nJoining is mechanically simple and practically treacherous, and the treachery is almost always about names that do not match. This chapter covers both.\nleft_join() is the workhorse — you have a main dataset and you are attaching information to it. anti_join() is the diagnostic tool, and you should reach for it before the join, not after.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#the-join-family",
+    "href": "09-joining-data.html#the-join-family",
+    "title": "9  Joining Datasets",
+    "section": "",
+    "text": "Join\nKeeps\n\n\n\nleft_join(x, y)\nall rows of x, matched columns from y\n\n\n\nright_join(x, y)\nall rows of y\n\n\n\ninner_join(x, y)\nonly rows that match in both\n\n\nfull_join(x, y)\neverything from both\n\n\nanti_join(x, y)\nrows of x with no match in y\n\n\n\nsemi_join(x, y)\nrows of x with a match, no new columns",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#always-audit-before-joining",
+    "href": "09-joining-data.html#always-audit-before-joining",
+    "title": "9  Joining Datasets",
+    "section": "\n9.2 Always audit before joining",
+    "text": "9.2 Always audit before joining\nHere is the rule that will save you more grief than anything else in this book: never write a join before running an anti_join() in both directions.\nFirst look at what the key columns actually contain:\n\nalif |&gt; count(province)\n\n\n  \n\n\nmpi  |&gt; count(province)\n\n\n  \n\n\n\nAlready a problem. Alif Ailaan uses \"Khyber Pakhtunkhwa\"; the MPI file uses \"KP\". And \"Gilgit Baltistan\" versus whatever the MPI file uses. If you joined on province right now you would lose entire regions silently.\nNow the district names:\n\nalif_only &lt;- alif |&gt; anti_join(mpi, by = join_by(district))\nnrow(alif_only)\n#&gt; [1] 57\nalif_only |&gt; select(district, province) |&gt; head(15)\n\n\n  \n\n\n\n\nmpi_only &lt;- mpi |&gt; anti_join(alif, by = join_by(district))\nnrow(mpi_only)\n#&gt; [1] 37\nmpi_only |&gt; select(district, province) |&gt; head(15)\n\n\n  \n\n\n\nThese two lists are the real work. Each unmatched name is either a district that genuinely exists in only one source — because of boundary changes between 2016 and 2019-20 — or a spelling difference that you need to fix.\n\n\n\n\n\n\nWarningCompound district names are a known hazard\n\n\n\nPakistani districts with slash names are the most common failure point:\n\n\n\"Kachhi/Bolan\" vs \"Kachhi\" vs \"Bolan\"\n\n\n\"Kech/Turbat\" vs \"Kech\" vs \"Turbat\"\n\n\n\"Nowshehra\" vs \"Nowshera\"\n\n\n\"Dera Ghazi Khan\" vs \"D.G. Khan\" vs \"DG Khan\"\n\n\nNone of these produce an error. They produce NA in your joined columns, and the affected districts quietly disappear from your maps and averages. The only defence is looking.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#fixing-the-keys",
+    "href": "09-joining-data.html#fixing-the-keys",
+    "title": "9  Joining Datasets",
+    "section": "\n9.3 Fixing the keys",
+    "text": "9.3 Fixing the keys\nNormalise both sides before joining. Case and whitespace first:\n\nnormalise_district &lt;- function(x) {\n  x |&gt;\n    str_squish() |&gt;\n    str_to_title()\n}\n\nalif &lt;- alif |&gt; mutate(district_key = normalise_district(district))\nmpi  &lt;- mpi  |&gt; mutate(district_key = normalise_district(district))\n\nThen handle the specific known mismatches with an explicit lookup. This is better than clever fuzzy matching because it is auditable — someone can read your decisions:\n\ndistrict_fixes &lt;- c(\n  \"Kachhi/Bolan\"  = \"Kachhi\",\n  \"Kech/Turbat\"   = \"Kech\",\n  \"Nowshehra\"     = \"Nowshera\",\n  \"D.G. Khan\"     = \"Dera Ghazi Khan\",\n  \"D.I. Khan\"     = \"Dera Ismail Khan\",\n  \"Shaheed Benazirabad\" = \"Nawabshah\"\n)\n\napply_fixes &lt;- function(x, fixes) {\n  out &lt;- unname(fixes[x])\n  coalesce(out, x)\n}\n\nalif &lt;- alif |&gt; mutate(district_key = apply_fixes(district_key, district_fixes))\nmpi  &lt;- mpi  |&gt; mutate(district_key = apply_fixes(district_key, district_fixes))\n\ncoalesce() takes the first non-missing value, so names not in the lookup pass through unchanged.\nRe-audit and see whether it helped:\n\nn_before &lt;- alif |&gt; anti_join(mpi, by = join_by(district)) |&gt; nrow()\nn_after  &lt;- alif |&gt; anti_join(mpi, by = join_by(district_key)) |&gt; nrow()\n\ncat(\"Unmatched before fixes:\", n_before, \"\\n\")\n#&gt; Unmatched before fixes: 57\ncat(\"Unmatched after fixes :\", n_after, \"\\n\")\n#&gt; Unmatched after fixes : 55\n\nWhatever remains is a genuine difference in coverage between the two sources, and you should document it rather than force it.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#doing-the-join",
+    "href": "09-joining-data.html#doing-the-join",
+    "title": "9  Joining Datasets",
+    "section": "\n9.4 Doing the join",
+    "text": "9.4 Doing the join\njoin_by() is the modern way to specify keys:\n\ncombined &lt;- alif |&gt;\n  left_join(\n    mpi |&gt; select(district_key, mpi, h_incidence, a_intensity),\n    by = join_by(district_key)\n  )\n\ndim(combined)\n#&gt; [1] 146  13\n\nNote that we selected only the columns we needed from mpi. Joining the whole table drags in duplicate province and district columns, which dplyr renames to province.x and province.y — legal but confusing. Select first.\nWhen the key columns have different names:\n\nleft_join(x, y, by = join_by(district_key == dist_name))\n\nWhen you need several columns to identify a row:\n\nleft_join(x, y, by = join_by(province, district, year))",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#verify-the-join-worked",
+    "href": "09-joining-data.html#verify-the-join-worked",
+    "title": "9  Joining Datasets",
+    "section": "\n9.5 Verify the join worked",
+    "text": "9.5 Verify the join worked\nThree checks, every time.\nRow count unchanged? A left_join() should not change the number of rows. If it does, the right-hand table has duplicate keys.\n\ncat(\"Before:\", nrow(alif), \" After:\", nrow(combined), \"\\n\")\n#&gt; Before: 146  After: 146\n\nHow many matched?\n\ncombined |&gt;\n  summarise(\n    total     = n(),\n    matched   = sum(!is.na(mpi)),\n    unmatched = sum(is.na(mpi))\n  )\n\n\n  \n\n\n\nWhich ones failed?\n\ncombined |&gt;\n  filter(is.na(mpi)) |&gt;\n  select(district, province) |&gt;\n  head(10)\n\n\n  \n\n\n\n\n\n\n\n\n\nWarningRow multiplication\n\n\n\nIf the right-hand table has two rows for \"Lahore\", every Lahore row on the left becomes two rows. With duplicates on both sides you get the product. This turns 146 districts into 300 and inflates every subsequent total.\ndplyr warns about this now, but check anyway:\nmpi |&gt; count(district_key) |&gt; filter(n &gt; 1)\nIf that returns anything, decide what to do — deduplicate, or aggregate first, or add another key column — before joining.\n\n\nModern dplyr lets you assert your expectation and fail loudly if it is wrong:\n\nleft_join(alif, mpi, by = join_by(district_key),\n          relationship = \"one-to-one\")\n\nIf the relationship is not one-to-one, this errors rather than silently producing extra rows. Use it whenever you believe you know the structure.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#using-the-joined-data",
+    "href": "09-joining-data.html#using-the-joined-data",
+    "title": "9  Joining Datasets",
+    "section": "\n9.6 Using the joined data",
+    "text": "9.6 Using the joined data\nNow the actual question — does school infrastructure relate to district poverty?\n\ncombined |&gt;\n  filter(!is.na(mpi)) |&gt;\n  ggplot(aes(x = infrastructure_score, y = mpi)) +\n  geom_point(aes(colour = province), alpha = 0.75, size = 2) +\n  geom_smooth(method = \"lm\", se = TRUE, colour = \"#0f2440\") +\n  scale_colour_brewer(palette = \"Dark2\") +\n  labs(\n    x = \"School infrastructure score (Alif Ailaan, 2016)\",\n    y = \"Multidimensional Poverty Index (2019-20)\",\n    colour = NULL,\n    title = \"Districts with weaker school infrastructure are poorer\",\n    caption = \"Association only; not a causal estimate.\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\n\ncombined |&gt;\n  filter(!is.na(mpi)) |&gt;\n  summarise(correlation = cor(infrastructure_score, mpi, use = \"complete.obs\"))\n\n\n  \n\n\n\n\n\n\n\n\n\nNoteWhat this does and does not show\n\n\n\nA negative correlation is a real, informative pattern. It is not evidence that building toilets reduces poverty. Districts that are poor for historical and geographical reasons also have less-resourced schools; both are downstream of something else. Correlations from joined administrative data are a starting point for a question, not an answer to one.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#anti_join-as-a-tool-in-its-own-right",
+    "href": "09-joining-data.html#anti_join-as-a-tool-in-its-own-right",
+    "title": "9  Joining Datasets",
+    "section": "\n9.7 anti_join() as a tool in its own right",
+    "text": "9.7 anti_join() as a tool in its own right\nBeyond diagnostics, anti_join() answers real questions:\n\n# Districts in the MPI report that Alif Ailaan never ranked\nmpi |&gt; anti_join(alif, by = join_by(district_key))\n\n# Markets with price data but no coordinates\nprices |&gt; anti_join(markets, by = join_by(market_id))\n\nAny time you would say “which ones are missing from…”, that is an anti_join().",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#binding-rather-than-joining",
+    "href": "09-joining-data.html#binding-rather-than-joining",
+    "title": "9  Joining Datasets",
+    "section": "\n9.8 Binding rather than joining",
+    "text": "9.8 Binding rather than joining\nJoins add columns. To add rows — two years of the same survey, four provincial files — use bind_rows():\n\na &lt;- tibble(district = \"Lahore\",  year = 2020, score = 88)\nb &lt;- tibble(district = \"Karachi\", year = 2021, score = 79)\n\nbind_rows(a, b)\n\n\n  \n\n\n\nColumns are matched by name, and any missing in one input become NA. Track the source with .id:\n\nbind_rows(list(y2020 = a, y2021 = b), .id = \"source\")",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "09-joining-data.html#the-join-checklist",
+    "href": "09-joining-data.html#the-join-checklist",
+    "title": "9  Joining Datasets",
+    "section": "\n9.9 The join checklist",
+    "text": "9.9 The join checklist\nPin this up:\n\n\nnames() both tables. Do the key columns exist and are they spelled as you think?\n\ncount() the key on both sides. Are the values in the same format?\n\nanti_join() in both directions. Read the unmatched lists.\nFix keys with an explicit, documented lookup.\n\nselect() down to the columns you need from the right-hand table.\nJoin, with relationship = if you know the structure.\nCheck row counts before and after.\nCount how many matched, and look at the failures.\n\nSteps 1–3 take under a minute and prevent the majority of joining errors.\n\nYour turn\n\nRead data/wfp_food_prices_pak.csv and data/wfp_markets_pak.csv. Join prices to market coordinates on market_id. Do all price records find a market?\nRun the audit checklist on that join before doing it. What does anti_join() tell you in each direction?\nRead data/pakistan_district_mpi_2015.csv as well. Join the 2015 and 2019-20 MPI files by district. Note that the 2015 file has provinces in UPPERCASE — fix this before joining. How many districts appear in both?\nFor the districts in both, compute the change in MPI. Which five improved most?\nUse data/Dist names.xlsx, which contains a Dist_shp and Dist_mics column, as a crosswalk. What is it for, and how would you use it in a join?",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Joining Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html",
+    "href": "10-eda.html",
+    "title": "10  Exploratory Data Analysis",
+    "section": "",
+    "text": "10.1 First contact\nEDA is the stage between “I have a clean dataset” and “I know what question to ask of it”. It is not a formality. Most of the useful findings in applied policy work are discovered here, and most of the embarrassing errors are caught here too.\nThe goal is to answer three questions about every variable you plan to use:\nFour commands, always, in this order:\ndim(alif)\n#&gt; [1] 146   9\nglimpse(alif)\n#&gt; Rows: 146\n#&gt; Columns: 9\n#&gt; $ rank_2016                       &lt;dbl&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,…\n#&gt; $ district                        &lt;chr&gt; \"Vehari\", \"Faisalabad\", \"Gujrat\", \"Cha…\n#&gt; $ province                        &lt;chr&gt; \"Punjab\", \"Punjab\", \"Punjab\", \"Punjab\"…\n#&gt; $ infrastructure_score            &lt;dbl&gt; 94.85, 94.59, 94.46, 94.23, 94.21, 93.…\n#&gt; $ electricity                     &lt;dbl&gt; 93.28, 95.82, 94.01, 87.48, 98.05, 93.…\n#&gt; $ drinking_water                  &lt;dbl&gt; 99.33, 99.63, 98.88, 97.07, 99.10, 99.…\n#&gt; $ toilet                          &lt;dbl&gt; 97.89, 98.51, 97.06, 97.60, 96.55, 96.…\n#&gt; $ boundary_wall                   &lt;dbl&gt; 98.08, 94.11, 97.26, 96.01, 98.65, 95.…\n#&gt; $ building_condition_satisfactory &lt;dbl&gt; 85.65, 84.86, 85.10, 93.01, 78.71, 83.…\nalif |&gt; summarise(across(everything(), ~ sum(is.na(.x)))) |&gt;\n  pivot_longer(everything(), names_to = \"var\", values_to = \"n_missing\") |&gt;\n  filter(n_missing &gt; 0)\nsummary(alif$infrastructure_score)\n#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n#&gt;    5.49   28.66   51.05   54.20   86.08   94.85\nThat fourth one is worth reading carefully. The gap between mean and median tells you about skew. The distance from the median to the extremes tells you whether outliers are lurking.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html#distributions-of-a-single-variable",
+    "href": "10-eda.html#distributions-of-a-single-variable",
+    "title": "10  Exploratory Data Analysis",
+    "section": "\n10.2 Distributions of a single variable",
+    "text": "10.2 Distributions of a single variable\nThe five-number summary hides a lot. Look at the shape:\n\nalif |&gt;\n  ggplot(aes(x = infrastructure_score)) +\n  geom_histogram(bins = 25, fill = \"#0f2440\", colour = \"white\") +\n  labs(x = \"Infrastructure score\", y = \"Districts\") +\n  theme_minimal()\n\n\n\n\n\n\n\nBin width matters more than people expect. Too few bins and you hide structure; too many and you see noise. Try 15, 25 and 50 and see how your impression changes — this is a genuine reason to be careful about any histogram you are shown.\nA density plot is smoother and easier to overlay:\n\nalif |&gt;\n  ggplot(aes(x = infrastructure_score, fill = province)) +\n  geom_density(alpha = 0.4, colour = NA) +\n  scale_fill_brewer(palette = \"Dark2\") +\n  labs(x = \"Infrastructure score\", y = \"Density\", fill = NULL) +\n  theme_minimal()\n\n\n\n\n\n\n\nImmediately visible: Punjab’s distribution sits well to the right of Balochistan’s, and Balochistan is far more dispersed. That is a finding, and it took one line.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html#comparing-groups",
+    "href": "10-eda.html#comparing-groups",
+    "title": "10  Exploratory Data Analysis",
+    "section": "\n10.3 Comparing groups",
+    "text": "10.3 Comparing groups\nBoxplots compress a distribution into five numbers per group:\n\nalif |&gt;\n  ggplot(aes(x = infrastructure_score, y = fct_reorder(province, infrastructure_score))) +\n  geom_boxplot(fill = \"#c9a227\", alpha = 0.6, outlier.colour = \"#0f2440\") +\n  labs(x = \"Infrastructure score\", y = NULL) +\n  theme_minimal()\n\n\n\n\n\n\n\nfct_reorder() sorts the categories by the value, which turns an unreadable alphabetical chart into an informative one. Use it almost every time you plot a categorical variable.\nWith few observations per group, show the points as well:\n\nalif |&gt;\n  ggplot(aes(x = infrastructure_score, y = fct_reorder(province, infrastructure_score))) +\n  geom_boxplot(outlier.shape = NA, fill = \"grey92\") +\n  geom_jitter(height = 0.18, alpha = 0.55, colour = \"#0f2440\") +\n  labs(x = \"Infrastructure score\", y = NULL) +\n  theme_minimal()\n\n\n\n\n\n\n\nA boxplot of five districts is a boxplot of noise. Overlaying the raw points is honest about how much data is behind each summary.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html#the-numeric-version",
+    "href": "10-eda.html#the-numeric-version",
+    "title": "10  Exploratory Data Analysis",
+    "section": "\n10.4 The numeric version",
+    "text": "10.4 The numeric version\n\nalif |&gt;\n  summarise(\n    n      = n(),\n    mean   = mean(infrastructure_score, na.rm = TRUE),\n    median = median(infrastructure_score, na.rm = TRUE),\n    sd     = sd(infrastructure_score, na.rm = TRUE),\n    p25    = quantile(infrastructure_score, 0.25, na.rm = TRUE),\n    p75    = quantile(infrastructure_score, 0.75, na.rm = TRUE),\n    .by = province\n  ) |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 1))) |&gt;\n  arrange(desc(median))\n\n\n  \n\n\n\n\n\n\n\n\n\nTipMean or median?\n\n\n\nFor skewed variables — income, prices, land holdings — the median is the more honest summary. A handful of very large values drag the mean somewhere no actual observation sits. Report both when they differ noticeably; the gap is itself informative.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html#finding-outliers",
+    "href": "10-eda.html#finding-outliers",
+    "title": "10  Exploratory Data Analysis",
+    "section": "\n10.5 Finding outliers",
+    "text": "10.5 Finding outliers\nOutliers are not automatically errors. Sometimes they are the most interesting observations in the dataset. Sometimes they are a data entry mistake. You have to look.\n\nalif |&gt;\n  mutate(z = (infrastructure_score - mean(infrastructure_score, na.rm = TRUE)) /\n              sd(infrastructure_score, na.rm = TRUE)) |&gt;\n  filter(abs(z) &gt; 2) |&gt;\n  select(district, province, infrastructure_score, z) |&gt;\n  arrange(z)\n\n\n  \n\n\n\nThe IQR rule is more robust because it does not use the mean and standard deviation, which the outliers themselves distort:\n\nq &lt;- quantile(alif$infrastructure_score, c(0.25, 0.75), na.rm = TRUE)\niqr &lt;- q[2] - q[1]\n\nalif |&gt;\n  filter(infrastructure_score &lt; q[1] - 1.5 * iqr |\n         infrastructure_score &gt; q[2] + 1.5 * iqr) |&gt;\n  select(district, province, infrastructure_score)\n\n\n  \n\n\n\n\n\n\n\n\n\nWarningNever delete an outlier because it is an outlier\n\n\n\nCheck whether it is plausible. A district with an infrastructure score of 12 in a remote part of Balochistan may be entirely real. A district with a score of 340 is a data error, because the scale is 0-100. The test is domain knowledge, not distance from the mean.\nIf you do drop observations, say so in your write-up and report the result both ways.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html#relationships-between-two-variables",
+    "href": "10-eda.html#relationships-between-two-variables",
+    "title": "10  Exploratory Data Analysis",
+    "section": "\n10.6 Relationships between two variables",
+    "text": "10.6 Relationships between two variables\n\ncombined &lt;- alif |&gt;\n  mutate(district_key = str_to_title(str_squish(district))) |&gt;\n  left_join(\n    mpi |&gt; mutate(district_key = str_to_title(str_squish(district))) |&gt;\n           select(district_key, mpi, h_incidence),\n    by = join_by(district_key)\n  )\n\n\ncombined |&gt;\n  filter(!is.na(mpi)) |&gt;\n  ggplot(aes(x = infrastructure_score, y = mpi)) +\n  geom_point(alpha = 0.6, colour = \"#0f2440\") +\n  geom_smooth(method = \"loess\", se = FALSE, colour = \"#c9a227\") +\n  labs(x = \"Infrastructure score\", y = \"MPI\") +\n  theme_minimal()\n\n\n\n\n\n\n\nA loess line follows the data rather than imposing a straight line, so it shows you whether a linear summary would be reasonable before you fit one.\nCorrelations across several variables at once:\n\nalif |&gt;\n  select(infrastructure_score, electricity, drinking_water, toilet, boundary_wall) |&gt;\n  cor(use = \"pairwise.complete.obs\") |&gt;\n  round(2)\n#&gt;                      infrastructure_score electricity drinking_water toilet\n#&gt; infrastructure_score                 1.00        0.92           0.94   0.97\n#&gt; electricity                          0.92        1.00           0.89   0.85\n#&gt; drinking_water                       0.94        0.89           1.00   0.88\n#&gt; toilet                               0.97        0.85           0.88   1.00\n#&gt; boundary_wall                        0.94        0.85           0.84   0.92\n#&gt;                      boundary_wall\n#&gt; infrastructure_score          0.94\n#&gt; electricity                   0.85\n#&gt; drinking_water                0.84\n#&gt; toilet                        0.92\n#&gt; boundary_wall                 1.00\n\n\nalif |&gt;\n  select(infrastructure_score, electricity, drinking_water, toilet, boundary_wall) |&gt;\n  cor(use = \"pairwise.complete.obs\") |&gt;\n  as_tibble(rownames = \"var1\") |&gt;\n  pivot_longer(-var1, names_to = \"var2\", values_to = \"r\") |&gt;\n  ggplot(aes(x = var1, y = var2, fill = r)) +\n  geom_tile(colour = \"white\") +\n  geom_text(aes(label = round(r, 2)), size = 3, colour = \"white\") +\n  scale_fill_gradient2(low = \"#b3541e\", mid = \"grey70\", high = \"#0f2440\",\n                       midpoint = 0.5, limits = c(0, 1)) +\n  labs(x = NULL, y = NULL) +\n  theme_minimal() +\n  theme(axis.text.x = element_text(angle = 40, hjust = 1))\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarninguse = \"pairwise.complete.obs\" versus \"complete.obs\"\n\n\n\n\"complete.obs\" drops any row with a missing value in any of the selected columns, so every correlation is computed on the same sample. \"pairwise.complete.obs\" uses whatever is available for each pair, so different cells rest on different samples and the matrix can be internally inconsistent.\nNeither is wrong; you just need to know which you asked for. Report the sample size alongside.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html#investigating-missingness",
+    "href": "10-eda.html#investigating-missingness",
+    "title": "10  Exploratory Data Analysis",
+    "section": "\n10.7 Investigating missingness",
+    "text": "10.7 Investigating missingness\nMissing data is rarely random, and the pattern is often substantively interesting.\n\nmpi |&gt;\n  summarise(across(everything(), ~ sum(is.na(.x)))) |&gt;\n  pivot_longer(everything(), names_to = \"variable\", values_to = \"n_missing\") |&gt;\n  filter(n_missing &gt; 0) |&gt;\n  arrange(desc(n_missing))\n\n\n  \n\n\n\nThen ask whether the missingness is concentrated:\n\ncombined |&gt;\n  summarise(\n    n_districts = n(),\n    n_missing_mpi = sum(is.na(mpi)),\n    pct_missing = round(100 * n_missing_mpi / n_districts, 1),\n    .by = province\n  ) |&gt;\n  arrange(desc(pct_missing))\n\n\n  \n\n\n\nIf one province accounts for most of the missing values, then every national average you compute on complete cases is quietly under-weighting that province. That is a caveat that belongs in your write-up.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "10-eda.html#an-eda-checklist",
+    "href": "10-eda.html#an-eda-checklist",
+    "title": "10  Exploratory Data Analysis",
+    "section": "\n10.8 An EDA checklist",
+    "text": "10.8 An EDA checklist\nRun through this for every new dataset:\n\ndim() — is it the size the documentation says?\nglimpse() — are the types right?\nMissing count for every column\nIs missingness concentrated in particular groups?\ncount() every categorical variable — any near-duplicate labels?\nsummary() every numeric variable — are min and max plausible?\nHistogram of every variable you will use\nBoxplot by the main grouping variable\nCorrelation matrix of your numeric variables\nCheck for duplicate rows with get_dupes()\n\nTen minutes, and it catches almost everything.\n\nYour turn\n\nRun the full checklist on pakistan_mpi_district_2019_20.csv.\nPlot the distribution of mpi overall and then by province. Which province has the widest spread?\nThe MPI file has mpi_lo and mpi_hi — confidence bounds. Create a column for the width of the interval. Which districts have the most uncertain estimates, and what do they have in common?\nIs a_intensity (poverty intensity) more or less variable across districts than h_incidence (headcount)? Compare using the coefficient of variation, sd / mean.\nFind any districts where mpi falls outside its own mpi_lo-mpi_hi bounds. There should be none — this is a data integrity check, and running it is the point.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Exploratory Data Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html",
+    "href": "11-ggplot2.html",
+    "title": "11  Graphics with ggplot2",
+    "section": "",
+    "text": "11.1 The grammar\nggplot2 is built on one idea: a plot is a mapping from data to visual properties, drawn with geometric shapes. Once that clicks, you can build any chart from the same small vocabulary rather than memorising chart types.\nEvery plot has three required parts:\nggplot(data = alif, mapping = aes(x = infrastructure_score)) +\n  geom_histogram(bins = 25)\nLayers are added with +, not |&gt;. This trips everyone up once. The pipe passes data into a function; the plus adds a layer onto a plot.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#the-grammar",
+    "href": "11-ggplot2.html#the-grammar",
+    "title": "11  Graphics with ggplot2",
+    "section": "",
+    "text": "ggplot(data = ...) — the dataset\n\naes(...) — which column maps to which visual property\n\ngeom_*() — what shape to draw",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#aesthetic-mappings",
+    "href": "11-ggplot2.html#aesthetic-mappings",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.2 Aesthetic mappings",
+    "text": "11.2 Aesthetic mappings\naes() connects columns to visual properties: x, y, colour, fill, size, shape, alpha, linetype.\n\nalif |&gt;\n  ggplot(aes(x = drinking_water, y = toilet, colour = province)) +\n  geom_point(size = 2.5, alpha = 0.8)\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarningInside aes() or outside?\n\n\n\nInside aes() means “vary this by the data”. Outside means “set it to this fixed value”.\ngeom_point(aes(colour = province))   # colour varies by province\ngeom_point(colour = \"steelblue\")     # every point is steelblue\ngeom_point(aes(colour = \"steelblue\"))  # WRONG — creates a fake variable\nThat third line is a classic error. It treats \"steelblue\" as a one-level categorical variable, gives you a legend saying “steelblue”, and colours everything red.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#the-geoms-you-will-actually-use",
+    "href": "11-ggplot2.html#the-geoms-you-will-actually-use",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.3 The geoms you will actually use",
+    "text": "11.3 The geoms you will actually use\n\n11.3.1 Bar charts\ngeom_col() when you have the values already:\n\nalif |&gt;\n  summarise(mean_score = mean(infrastructure_score, na.rm = TRUE), .by = province) |&gt;\n  ggplot(aes(x = mean_score, y = fct_reorder(province, mean_score))) +\n  geom_col(fill = \"#0f2440\") +\n  labs(x = \"Mean infrastructure score\", y = NULL)\n\n\n\n\n\n\n\ngeom_bar() when you want R to count for you:\n\nalif |&gt;\n  ggplot(aes(y = fct_infreq(province))) +\n  geom_bar(fill = \"#c9a227\") +\n  labs(x = \"Number of districts\", y = NULL)\n\n\n\n\n\n\n\nHorizontal bars — x for the value, y for the category — are almost always better than vertical ones when the category labels are words, because the labels stay readable.\n\n11.3.2 Scatter plots\n\nalif |&gt;\n  ggplot(aes(x = electricity, y = infrastructure_score)) +\n  geom_point(alpha = 0.6, colour = \"#0f2440\") +\n  geom_smooth(method = \"lm\", se = TRUE, colour = \"#c9a227\") +\n  labs(x = \"% schools with electricity\", y = \"Infrastructure score\")\n\n\n\n\n\n\n\nWhen points overlap heavily, alpha and jitter help:\n\ngeom_point(alpha = 0.3)\ngeom_jitter(width = 0.2, height = 0)\n\n\n11.3.3 Line charts\n\ncpi &lt;- read_csv(here(\"data/cpi_urban_groupwise_tidy_monthly.csv\"))\n\ncpi |&gt;\n  filter(description == \"General\") |&gt;\n  ggplot(aes(x = date, y = index_value)) +\n  geom_line(colour = \"#0f2440\", linewidth = 0.8) +\n  labs(x = NULL, y = \"CPI (urban, general)\")\n\n\n\n\n\n\n\nSeveral series at once — map colour to the grouping variable:\n\ncpi |&gt;\n  filter(description %in% c(\"General\", \"Food & Non-alcoholic Bev.\",\n                            \"Housing, Water, Electricity, Gas & Other Fuels\")) |&gt;\n  ggplot(aes(x = date, y = index_value, colour = description)) +\n  geom_line(linewidth = 0.8) +\n  scale_colour_brewer(palette = \"Dark2\") +\n  labs(x = NULL, y = \"Index\", colour = NULL) +\n  theme(legend.position = \"bottom\")\n\n\n\n\n\n\n\n\n\n\n\n\n\nNotelinewidth, not size\n\n\n\nFor lines, the argument was renamed from size to linewidth in ggplot2 3.4. Old code using size still works but warns. Use linewidth in anything new.\n\n\n\n11.3.4 Distributions\n\nalif |&gt;\n  ggplot(aes(x = infrastructure_score, fill = province)) +\n  geom_density(alpha = 0.4, colour = NA) +\n  scale_fill_brewer(palette = \"Dark2\") +\n  labs(x = \"Infrastructure score\", y = NULL, fill = NULL)",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#facets",
+    "href": "11-ggplot2.html#facets",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.4 Facets",
+    "text": "11.4 Facets\nFaceting splits one plot into a grid of small plots, one per group. It is usually clearer than cramming everything into one panel with six colours.\n\nalif |&gt;\n  pivot_longer(c(electricity, drinking_water, toilet, boundary_wall),\n               names_to = \"facility\", values_to = \"pct\") |&gt;\n  ggplot(aes(x = pct)) +\n  geom_histogram(bins = 20, fill = \"#0f2440\") +\n  facet_wrap(~ facility, scales = \"free_y\") +\n  labs(x = \"% of schools\", y = \"Districts\")\n\n\n\n\n\n\n\nscales = \"free_y\" lets each panel set its own y-axis. Use it when the panels have very different magnitudes; leave it fixed when you want them comparable. That is a real decision — free scales can make a small difference look large.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#scales",
+    "href": "11-ggplot2.html#scales",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.5 Scales",
+    "text": "11.5 Scales\nScales control how data values become visual values. This is where you fix ugly axis labels.\n\nalif |&gt;\n  ggplot(aes(x = infrastructure_score / 100, y = fct_reorder(district, infrastructure_score))) +\n  geom_col(fill = \"#0f2440\") +\n  scale_x_continuous(labels = percent_format()) +\n  labs(x = \"Infrastructure score\", y = NULL) +\n  theme(axis.text.y = element_blank())\n\n\n\n\n\n\n\nThe scales package gives you formatters for everything:\n\nscale_y_continuous(labels = comma_format())                    # 1,234,567\nscale_y_continuous(labels = percent_format())                  # 45%\nscale_y_continuous(labels = label_currency(prefix = \"PKR \"))   # PKR 1,200\nscale_y_continuous(labels = label_number(scale_cut = cut_short_scale()))  # 1.2M\nscale_x_date(date_breaks = \"2 years\", date_labels = \"%Y\")\n\nColour scales:\n\nscale_colour_brewer(palette = \"Dark2\")        # categorical\nscale_fill_viridis_c()                        # continuous, colourblind-safe\nscale_fill_gradient2(low = \"#b3541e\", mid = \"white\", high = \"#0f2440\",\n                     midpoint = 0)            # diverging\nscale_colour_manual(values = c(Punjab = \"#0f2440\", Sindh = \"#c9a227\"))\n\n\n\n\n\n\n\nTipChoose colour deliberately\n\n\n\nUse a sequential scale for quantities that run low to high, a diverging scale when there is a meaningful midpoint (change, surplus/deficit), and a categorical palette for unordered groups. Viridis palettes are readable for colourblind viewers and in greyscale, which matters if your report gets printed.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#labels-and-themes",
+    "href": "11-ggplot2.html#labels-and-themes",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.6 Labels and themes",
+    "text": "11.6 Labels and themes\nNever publish a chart with infrastructure_score on the axis.\n\nalif |&gt;\n  summarise(mean_score = mean(infrastructure_score, na.rm = TRUE), .by = province) |&gt;\n  ggplot(aes(x = mean_score, y = fct_reorder(province, mean_score))) +\n  geom_col(fill = \"#0f2440\") +\n  labs(\n    title    = \"School infrastructure varies sharply across provinces\",\n    subtitle = \"Mean district infrastructure score, 2016\",\n    x        = \"Mean score (0-100)\",\n    y        = NULL,\n    caption  = \"Source: Alif Ailaan district education rankings.\"\n  ) +\n  theme_minimal(base_size = 12)\n\n\n\n\n\n\n\nMake the title the finding, not the description. “School infrastructure varies sharply across provinces” tells the reader what to see. “Infrastructure score by province” makes them work it out.\nBuilt-in themes worth knowing: theme_minimal(), theme_bw(), theme_classic(), theme_void() for maps.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#a-house-theme",
+    "href": "11-ggplot2.html#a-house-theme",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.7 A house theme",
+    "text": "11.7 A house theme\nSet it once at the top of your script and every chart inherits it:\n\ntheme_d4d &lt;- function(base_size = 12) {\n  theme_minimal(base_size = base_size) +\n    theme(\n      plot.title       = element_text(face = \"bold\", colour = \"#0f2440\", size = rel(1.2)),\n      plot.subtitle    = element_text(colour = \"grey35\"),\n      plot.caption     = element_text(colour = \"grey45\", size = rel(0.8), hjust = 0),\n      axis.title       = element_text(colour = \"grey25\"),\n      panel.grid.minor = element_blank(),\n      legend.position  = \"bottom\"\n    )\n}\n\ntheme_set(theme_d4d())\n\n\nalif |&gt;\n  ggplot(aes(x = drinking_water, y = infrastructure_score, colour = province)) +\n  geom_point(size = 2, alpha = 0.8) +\n  scale_colour_brewer(palette = \"Dark2\") +\n  labs(\n    title = \"Drinking water provision tracks overall infrastructure\",\n    x = \"% schools with drinking water\", y = \"Infrastructure score\", colour = NULL\n  )",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#saving",
+    "href": "11-ggplot2.html#saving",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.8 Saving",
+    "text": "11.8 Saving\n\nggsave(\n  here(\"output/figures/province_scores.png\"),\n  width = 8, height = 5, dpi = 300, bg = \"white\"\n)\n\nggsave() saves the last plot by default, or pass one explicitly. Set width and height in inches — this controls the relative size of text, so if your labels look too big, make the figure bigger rather than shrinking the font.\nUse .png at 300 dpi for documents, .svg or .pdf for anything that might be scaled up.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
+    "objectID": "11-ggplot2.html#common-problems",
+    "href": "11-ggplot2.html#common-problems",
+    "title": "11  Graphics with ggplot2",
+    "section": "\n11.9 Common problems",
+    "text": "11.9 Common problems\nOverlapping x labels:\n\ntheme(axis.text.x = element_text(angle = 45, hjust = 1))\n# or better: swap the axes so labels run horizontally\n\nCategories in alphabetical order: use fct_reorder(cat, value) to sort by value, or fct_infreq(cat) to sort by frequency.\nLegend in the way:\n\ntheme(legend.position = \"bottom\")   # or \"none\" to remove\n\nToo many colours: more than about seven categories and nobody can match the legend to the lines. Facet instead, or highlight two series and grey out the rest.\n\nYour turn\n\nMake a horizontal bar chart of the ten districts with the lowest toilet coverage, coloured by province.\nPlot electricity against drinking_water, one facet per province, with a linear fit in each. Which province shows the weakest relationship?\nTake the CPI data and plot the “General” index alongside “Food & Non-alcoholic Bev.” Add a title stating the finding.\nBuild your own theme function, changing at least three elements from theme_d4d(). Apply it with theme_set().\nSave your best chart as a 300 dpi PNG sized 7 × 4.5 inches. Open the file and check the text is legible.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Graphics with ggplot2</span>"
+    ]
+  },
+  {
     "objectID": "12-tables.html",
     "href": "12-tables.html",
     "title": "12  Tables",
@@ -287,6 +1101,281 @@
     "crumbs": [
       "Part IV — Exploring and Presenting",
       "<span class='chapter-number'>12</span>  <span class='chapter-title'>Tables</span>"
+    ]
+  },
+  {
+    "objectID": "13-cpi-inflation.html",
+    "href": "13-cpi-inflation.html",
+    "title": "13  Case Study: CPI and Inflation",
+    "section": "",
+    "text": "13.1 What is in the file?\nInflation is the most politically charged number the Pakistan Bureau of Statistics publishes. This chapter builds an inflation analysis from the group-wise urban CPI series, and along the way covers the two things that trip people up: fiscal years, and base-year changes.\nEach row is one commodity group in one month. description names the group, index_value is the index, and base_year records which base the index is built on.\ncpi |&gt; count(description, sort = TRUE) |&gt; head(15)\ncpi |&gt; summarise(from = min(date), to = max(date), n_months = n_distinct(date))",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Case Study: CPI and Inflation</span>"
+    ]
+  },
+  {
+    "objectID": "13-cpi-inflation.html#the-base-year-problem",
+    "href": "13-cpi-inflation.html#the-base-year-problem",
+    "title": "13  Case Study: CPI and Inflation",
+    "section": "\n13.2 The base-year problem",
+    "text": "13.2 The base-year problem\n\ncpi |&gt; count(base_year, fiscal_year) |&gt; head(12)\n\n\n  \n\n\n\nPBS moved from a 2007-08 base to a 2015-16 base, effective from FY2019-20. This is not a cosmetic change:\n\nThe index levels reset — an index of 250 on the old base becomes roughly 100 on the new one.\nThe basket changed. Commodity weights were revised, items were added and removed.\n\nCommodity codes were reassigned. The same numeric code can refer to different things before and after.\n\n\ncpi |&gt;\n  filter(description == \"General\") |&gt;\n  summarise(min_index = min(index_value), max_index = max(index_value),\n            .by = base_year)\n\n\n  \n\n\n\n\n\n\n\n\n\nWarningNever join PBS commodity data on numeric codes\n\n\n\nBecause codes were reassigned at the base change, joining old and new files on cmdty_code silently pairs unrelated commodities. Join on the description text instead, after normalising whitespace and case:\nmutate(desc_key = str_squish(str_to_lower(description)))\nYou will still have to reconcile some renamed groups by hand, but at least the mismatches will be visible.\n\n\nPlotting both bases in one line produces a chart with a cliff in it:\n\ncpi |&gt;\n  filter(description == \"General\") |&gt;\n  ggplot(aes(x = date, y = index_value, colour = base_year)) +\n  geom_line(linewidth = 0.8) +\n  scale_colour_manual(values = c(\"2007-08\" = \"#c9a227\", \"2015-16\" = \"#0f2440\")) +\n  labs(x = NULL, y = \"Index\", colour = \"Base year\",\n       title = \"The index level resets at the base change\") +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")\n\n\n\n\n\n\n\nThe right response is not to splice the two series together with a linking factor unless you know what you are doing. For most purposes, work in growth rates, which are comparable across bases in a way that levels are not.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Case Study: CPI and Inflation</span>"
+    ]
+  },
+  {
+    "objectID": "13-cpi-inflation.html#computing-inflation",
+    "href": "13-cpi-inflation.html#computing-inflation",
+    "title": "13  Case Study: CPI and Inflation",
+    "section": "\n13.3 Computing inflation",
+    "text": "13.3 Computing inflation\nYear-on-year inflation is the percentage change from the same month a year ago. Since the data is monthly and ordered, lag(x, 12) gives you the value twelve months back:\n\ninflation &lt;- cpi |&gt;\n  arrange(description, base_year, date) |&gt;\n  mutate(\n    yoy = 100 * (index_value / lag(index_value, 12) - 1),\n    .by = c(description, base_year)\n  )\n\ninflation |&gt;\n  filter(description == \"General\", !is.na(yoy)) |&gt;\n  select(date, base_year, index_value, yoy) |&gt;\n  tail(6)\n\n\n  \n\n\n\n\n\n\n\n\n\nWarninglag() requires correct sorting and grouping\n\n\n\nlag() looks at the previous row, not the previous date. If the data is not sorted, or if you forget to group by commodity, you will compute the change between two unrelated observations and get a plausible-looking wrong number.\nThe arrange() before and the .by = inside are both mandatory. Grouping by base_year as well prevents a spurious spike where the two series meet.\n\n\n\ninflation |&gt;\n  filter(description == \"General\", !is.na(yoy)) |&gt;\n  ggplot(aes(x = date, y = yoy / 100)) +\n  geom_hline(yintercept = 0, colour = \"grey60\") +\n  geom_line(colour = \"#0f2440\", linewidth = 0.9) +\n  scale_y_continuous(labels = percent_format()) +\n  labs(\n    title = \"Urban CPI inflation, year-on-year\",\n    x = NULL, y = \"Inflation rate\",\n    caption = \"Source: Pakistan Bureau of Statistics, urban CPI.\"\n  ) +\n  theme_minimal()",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Case Study: CPI and Inflation</span>"
+    ]
+  },
+  {
+    "objectID": "13-cpi-inflation.html#which-groups-drove-it",
+    "href": "13-cpi-inflation.html#which-groups-drove-it",
+    "title": "13  Case Study: CPI and Inflation",
+    "section": "\n13.4 Which groups drove it?",
+    "text": "13.4 Which groups drove it?\nComparing groups is where the interesting policy content is. Take the most recent twelve months on the current base:\n\nlatest &lt;- inflation |&gt;\n  filter(base_year == \"2015-16\", !is.na(yoy)) |&gt;\n  filter(date == max(date)) |&gt;\n  select(description, yoy) |&gt;\n  arrange(desc(yoy))\n\nlatest |&gt; head(12)\n\n\n  \n\n\n\n\nlatest |&gt;\n  filter(description != \"General\") |&gt;\n  slice_max(abs(yoy), n = 12) |&gt;\n  ggplot(aes(x = yoy / 100, y = fct_reorder(description, yoy))) +\n  geom_col(aes(fill = yoy &gt; 0)) +\n  geom_vline(xintercept = 0, colour = \"grey40\") +\n  scale_fill_manual(values = c(\"TRUE\" = \"#b3541e\", \"FALSE\" = \"#0f2440\"),\n                    guide = \"none\") +\n  scale_x_continuous(labels = percent_format()) +\n  labs(x = \"Year-on-year change\", y = NULL,\n       title = \"Inflation by commodity group, latest month\") +\n  theme_minimal()",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Case Study: CPI and Inflation</span>"
+    ]
+  },
+  {
+    "objectID": "13-cpi-inflation.html#food-versus-non-food",
+    "href": "13-cpi-inflation.html#food-versus-non-food",
+    "title": "13  Case Study: CPI and Inflation",
+    "section": "\n13.5 Food versus non-food",
+    "text": "13.5 Food versus non-food\nA standard policy cut, because food inflation hits poorer households hardest:\n\ninflation |&gt;\n  filter(\n    base_year == \"2015-16\",\n    str_detect(description, regex(\"^General|^Food\", ignore_case = TRUE)),\n    !is.na(yoy)\n  ) |&gt;\n  ggplot(aes(x = date, y = yoy / 100, colour = description)) +\n  geom_hline(yintercept = 0, colour = \"grey70\") +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f2440\", \"#c9a227\")) +\n  scale_y_continuous(labels = percent_format()) +\n  labs(x = NULL, y = \"Year-on-year inflation\", colour = NULL,\n       title = \"Food inflation is more volatile than headline\") +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")\n\n\n\n\n\n\n\nstr_detect() with a regular expression is how you filter on text patterns. ^Food means “starts with Food”; regex(..., ignore_case = TRUE) makes it case-insensitive, which protects you against inconsistent capitalisation in the source.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Case Study: CPI and Inflation</span>"
+    ]
+  },
+  {
+    "objectID": "13-cpi-inflation.html#fiscal-years",
+    "href": "13-cpi-inflation.html#fiscal-years",
+    "title": "13  Case Study: CPI and Inflation",
+    "section": "\n13.6 Fiscal years",
+    "text": "13.6 Fiscal years\nPakistan’s fiscal year runs July to June. FY2024-25 means July 2024 to June 2025. Almost every official publication reports on this basis, so you need to be able to construct it:\n\ncpi_fy &lt;- cpi |&gt;\n  mutate(\n    cal_year  = year(date),\n    cal_month = month(date),\n    fy_start  = if_else(cal_month &gt;= 7, cal_year, cal_year - 1L),\n    fy_label  = paste0(fy_start, \"-\", fy_start + 1)\n  )\n\ncpi_fy |&gt; select(date, cal_year, cal_month, fy_label) |&gt; head(8)\n\n\n  \n\n\n\nThe logic: if the month is July or later, the fiscal year started this calendar year; otherwise it started last year.\nAnnual averages by fiscal year:\n\ncpi_fy |&gt;\n  filter(description == \"General\") |&gt;\n  summarise(\n    fy_avg   = mean(index_value),\n    n_months = n(),\n    .by = c(fy_label, base_year)\n  ) |&gt;\n  arrange(fy_label) |&gt;\n  head(10)\n\n\n  \n\n\n\n\n\n\n\n\n\nNoteCheck n_months\n\n\n\nA complete fiscal year has twelve months. Any row showing fewer is a partial year — usually the first or last in the file — and its average is not comparable to the others. This is exactly the kind of thing an audit column catches and a bare mean() hides.\n\n\nThere is a pre-computed annual file for comparison:\n\nannual &lt;- read_csv(here(\"data/cpi_urban_groupwise_tidy_annual.csv\"))\nannual |&gt; filter(description == \"General\") |&gt; head(6)\n\n\n  \n\n\n\nCross-checking your own computation against a published aggregate is always worth doing. If they disagree, you have learned something about how the official figure is constructed.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Case Study: CPI and Inflation</span>"
+    ]
+  },
+  {
+    "objectID": "13-cpi-inflation.html#cumulative-change",
+    "href": "13-cpi-inflation.html#cumulative-change",
+    "title": "13  Case Study: CPI and Inflation",
+    "section": "\n13.7 Cumulative change",
+    "text": "13.7 Cumulative change\nHow much has the price level risen since a chosen starting point?\n\ncpi |&gt;\n  filter(base_year == \"2015-16\",\n         description %in% c(\"General\", \"Food & Non-alcoholic Bev.\",\n                            \"Transport\", \"Education\")) |&gt;\n  arrange(description, date) |&gt;\n  mutate(indexed = 100 * index_value / first(index_value), .by = description) |&gt;\n  ggplot(aes(x = date, y = indexed, colour = description)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_brewer(palette = \"Dark2\") +\n  labs(\n    x = NULL, y = \"Index (first month = 100)\", colour = NULL,\n    title = \"Cumulative price change since the base rebasing\"\n  ) +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")\n\n\n\n\n\n\n\nRebasing every series to 100 at a common starting point is the standard way to compare things measured on different scales. first() inside a grouped mutate() does it in one line.\n\nYour turn\n\nCompute month-on-month inflation using lag(index_value, 1). Why is it much noisier than the year-on-year measure?\nWhich commodity group has the highest standard deviation of year-on-year inflation on the 2015-16 base? What does that volatility mean for a household budgeting around it?\nBuild a fiscal-year table of average General inflation, filtering out any incomplete years.\nCompare your fiscal-year averages against cpi_urban_groupwise_tidy_annual.csv. Do they match? Investigate any difference.\nRead data/pbs_cpi_raw.csv, which has separate urban, rural and wholesale series. Plot urban against rural inflation. Which is consistently higher, and can you suggest why?",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Case Study: CPI and Inflation</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html",
+    "href": "14-food-prices.html",
+    "title": "14  Case Study: Food Prices",
+    "section": "",
+    "text": "14.1 Audit first\nThe World Food Programme monitors retail prices in markets across Pakistan and publishes the results on the Humanitarian Data Exchange. It is one of the richest openly available Pakistani datasets: twenty years, dozens of commodities, markets in every province, with coordinates.\nThis chapter uses it to practise the full cycle — audit, filter, aggregate, compare, visualise.\nprices |&gt; summarise(\n  rows       = n(),\n  from       = min(date),\n  to         = max(date),\n  markets    = n_distinct(market),\n  commodities = n_distinct(commodity)\n)\nprices |&gt; count(admin1, sort = TRUE)\nprices |&gt; count(commodity, sort = TRUE) |&gt; head(15)\nprices |&gt; count(unit, sort = TRUE)\nThat last one is the critical check.\nprices |&gt; count(commodity, unit, sort = TRUE) |&gt; head(12)\nNote that the same commodity can appear with more than one unit across the series. Check per commodity, not just overall.\nprices |&gt; count(pricetype, priceflag)\npriceflag distinguishes actual observations from aggregated or forecast values. For most analysis you want \"actual\" only.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#audit-first",
+    "href": "14-food-prices.html#audit-first",
+    "title": "14  Case Study: Food Prices",
+    "section": "",
+    "text": "WarningNever average across different units\n\n\n\nThe file contains prices per KG, per litre, per unit, per dozen, and per 90 KG sack. Averaging them produces a number with no meaning whatsoever, and nothing in R will stop you.\nAlways filter to a single unit before aggregating, or convert explicitly to a common basis and document the conversion.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#a-clean-working-subset",
+    "href": "14-food-prices.html#a-clean-working-subset",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.2 A clean working subset",
+    "text": "14.2 A clean working subset\n\nwheat &lt;- prices |&gt;\n  filter(\n    commodity == \"Wheat flour\",\n    unit      == \"KG\",\n    priceflag == \"actual\",\n    pricetype == \"Retail\"\n  ) |&gt;\n  select(date, admin1, admin2, market, price, usdprice)\n\nwheat |&gt; summarise(\n  n = n(),\n  markets = n_distinct(market),\n  from = min(date), to = max(date)\n)\n\n\n  \n\n\n\nEvery filter is deliberate and every one is documented by being visible in the code. That is the whole argument for scripts over spreadsheets in one example.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#the-national-series",
+    "href": "14-food-prices.html#the-national-series",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.3 The national series",
+    "text": "14.3 The national series\n\nwheat_national &lt;- wheat |&gt;\n  summarise(\n    mean_price   = mean(price, na.rm = TRUE),\n    median_price = median(price, na.rm = TRUE),\n    n_markets    = n_distinct(market),\n    .by = date\n  ) |&gt;\n  arrange(date)\n\nwheat_national |&gt;\n  ggplot(aes(x = date, y = median_price)) +\n  geom_line(colour = \"#0f2440\", linewidth = 0.8) +\n  scale_y_continuous(labels = label_currency(prefix = \"PKR \")) +\n  labs(\n    title = \"Retail wheat flour price, national median\",\n    x = NULL, y = \"PKR per kg\",\n    caption = \"Source: WFP price monitoring via HDX.\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\nKeeping n_markets in the summary is not decoration. If early years rest on three markets and recent years on thirty, the series is not measuring the same thing throughout:\n\nwheat_national |&gt;\n  ggplot(aes(x = date, y = n_markets)) +\n  geom_area(fill = \"#c9a227\", alpha = 0.7) +\n  labs(title = \"Number of reporting markets\", x = NULL, y = NULL) +\n  theme_minimal()\n\n\n\n\n\n\n\n\n\n\n\n\n\nNoteComposition change is a silent bias\n\n\n\nIf the markets entering the sample over time are systematically cheaper or more expensive than the existing ones, the national average moves even when no individual price changes. Anyone presenting a long price series should check this, and almost nobody does.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#provincial-comparison",
+    "href": "14-food-prices.html#provincial-comparison",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.4 Provincial comparison",
+    "text": "14.4 Provincial comparison\n\nwheat |&gt;\n  filter(date &gt;= as.Date(\"2015-01-01\")) |&gt;\n  summarise(median_price = median(price, na.rm = TRUE),\n            .by = c(date, admin1)) |&gt;\n  ggplot(aes(x = date, y = median_price, colour = admin1)) +\n  geom_line(linewidth = 0.7) +\n  scale_colour_brewer(palette = \"Dark2\") +\n  scale_y_continuous(labels = label_currency(prefix = \"PKR \")) +\n  labs(title = \"Wheat flour prices by province\",\n       x = NULL, y = \"PKR per kg\", colour = NULL) +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#price-dispersion-across-markets",
+    "href": "14-food-prices.html#price-dispersion-across-markets",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.5 Price dispersion across markets",
+    "text": "14.5 Price dispersion across markets\nWell-integrated markets should show similar prices. Wide dispersion suggests transport bottlenecks, local shortages, or administrative barriers to movement.\n\nwheat |&gt;\n  filter(date &gt;= as.Date(\"2018-01-01\")) |&gt;\n  summarise(\n    p10    = quantile(price, 0.10, na.rm = TRUE),\n    median = median(price, na.rm = TRUE),\n    p90    = quantile(price, 0.90, na.rm = TRUE),\n    .by = date\n  ) |&gt;\n  ggplot(aes(x = date)) +\n  geom_ribbon(aes(ymin = p10, ymax = p90), fill = \"#0f2440\", alpha = 0.18) +\n  geom_line(aes(y = median), colour = \"#0f2440\", linewidth = 0.9) +\n  scale_y_continuous(labels = label_currency(prefix = \"PKR \")) +\n  labs(\n    title = \"Wheat flour: median and 10th-90th percentile across markets\",\n    subtitle = \"A widening band means prices are diverging between markets\",\n    x = NULL, y = \"PKR per kg\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\nA ribbon plot like this conveys far more than a single average line, and costs one extra geom_.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#comparing-commodities",
+    "href": "14-food-prices.html#comparing-commodities",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.6 Comparing commodities",
+    "text": "14.6 Comparing commodities\nDifferent commodities have wildly different price levels, so index them to a common starting point:\n\nstaples &lt;- prices |&gt;\n  filter(\n    commodity %in% c(\"Wheat flour\", \"Rice (basmati, broken)\", \"Sugar\",\n                     \"Oil (cooking)\", \"Milk (pasteurized)\"),\n    unit %in% c(\"KG\", \"L\"),\n    priceflag == \"actual\",\n    date &gt;= as.Date(\"2015-01-01\")\n  ) |&gt;\n  summarise(price = median(price, na.rm = TRUE), .by = c(date, commodity)) |&gt;\n  arrange(commodity, date) |&gt;\n  mutate(indexed = 100 * price / first(price), .by = commodity)\n\nstaples |&gt;\n  ggplot(aes(x = date, y = indexed, colour = commodity)) +\n  geom_line(linewidth = 0.8) +\n  scale_colour_brewer(palette = \"Dark2\") +\n  labs(\n    title = \"Staple food prices, indexed to January 2015 = 100\",\n    x = NULL, y = \"Index\", colour = NULL\n  ) +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#seasonality",
+    "href": "14-food-prices.html#seasonality",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.7 Seasonality",
+    "text": "14.7 Seasonality\nAgricultural prices follow the harvest calendar:\n\nwheat |&gt;\n  mutate(\n    month = month(date, label = TRUE),\n    year  = year(date)\n  ) |&gt;\n  filter(year &gt;= 2015) |&gt;\n  summarise(median_price = median(price, na.rm = TRUE), .by = c(year, month)) |&gt;\n  mutate(rel = 100 * median_price / mean(median_price), .by = year) |&gt;\n  summarise(mean_rel = mean(rel), .by = month) |&gt;\n  ggplot(aes(x = month, y = mean_rel - 100)) +\n  geom_col(aes(fill = mean_rel &gt; 100)) +\n  geom_hline(yintercept = 0, colour = \"grey40\") +\n  scale_fill_manual(values = c(\"TRUE\" = \"#b3541e\", \"FALSE\" = \"#0f2440\"),\n                    guide = \"none\") +\n  labs(\n    title = \"Seasonal pattern in wheat flour prices\",\n    subtitle = \"Average deviation from the annual mean, 2015 onwards\",\n    x = NULL, y = \"% above/below annual mean\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\nThe method here is worth understanding: express each month relative to its own year’s average, so the long-run upward trend cancels out and only the within-year pattern remains.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#joining-market-coordinates",
+    "href": "14-food-prices.html#joining-market-coordinates",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.8 Joining market coordinates",
+    "text": "14.8 Joining market coordinates\n\nglimpse(markets)\n#&gt; Rows: 234\n#&gt; Columns: 7\n#&gt; $ market_id   &lt;dbl&gt; 291, 292, 293, 294, 295, 7417, 7418, 7419, 7420, 7421, 742…\n#&gt; $ market      &lt;chr&gt; \"Lahore\", \"Multan\", \"Karachi\", \"Peshawar\", \"Quetta\", \"Chac…\n#&gt; $ countryiso3 &lt;chr&gt; \"PAK\", \"PAK\", \"PAK\", \"PAK\", \"PAK\", \"PAK\", \"PAK\", \"PAK\", \"P…\n#&gt; $ admin1      &lt;chr&gt; \"PUNJAB\", \"PUNJAB\", \"SINDH\", \"KHYBER PAKHTUNKHWA\", \"BALOCH…\n#&gt; $ admin2      &lt;chr&gt; \"Lahore\", \"Multan\", \"Karachi\", \"Peshawar\", \"Quetta\", \"Mirp…\n#&gt; $ latitude    &lt;dbl&gt; 31.55, 30.20, 24.91, 34.01, 30.19, 25.11, 25.17, 25.03, 24…\n#&gt; $ longitude   &lt;dbl&gt; 74.34, 71.48, 67.08, 71.58, 67.01, 70.25, 69.97, 70.55, 70…\n\nAudit before joining, as always:\n\nprices |&gt; anti_join(markets, by = join_by(market_id)) |&gt; nrow()\n#&gt; [1] 0\nmarkets |&gt; anti_join(prices, by = join_by(market_id)) |&gt; nrow()\n#&gt; [1] 229\n\n\nmarket_prices &lt;- wheat |&gt;\n  filter(date &gt;= as.Date(\"2023-01-01\")) |&gt;\n  summarise(median_price = median(price, na.rm = TRUE),\n            n_obs = n(),\n            .by = market) |&gt;\n  left_join(markets |&gt; select(market, latitude, longitude, admin1),\n            by = join_by(market))\n\nmarket_prices |&gt; arrange(desc(median_price)) |&gt; head(10)\n\n\n  \n\n\n\nThat table already answers a question — which markets are most expensive — and with the coordinates attached it becomes a map, which is Chapter 16.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "14-food-prices.html#real-prices",
+    "href": "14-food-prices.html#real-prices",
+    "title": "14  Case Study: Food Prices",
+    "section": "\n14.9 Real prices",
+    "text": "14.9 Real prices\nNominal prices rising 40% in a period when the general price level rose 45% means food got relatively cheaper. Deflating by CPI shows this:\n\ncpi_general &lt;- read_csv(here(\"data/cpi_urban_groupwise_tidy_monthly.csv\")) |&gt;\n  filter(description == \"General\", base_year == \"2015-16\") |&gt;\n  select(date, cpi = index_value)\n\nwheat_real &lt;- wheat_national |&gt;\n  inner_join(cpi_general, by = join_by(date)) |&gt;\n  mutate(real_price = 100 * median_price / cpi)\n\nwheat_real |&gt;\n  select(date, median_price, real_price) |&gt;\n  pivot_longer(-date, names_to = \"series\", values_to = \"value\") |&gt;\n  mutate(series = if_else(series == \"median_price\",\n                          \"Nominal\", \"Real (deflated by CPI)\")) |&gt;\n  ggplot(aes(x = date, y = value, colour = series)) +\n  geom_line(linewidth = 0.8) +\n  scale_colour_manual(values = c(\"#c9a227\", \"#0f2440\")) +\n  labs(\n    title = \"Wheat flour: nominal versus real price\",\n    x = NULL, y = \"PKR per kg (real series rebased)\", colour = NULL\n  ) +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")\n\n\n\n\n\n\n\nNote the use of inner_join() here rather than left_join(). We only want months where both a price and a CPI value exist, and inner_join() states that intention explicitly.\n\nYour turn\n\nRepeat the analysis for \"Rice (basmati, broken)\". Check the units first — are they consistent across the whole series?\nWhich market has the longest continuous run of observations? (Hint: count distinct dates per market.)\nCompute the coefficient of variation of price across markets for each month. Has market integration improved or worsened over time?\nFind the largest single month-on-month price jump in the national wheat series. What was happening in Pakistan at that time?\nCompare the price (PKR) and usdprice columns for wheat since 2020. What does the divergence tell you, and which is the more useful series for a domestic policy question?",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Case Study: Food Prices</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html",
+    "href": "15-district-poverty.html",
+    "title": "15  Case Study: District Poverty",
+    "section": "",
+    "text": "15.1 Understanding the measure\nThe Multidimensional Poverty Index measures deprivation across education, health and living standards rather than income alone. Pakistan publishes district-level MPI estimates, and comparing them over time is one of the most useful things you can do with open Pakistani data.\nThis chapter joins the 2015 and 2019-20 MPI files, which is a harder join than it looks.\nThree numbers matter, and they are related by an identity:\nVerify it in the data:\nmpi_new |&gt;\n  mutate(\n    mpi_check = (h_incidence / 100) * (a_intensity / 100),\n    diff      = abs(mpi - mpi_check)\n  ) |&gt;\n  summarise(max_diff = max(diff, na.rm = TRUE), mean_diff = mean(diff, na.rm = TRUE))\nA tiny difference is rounding. A large one means you have misunderstood the columns. Running the identity check before analysing is exactly the kind of audit that separates careful work from confident wrong work.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html#understanding-the-measure",
+    "href": "15-district-poverty.html#understanding-the-measure",
+    "title": "15  Case Study: District Poverty",
+    "section": "",
+    "text": "H (h_incidence) — the headcount: the percentage of people who are multidimensionally poor.\n\nA (a_intensity) — the intensity: among the poor, the average share of indicators in which they are deprived.\n\nMPI = H × A, expressed as a proportion.\n\n\n\n\n\n\n\n\n\n\nNoteWhy H and A both matter\n\n\n\nTwo districts can share an MPI of 0.20 while being very different places. One might have 40% of people poor at moderate intensity; another 30% poor at severe intensity. The policy response differs — broad coverage in the first case, targeted intensive support in the second. Always report H and A alongside MPI.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html#exploring-the-current-picture",
+    "href": "15-district-poverty.html#exploring-the-current-picture",
+    "title": "15  Case Study: District Poverty",
+    "section": "\n15.2 Exploring the current picture",
+    "text": "15.2 Exploring the current picture\n\nmpi_new |&gt;\n  summarise(\n    districts = n(),\n    mean_mpi  = mean(mpi, na.rm = TRUE),\n    mean_h    = mean(h_incidence, na.rm = TRUE),\n    mean_a    = mean(a_intensity, na.rm = TRUE),\n    .by = province\n  ) |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 3))) |&gt;\n  arrange(desc(mean_mpi))\n\n\n  \n\n\n\n\nmpi_new |&gt;\n  ggplot(aes(x = mpi, y = fct_reorder(province, mpi))) +\n  geom_boxplot(outlier.shape = NA, fill = \"grey92\") +\n  geom_jitter(height = 0.18, alpha = 0.6, colour = \"#0f2440\") +\n  labs(\n    title = \"District poverty varies more within provinces than between them\",\n    x = \"MPI\", y = NULL,\n    caption = \"Source: National MPI report, 2019-20.\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\nThe within-province spread is a genuinely important finding for policy targeting — a provincial average conceals districts at both extremes.\n\nmpi_new |&gt;\n  slice_max(mpi, n = 10) |&gt;\n  select(district, province, mpi, h_incidence, a_intensity) |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 2)))\n\n\n  \n\n\n\n\nmpi_new |&gt;\n  slice_min(mpi, n = 10) |&gt;\n  select(district, province, mpi, h_incidence, a_intensity) |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 2)))",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html#uncertainty",
+    "href": "15-district-poverty.html#uncertainty",
+    "title": "15  Case Study: District Poverty",
+    "section": "\n15.3 Uncertainty",
+    "text": "15.3 Uncertainty\nThe MPI file includes confidence bounds, which most published charts quietly drop:\n\nmpi_new |&gt;\n  slice_max(mpi, n = 20) |&gt;\n  ggplot(aes(x = mpi, y = fct_reorder(district, mpi))) +\n  geom_errorbarh(aes(xmin = mpi_lo, xmax = mpi_hi),\n                 height = 0.3, colour = \"grey60\") +\n  geom_point(colour = \"#0f2440\", size = 2) +\n  labs(\n    title = \"The 20 poorest districts, with confidence intervals\",\n    subtitle = \"Overlapping intervals mean the ranking between those districts is uncertain\",\n    x = \"MPI\", y = NULL\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarningRankings imply precision that survey data rarely supports\n\n\n\n“District X is the 7th poorest in Pakistan” is a much stronger claim than the data supports if districts 5 through 12 have overlapping confidence intervals. When you present a league table, present the intervals with it, or say plainly that fine-grained rank differences are not meaningful.\n\n\nHow wide are the intervals?\n\nmpi_new |&gt;\n  mutate(ci_width = mpi_hi - mpi_lo) |&gt;\n  slice_max(ci_width, n = 8) |&gt;\n  select(district, province, mpi, mpi_lo, mpi_hi, ci_width, pop_share) |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 4)))\n\n\n  \n\n\n\nDistricts with small populations get small survey samples and therefore wide intervals. The relationship is worth plotting:\n\nmpi_new |&gt;\n  mutate(ci_width = mpi_hi - mpi_lo) |&gt;\n  ggplot(aes(x = pop_share, y = ci_width)) +\n  geom_point(alpha = 0.6, colour = \"#0f2440\") +\n  geom_smooth(method = \"loess\", se = FALSE, colour = \"#c9a227\") +\n  scale_x_log10() +\n  labs(x = \"Population share (log scale)\", y = \"Width of 95% CI\") +\n  theme_minimal()",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html#joining-the-two-rounds",
+    "href": "15-district-poverty.html#joining-the-two-rounds",
+    "title": "15  Case Study: District Poverty",
+    "section": "\n15.4 Joining the two rounds",
+    "text": "15.4 Joining the two rounds\nNow the hard part. The 2015 file uses uppercase provinces and different district spellings.\n\nmpi_old |&gt; count(province)\n\n\n  \n\n\nmpi_new |&gt; count(province)\n\n\n  \n\n\n\nNormalise both sides:\n\nnormalise &lt;- function(x) x |&gt; str_squish() |&gt; str_to_title()\n\nold &lt;- mpi_old |&gt;\n  mutate(\n    district_key = normalise(district),\n    province_key = normalise(province)\n  ) |&gt;\n  select(district_key, province_key,\n         mpi_2015 = MPI, h_2015 = headcount_pct, a_2015 = intensity_pct)\n\nnew &lt;- mpi_new |&gt;\n  mutate(\n    district_key = normalise(district),\n    province_key = normalise(province)\n  ) |&gt;\n  select(district_key, province_key,\n         mpi_2019 = mpi, h_2019 = h_incidence, a_2019 = a_intensity)\n\nAudit in both directions before joining:\n\nunmatched_old &lt;- old |&gt; anti_join(new, by = join_by(district_key))\nunmatched_new &lt;- new |&gt; anti_join(old, by = join_by(district_key))\n\ncat(\"In 2015 only:\", nrow(unmatched_old), \"\\n\")\n#&gt; In 2015 only: 29\ncat(\"In 2019 only:\", nrow(unmatched_new), \"\\n\")\n#&gt; In 2019 only: 40\n\n\nunmatched_old |&gt; pull(district_key)\n#&gt;  [1] \"Killa Abdullah\"    \"Chaghi\"            \"Jhal Magsi\"       \n#&gt;  [4] \"Zhob\"              \"Bolan/Kachhi\"      \"Naseerabad\"       \n#&gt;  [7] \"Killa Saifullah\"   \"Musakhail\"         \"Sibi\"             \n#&gt; [10] \"Noshki\"            \"Gawadar\"           \"Panjgur\"          \n#&gt; [13] \"Tor Ghar\"          \"Battagram\"         \"Buner\"            \n#&gt; [16] \"Dera Ismail Khan\"  \"Charsadda\"         \"Dera Ghazi Khan\"  \n#&gt; [19] \"Muzaffargarh\"      \"Rahimyar Khan\"     \"Bhakkar\"          \n#&gt; [22] \"Toba Tek Singh\"    \"Jhelum\"            \"Umerkot\"          \n#&gt; [25] \"Mirpurkhas\"        \"Kamber Shahdadkot\" \"Tando Allahyar\"   \n#&gt; [28] \"Naushehro Feroze\"  \"Karachi\"\n\n\nunmatched_new |&gt; pull(district_key)\n#&gt;  [1] \"Bajaur\"                \"Batagram\"              \"Bunair\"               \n#&gt;  [4] \"Charsada\"              \"D. I. Khan\"            \"Khyber\"               \n#&gt;  [7] \"Kurram\"                \"Mohmand\"               \"North Waziristan\"     \n#&gt; [10] \"Orakzai\"               \"South Waziristan\"      \"Tor Garh\"             \n#&gt; [13] \"Bhakhar\"               \"D. G. Khan\"            \"Jehlum\"               \n#&gt; [16] \"Muzaffar Garh\"         \"Rahim Yar Khan\"        \"T.t. Singh\"           \n#&gt; [19] \"Karachi Central\"       \"Karachi East\"          \"Karachi Malir\"        \n#&gt; [22] \"Karachi South\"         \"Karachi West\"          \"Korangi\"              \n#&gt; [25] \"Mir Pur Khas\"          \"Nowshero Feroze\"       \"Shahdadkot\"           \n#&gt; [28] \"Shaheed Benazir Abad\"  \"Tando Allah Yar\"       \"Umer Kot\"             \n#&gt; [31] \"Duki\"                  \"Gwadar\"                \"Kachhi/Bolan\"         \n#&gt; [34] \"Nasirabad/Tamboo\"      \"Nushki\"                \"Qilla Abdullah\"       \n#&gt; [37] \"Qilla Saifullah\"       \"Shaheed Sikandar Abad\" \"Sibbi\"                \n#&gt; [40] \"Sohbatpur\"\n\nRead these two lists side by side. Some pairs are obviously the same place with different spellings; others are genuine new districts created by administrative splits between the two rounds.\n\nfixes &lt;- c(\n  \"Kachhi/Bolan\"        = \"Kachhi\",\n  \"Kech/Turbat\"         = \"Kech\",\n  \"Nowshehra\"           = \"Nowshera\",\n  \"Shaheed Benazirabad\" = \"Nawabshah\",\n  \"Qambar Shahdad Kot\"  = \"Kamber Shahdad Kot\",\n  \"Tando Muhammad Khan\" = \"Tando Mohammad Khan\",\n  \"Sheikhupura\"         = \"Shaikhupura\"\n)\n\napply_fixes &lt;- function(x) coalesce(unname(fixes[x]), x)\n\nold &lt;- old |&gt; mutate(district_key = apply_fixes(district_key))\nnew &lt;- new |&gt; mutate(district_key = apply_fixes(district_key))\n\ncat(\"Still unmatched (2015):\", nrow(anti_join(old, new, by = join_by(district_key))), \"\\n\")\n#&gt; Still unmatched (2015): 29\ncat(\"Still unmatched (2019):\", nrow(anti_join(new, old, by = join_by(district_key))), \"\\n\")\n#&gt; Still unmatched (2019): 40\n\n\n\n\n\n\n\nWarningDo not force a perfect match\n\n\n\nDistricts genuinely split and merge. Between 2015 and 2019-20 several new districts were carved out of existing ones. Forcing these into a match creates a false comparison — you would be comparing a whole district in 2015 against part of it in 2019.\nLeave them unmatched, exclude them from the change analysis, and say in your write-up how many districts that affects and why.\n\n\n\nchange &lt;- inner_join(old, new, by = join_by(district_key))\n\ncat(\"Districts matched in both rounds:\", nrow(change), \"\\n\")\n#&gt; Districts matched in both rounds: 86\ncat(\"Districts in 2019 file          :\", nrow(new), \"\\n\")\n#&gt; Districts in 2019 file          : 126\ncat(\"Coverage                        :\",\n    round(100 * nrow(change) / nrow(new), 1), \"%\\n\")\n#&gt; Coverage                        : 68.3 %\n\nPrinting the coverage is not optional. It is the caveat your reader needs.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html#measuring-change",
+    "href": "15-district-poverty.html#measuring-change",
+    "title": "15  Case Study: District Poverty",
+    "section": "\n15.5 Measuring change",
+    "text": "15.5 Measuring change\n\nchange &lt;- change |&gt;\n  mutate(\n    mpi_change     = mpi_2019 - mpi_2015,\n    mpi_pct_change = 100 * (mpi_2019 - mpi_2015) / mpi_2015,\n    h_change       = h_2019 - h_2015,\n    improved       = mpi_change &lt; 0\n  )\n\nchange |&gt; count(improved)\n\n\n  \n\n\n\n\nchange |&gt;\n  slice_min(mpi_change, n = 10) |&gt;\n  select(district_key, province_key.y, mpi_2015, mpi_2019, mpi_change) |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 3)))\n\n\n  \n\n\n\n\nchange |&gt;\n  slice_max(mpi_change, n = 10) |&gt;\n  select(district_key, province_key.y, mpi_2015, mpi_2019, mpi_change) |&gt;\n  mutate(across(where(is.numeric), ~ round(.x, 3)))",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html#convergence",
+    "href": "15-district-poverty.html#convergence",
+    "title": "15  Case Study: District Poverty",
+    "section": "\n15.6 Convergence",
+    "text": "15.6 Convergence\nDid poorer districts catch up? Plot the starting level against the change — a downward slope means convergence:\n\nchange |&gt;\n  ggplot(aes(x = mpi_2015, y = mpi_change)) +\n  geom_hline(yintercept = 0, colour = \"grey60\") +\n  geom_point(aes(colour = province_key.y), alpha = 0.75, size = 2) +\n  geom_smooth(method = \"lm\", se = TRUE, colour = \"#0f2440\") +\n  scale_colour_brewer(palette = \"Dark2\") +\n  labs(\n    title = \"Poorer districts reduced poverty faster\",\n    subtitle = \"Negative values mean MPI fell between 2015 and 2019-20\",\n    x = \"MPI in 2015\", y = \"Change in MPI\", colour = NULL,\n    caption = \"Districts matched across both rounds only.\"\n  ) +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")\n\n\n\n\n\n\n\n\nconvergence &lt;- lm(mpi_change ~ mpi_2015, data = change)\nsummary(convergence)$coefficients |&gt; round(4)\n#&gt;             Estimate Std. Error t value Pr(&gt;|t|)\n#&gt; (Intercept)  -0.0147     0.0175 -0.8412   0.4026\n#&gt; mpi_2015     -0.2127     0.0567 -3.7511   0.0003\n\nA negative, significant coefficient on mpi_2015 is the standard test for beta-convergence: districts starting poorer improved more.\n\n\n\n\n\n\nWarningRegression to the mean\n\n\n\nSome apparent convergence is a statistical artefact. If 2015 MPI is measured with error, districts that happened to be overestimated in 2015 will appear to improve regardless of what actually changed. This is a genuine methodological problem, not a quibble — treat the coefficient as suggestive, not decisive.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
+    ]
+  },
+  {
+    "objectID": "15-district-poverty.html#a-slope-chart",
+    "href": "15-district-poverty.html#a-slope-chart",
+    "title": "15  Case Study: District Poverty",
+    "section": "\n15.7 A slope chart",
+    "text": "15.7 A slope chart\nEffective for showing movement between two points in time:\n\nchange |&gt;\n  slice_max(mpi_2015, n = 15) |&gt;\n  select(district_key, mpi_2015, mpi_2019) |&gt;\n  pivot_longer(-district_key, names_to = \"round\", values_to = \"mpi\") |&gt;\n  mutate(round = if_else(round == \"mpi_2015\", \"2015\", \"2019-20\")) |&gt;\n  ggplot(aes(x = round, y = mpi, group = district_key)) +\n  geom_line(colour = \"#0f2440\", alpha = 0.6, linewidth = 0.7) +\n  geom_point(colour = \"#0f2440\", size = 2) +\n  geom_text(\n    data = ~ filter(.x, round == \"2019-20\"),\n    aes(label = district_key), hjust = -0.1, size = 2.8, colour = \"grey30\"\n  ) +\n  scale_x_discrete(expand = expansion(mult = c(0.1, 0.45))) +\n  labs(\n    title = \"Change in the 15 poorest districts of 2015\",\n    x = NULL, y = \"MPI\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\nThe data = ~ filter(.x, ...) syntax is a lambda that filters the plot’s data for that one layer, so labels appear only on the right-hand side.\n\nYour turn\n\nDecompose the change: for each district, how much of the MPI change came from a fall in H versus a fall in A? (MPI = H × A, so consider what happens if you hold one constant.)\nWhich province improved most on average? Weight by pop_share and compare to the unweighted answer — do they differ, and which is the right one to report?\nJoin this to the Alif Ailaan data from Chapter 9. Do districts with better school infrastructure in 2016 show larger poverty reductions?\nThe 2015 file has contribution columns for education, health and living standards. Which dimension contributes most to poverty in Balochistan versus Punjab?\nProduce a gt table of the ten most-improved districts including confidence intervals for the 2019-20 estimate. Is the improvement larger than the uncertainty?",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>15</span>  <span class='chapter-title'>Case Study: District Poverty</span>"
     ]
   },
   {
@@ -842,111 +1931,111 @@
   {
     "objectID": "appendix-troubleshooting.html",
     "href": "appendix-troubleshooting.html",
-    "title": "Troubleshooting",
+    "title": "Appendix A — Troubleshooting",
     "section": "",
-    "text": "Object and function errors\nErrors sorted by the message R gives you.",
+    "text": "A.1 Object and function errors\nErrors sorted by the message R gives you.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#object-and-function-errors",
     "href": "appendix-troubleshooting.html#object-and-function-errors",
-    "title": "Troubleshooting",
+    "title": "Appendix A — Troubleshooting",
     "section": "",
-    "text": "object 'x' not found\nThe object does not exist in your environment. Usually one of:\n\nA typo. alif versus Alif — case matters.\nYou never ran the line that created it. Scroll up and run it.\nYou restarted R. Run the script from the top.\n\n\nls()   # what actually exists right now\n\ncould not find function \"clean_names\"\nThe package is not loaded. library(janitor).\nIf that errors too, it is not installed: install.packages(\"janitor\").\nthere is no package called 'janitor'\nNot installed. Install it. If installation fails on Windows, you may need Rtools; on Linux you may be missing system libraries, and the error message usually names them.",
+    "text": "A.1.1 object 'x' not found\n\nThe object does not exist in your environment. Usually one of:\n\nA typo. alif versus Alif — case matters.\nYou never ran the line that created it. Scroll up and run it.\nYou restarted R. Run the script from the top.\n\n\nls()   # what actually exists right now\n\n\nA.1.2 could not find function \"clean_names\"\n\nThe package is not loaded. library(janitor).\nIf that errors too, it is not installed: install.packages(\"janitor\").\n\nA.1.3 there is no package called 'janitor'\n\nNot installed. Install it. If installation fails on Windows, you may need Rtools; on Linux you may be missing system libraries, and the error message usually names them.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#data-reading-errors",
     "href": "appendix-troubleshooting.html#data-reading-errors",
-    "title": "Troubleshooting",
-    "section": "Data reading errors",
-    "text": "Data reading errors\ncannot open file 'data/file.csv': No such file or directory\nR is not looking where you think. Diagnose:\n\ngetwd()                        # where am I?\nlist.files(\"data\")             # what is actually there?\nhere::here()                   # where does here() think the root is?\n\nCommon causes: you opened the .R file directly instead of the .Rproj; the filename has different capitalisation; the extension is .CSV not .csv.\nUse here() and open via the .Rproj.\n\nunknown input format from readRDS()\n\nYou are reading a .RData file with the wrong function.\n\nreadRDS(\"data/pkir.RData\")   # error\nload(\"data/pkir.RData\")      # correct\n\n.rds → readRDS(), and you assign the result. .RData → load(), and the objects appear with their original names.\n\nError:pathdoes not exist when reading a shapefile\nA shapefile is a set of files. .shp alone is not enough — .dbf, .shx and .prj must sit beside it in the same folder.\nExcel: “Error in read_excel: could not find sheet”\n\nexcel_sheets(\"data/file.xlsx\")   # list them first\n\nSheet names are case-sensitive and often have trailing spaces.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.2 Data reading errors",
+    "text": "A.2 Data reading errors\n\nA.2.1 cannot open file 'data/file.csv': No such file or directory\n\nR is not looking where you think. Diagnose:\n\ngetwd()                        # where am I?\nlist.files(\"data\")             # what is actually there?\nhere::here()                   # where does here() think the root is?\n\nCommon causes: you opened the .R file directly instead of the .Rproj; the filename has different capitalisation; the extension is .CSV not .csv.\nUse here() and open via the .Rproj.\n\nA.2.2 unknown input format from readRDS()\n\nYou are reading a .RData file with the wrong function.\n\nreadRDS(\"data/pkir.RData\")   # error\nload(\"data/pkir.RData\")      # correct\n\n.rds → readRDS(), and you assign the result. .RData → load(), and the objects appear with their original names.\n\nA.2.3 Error:pathdoes not exist when reading a shapefile\nA shapefile is a set of files. .shp alone is not enough — .dbf, .shx and .prj must sit beside it in the same folder.\n\nA.2.4 Excel: “Error in read_excel: could not find sheet”\n\nexcel_sheets(\"data/file.xlsx\")   # list them first\n\nSheet names are case-sensitive and often have trailing spaces.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#type-and-coercion-errors",
     "href": "appendix-troubleshooting.html#type-and-coercion-errors",
-    "title": "Troubleshooting",
-    "section": "Type and coercion errors",
-    "text": "Type and coercion errors\nargument is not numeric or logical\nYou are doing arithmetic on text.\n\nglimpse(df)   # find the &lt;chr&gt; column that should be &lt;dbl&gt;\n\nUsually caused by a footnote marker, a currency symbol, or a “n.a.” somewhere in the column. See 6  Cleaning Messy Data.\nNAs introduced by coercion\nA warning, not an error. as.numeric() met something that is not a number and returned NA. Find out what:\n\ndf |&gt; filter(is.na(as.numeric(price)), !is.na(price)) |&gt; distinct(price)\n\nThat shows you exactly which values failed.\nA filter on a Stata file returns zero rows\nThe column is haven_labelled — numeric underneath with labels attached — so comparing it to text never matches.\n\nclass(df$province)   # \"haven_labelled\" confirms it\n\ndf &lt;- df |&gt; mutate(across(where(haven::is.labelled),\n                          ~ as.character(haven::as_factor(.x))))\n\nSee 5  Importing Data.\n\ninvalid 'type' (character) of argument from sum() or mean()\n\nSame cause: the column is text. Convert it first.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.3 Type and coercion errors",
+    "text": "A.3 Type and coercion errors\n\nA.3.1 argument is not numeric or logical\n\nYou are doing arithmetic on text.\n\nglimpse(df)   # find the &lt;chr&gt; column that should be &lt;dbl&gt;\n\nUsually caused by a footnote marker, a currency symbol, or a “n.a.” somewhere in the column. See Chapter 6.\n\nA.3.2 NAs introduced by coercion\n\nA warning, not an error. as.numeric() met something that is not a number and returned NA. Find out what:\n\ndf |&gt; filter(is.na(as.numeric(price)), !is.na(price)) |&gt; distinct(price)\n\nThat shows you exactly which values failed.\n\nA.3.3 A filter on a Stata file returns zero rows\nThe column is haven_labelled — numeric underneath with labels attached — so comparing it to text never matches.\n\nclass(df$province)   # \"haven_labelled\" confirms it\n\ndf &lt;- df |&gt; mutate(across(where(haven::is.labelled),\n                          ~ as.character(haven::as_factor(.x))))\n\nSee Chapter 5.\n\nA.3.4 invalid 'type' (character) of argument from sum() or mean()\n\nSame cause: the column is text. Convert it first.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#join-problems",
     "href": "appendix-troubleshooting.html#join-problems",
-    "title": "Troubleshooting",
-    "section": "Join problems",
-    "text": "Join problems\nThe join produced more rows than I started with\nThe right-hand table has duplicate keys.\n\ny |&gt; count(key) |&gt; filter(n &gt; 1)\n\nDeduplicate, aggregate first, or add a second key column. Assert your expectation to fail loudly:\n\nleft_join(x, y, by = join_by(key), relationship = \"one-to-one\")\n\nAll the joined columns are NA\nThe keys do not match. Almost always whitespace, case, or spelling.\n\nx |&gt; anti_join(y, by = join_by(key)) |&gt; distinct(key)\ny |&gt; anti_join(x, by = join_by(key)) |&gt; distinct(key)\n\nRead both lists. Normalise with str_squish() and str_to_title(), then apply an explicit lookup for the remainder. See 9  Joining Datasets.\nError: Join columns must be present in data\nThe column name is wrong. Check names() on both sides — after clean_names() the name may not be what you expect.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.4 Join problems",
+    "text": "A.4 Join problems\n\nA.4.1 The join produced more rows than I started with\nThe right-hand table has duplicate keys.\n\ny |&gt; count(key) |&gt; filter(n &gt; 1)\n\nDeduplicate, aggregate first, or add a second key column. Assert your expectation to fail loudly:\n\nleft_join(x, y, by = join_by(key), relationship = \"one-to-one\")\n\n\nA.4.2 All the joined columns are NA\nThe keys do not match. Almost always whitespace, case, or spelling.\n\nx |&gt; anti_join(y, by = join_by(key)) |&gt; distinct(key)\ny |&gt; anti_join(x, by = join_by(key)) |&gt; distinct(key)\n\nRead both lists. Normalise with str_squish() and str_to_title(), then apply an explicit lookup for the remainder. See Chapter 9.\n\nA.4.3 Error: Join columns must be present in data\n\nThe column name is wrong. Check names() on both sides — after clean_names() the name may not be what you expect.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#dplyr-behaviour",
     "href": "appendix-troubleshooting.html#dplyr-behaviour",
-    "title": "Troubleshooting",
-    "section": "dplyr behaviour",
-    "text": "dplyr behaviour\n\nsummarise() returns one row when I expected groups\nYou forgot the grouping.\n\nsummarise(df, mean(x), .by = province)\n\nA mutate() after group_by() behaves strangely\nThe grouping is still active. Either ungroup(), or use .by = instead of group_by(), which applies only to the one call.\n\nfilter() removed rows I wanted to keep\nNA fails every comparison. NA &gt; 5 is NA, not TRUE, so those rows are dropped.\n\nfilter(df, is.na(x) | x &gt; 5)\n\n\nsum() returns 0 when everything is missing\nrowSums(..., na.rm = TRUE) on an all-missing row gives 0, which looks like a real value. Track the count of non-missing values separately. See 7  The Wrangling Verbs.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.5 dplyr behaviour",
+    "text": "A.5 dplyr behaviour\n\nA.5.1 summarise() returns one row when I expected groups\nYou forgot the grouping.\n\nsummarise(df, mean(x), .by = province)\n\n\nA.5.2 A mutate() after group_by() behaves strangely\nThe grouping is still active. Either ungroup(), or use .by = instead of group_by(), which applies only to the one call.\n\nA.5.3 filter() removed rows I wanted to keep\nNA fails every comparison. NA &gt; 5 is NA, not TRUE, so those rows are dropped.\n\nfilter(df, is.na(x) | x &gt; 5)\n\n\nA.5.4 sum() returns 0 when everything is missing\nrowSums(..., na.rm = TRUE) on an all-missing row gives 0, which looks like a real value. Track the count of non-missing values separately. See Chapter 7.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#ggplot2",
     "href": "appendix-troubleshooting.html#ggplot2",
-    "title": "Troubleshooting",
-    "section": "ggplot2",
-    "text": "ggplot2\nNothing appears, or geom_* requires the following missing aesthetics`\nYou have not mapped x or y, or you used |&gt; where you needed +.\n\nggplot(df, aes(x = a, y = b)) + geom_point()   # + between layers\n\nEverything is one colour and the legend says “steelblue”\nThe colour was put inside aes().\n\ngeom_point(colour = \"steelblue\")        # correct\ngeom_point(aes(colour = \"steelblue\"))   # wrong\n\nBars are in alphabetical order\n\naes(y = fct_reorder(province, value))\n\nRemoved N rows containing missing values\nA warning telling you N observations could not be plotted. That is often fine, but check N is what you expect — a large number means something went wrong upstream.\nText is unreadable when saved\nSet the physical size rather than the font size:\n\nggsave(\"plot.png\", width = 8, height = 5, dpi = 300, bg = \"white\")\n\nA larger figure makes text relatively smaller, and vice versa.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.6 ggplot2",
+    "text": "A.6 ggplot2\n\nA.6.1 Nothing appears, or geom_* requires the following missing aesthetics`\nYou have not mapped x or y, or you used |&gt; where you needed +.\n\nggplot(df, aes(x = a, y = b)) + geom_point()   # + between layers\n\n\nA.6.2 Everything is one colour and the legend says “steelblue”\nThe colour was put inside aes().\n\ngeom_point(colour = \"steelblue\")        # correct\ngeom_point(aes(colour = \"steelblue\"))   # wrong\n\n\nA.6.3 Bars are in alphabetical order\n\naes(y = fct_reorder(province, value))\n\n\nA.6.4 Removed N rows containing missing values\n\nA warning telling you N observations could not be plotted. That is often fine, but check N is what you expect — a large number means something went wrong upstream.\n\nA.6.5 Text is unreadable when saved\nSet the physical size rather than the font size:\n\nggsave(\"plot.png\", width = 8, height = 5, dpi = 300, bg = \"white\")\n\nA larger figure makes text relatively smaller, and vice versa.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#spatial",
     "href": "appendix-troubleshooting.html#spatial",
-    "title": "Troubleshooting",
-    "section": "Spatial",
-    "text": "Spatial\n\ngeom_sf() says the data is not an sf object\nThe sf class was lost, usually by putting the data frame first in a join.\n\nleft_join(sf_object, df, by = join_by(key))   # correct\nleft_join(df, sf_object, by = join_by(key))   # loses sf class\n\nPoints appear in the wrong place, or in the ocean\nLongitude and latitude are reversed.\n\nst_as_sf(coords = c(\"longitude\", \"latitude\"), crs = 4326)   # x then y\n\n\nst_crs mismatch when combining layers\n\nlayer2 &lt;- st_transform(layer2, st_crs(layer1))\n\nAreas or distances come out as tiny numbers\nYou are working in degrees. Transform to a projected CRS in metres first — 32642 (UTM 42N) or 32643 (UTM 43N) for Pakistan.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.7 Spatial",
+    "text": "A.7 Spatial\n\nA.7.1 geom_sf() says the data is not an sf object\nThe sf class was lost, usually by putting the data frame first in a join.\n\nleft_join(sf_object, df, by = join_by(key))   # correct\nleft_join(df, sf_object, by = join_by(key))   # loses sf class\n\n\nA.7.2 Points appear in the wrong place, or in the ocean\nLongitude and latitude are reversed.\n\nst_as_sf(coords = c(\"longitude\", \"latitude\"), crs = 4326)   # x then y\n\n\nA.7.3 st_crs mismatch when combining layers\n\nlayer2 &lt;- st_transform(layer2, st_crs(layer1))\n\n\nA.7.4 Areas or distances come out as tiny numbers\nYou are working in degrees. Transform to a projected CRS in metres first — 32642 (UTM 42N) or 32643 (UTM 43N) for Pakistan.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#quarto",
     "href": "appendix-troubleshooting.html#quarto",
-    "title": "Troubleshooting",
-    "section": "Quarto",
-    "text": "Quarto\nThe document renders but a chunk fails\nRender runs in a fresh session. An object created interactively is not available. Every document must create everything it needs.\nRestart R and run the whole document top to bottom in the console to find the missing step.\n\nError: LaTeX not found when rendering to PDF\n\ninstall.packages(\"tinytex\")\ntinytex::install_tinytex()\n\nGitHub Pages shows 404 after publishing\nThe rendered files are not where Pages is looking. Either set output-dir: docs in _quarto.yml and configure Pages to serve from the main branch /docs folder, or set output-dir: . and publish to a gh-pages branch. See 17  Reports with Quarto.\nCheck that a .nojekyll file exists in the served folder — without it, GitHub runs Jekyll, which ignores folders beginning with an underscore and breaks the site’s CSS.\nChanges to my data are not showing up\nA cached or frozen chunk. Delete the _freeze/ folder and re-render.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.8 Quarto",
+    "text": "A.8 Quarto\n\nA.8.1 The document renders but a chunk fails\nRender runs in a fresh session. An object created interactively is not available. Every document must create everything it needs.\nRestart R and run the whole document top to bottom in the console to find the missing step.\n\nA.8.2 Error: LaTeX not found when rendering to PDF\n\ninstall.packages(\"tinytex\")\ntinytex::install_tinytex()\n\n\nA.8.3 GitHub Pages shows 404 after publishing\nThe rendered files are not where Pages is looking. Either set output-dir: docs in _quarto.yml and configure Pages to serve from the main branch /docs folder, or set output-dir: . and publish to a gh-pages branch. See Chapter 17.\nCheck that a .nojekyll file exists in the served folder — without it, GitHub runs Jekyll, which ignores folders beginning with an underscore and breaks the site’s CSS.\n\nA.8.4 Changes to my data are not showing up\nA cached or frozen chunk. Delete the _freeze/ folder and re-render.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   },
   {
     "objectID": "appendix-troubleshooting.html#general-strategy",
     "href": "appendix-troubleshooting.html#general-strategy",
-    "title": "Troubleshooting",
-    "section": "General strategy",
-    "text": "General strategy\nWhen you are stuck:\n\n\nRead the error properly. It usually names the object or function at fault. Look at that specific thing.\n\nIsolate. Run the pipeline one step at a time and print after each. The step where the output stops looking right is your bug.\n\nCheck your assumptions. dim(), names(), class(), count(). Most bugs are the data not being what you thought.\n\nRestart R and re-run. A surprising share of problems are stale objects.\n\nSearch the exact message. Paste it into a search engine, minus your own variable names.\n\nMake a small reproducible example. Cut it down to the smallest code that still fails. This usually reveals the answer before you have to ask anyone — and if it does not, it is exactly what you need to post when asking for help.",
+    "title": "Appendix A — Troubleshooting",
+    "section": "\nA.9 General strategy",
+    "text": "A.9 General strategy\nWhen you are stuck:\n\n\nRead the error properly. It usually names the object or function at fault. Look at that specific thing.\n\nIsolate. Run the pipeline one step at a time and print after each. The step where the output stops looking right is your bug.\n\nCheck your assumptions. dim(), names(), class(), count(). Most bugs are the data not being what you thought.\n\nRestart R and re-run. A surprising share of problems are stale objects.\n\nSearch the exact message. Paste it into a search engine, minus your own variable names.\n\nMake a small reproducible example. Cut it down to the smallest code that still fails. This usually reveals the answer before you have to ask anyone — and if it does not, it is exactly what you need to post when asking for help.",
     "crumbs": [
       "Appendices",
-      "Troubleshooting"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Troubleshooting</span>"
     ]
   }
 ]

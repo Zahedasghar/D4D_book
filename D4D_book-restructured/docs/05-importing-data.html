@@ -339,7 +339,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./appendix-troubleshooting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Troubleshooting</span></a>
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Troubleshooting</span></span></a>
   </div>
 </li>
       </ul>
@@ -542,7 +542,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Excel stores dates as days since 1899-12-30. When a date column comes in as <code>39690</code> rather than a date, convert it:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/sfirke/janitor">janitor</a></span><span class="op">)</span></span>
 <span><span class="va">df</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>hire_date <span class="op">=</span> <span class="fu"><a href="https://sfirke.github.io/janitor/reference/excel_numeric_to_date.html">excel_numeric_to_date</a></span><span class="op">(</span><span class="va">hire_date</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>You will see this in action in <a href="#sec-cleaning" class="quarto-xref"><span class="quarto-unresolved-ref">sec-cleaning</span></a>.</p>
+<p>You will see this in action in <a href="06-cleaning-messy-data.html" class="quarto-xref"><span>Chapter 6</span></a>.</p>
 </div>
 </div>
 </section></section><section id="stata-files" class="level2" data-number="5.3"><h2 data-number="5.3" class="anchored" data-anchor-id="stata-files">

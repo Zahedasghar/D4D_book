@@ -1,4 +1,4 @@
-# Troubleshooting {#sec-troubleshooting .unnumbered}
+# Troubleshooting {#sec-troubleshooting}
 
 Errors sorted by the message R gives you.
 

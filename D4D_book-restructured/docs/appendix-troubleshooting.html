@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.9.37">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<title>Troubleshooting – Data Analysis with R</title>
+<title>Appendix A — Troubleshooting – Data Analysis with R</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -111,7 +111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./appendix-datasets.html">Appendices</a></li><li class="breadcrumb-item"><a href="./appendix-troubleshooting.html">Troubleshooting</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./appendix-datasets.html">Appendices</a></li><li class="breadcrumb-item"><a href="./appendix-troubleshooting.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Troubleshooting</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -338,7 +338,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./appendix-troubleshooting.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Troubleshooting</span></a>
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Troubleshooting</span></span></a>
   </div>
 </li>
       </ul>
@@ -352,82 +352,82 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
 <li>
-<a href="#object-and-function-errors" id="toc-object-and-function-errors" class="nav-link active" data-scroll-target="#object-and-function-errors">Object and function errors</a>
+<a href="#object-and-function-errors" id="toc-object-and-function-errors" class="nav-link active" data-scroll-target="#object-and-function-errors"><span class="header-section-number">A.1</span> Object and function errors</a>
   <ul class="collapse">
-<li><a href="#object-x-not-found" id="toc-object-x-not-found" class="nav-link" data-scroll-target="#object-x-not-found"><code>object 'x' not found</code></a></li>
-  <li><a href="#could-not-find-function-clean_names" id="toc-could-not-find-function-clean_names" class="nav-link" data-scroll-target="#could-not-find-function-clean_names"><code>could not find function "clean_names"</code></a></li>
-  <li><a href="#there-is-no-package-called-janitor" id="toc-there-is-no-package-called-janitor" class="nav-link" data-scroll-target="#there-is-no-package-called-janitor"><code>there is no package called 'janitor'</code></a></li>
+<li><a href="#object-x-not-found" id="toc-object-x-not-found" class="nav-link" data-scroll-target="#object-x-not-found"><span class="header-section-number">A.1.1</span> <code>object 'x' not found</code></a></li>
+  <li><a href="#could-not-find-function-clean_names" id="toc-could-not-find-function-clean_names" class="nav-link" data-scroll-target="#could-not-find-function-clean_names"><span class="header-section-number">A.1.2</span> <code>could not find function "clean_names"</code></a></li>
+  <li><a href="#there-is-no-package-called-janitor" id="toc-there-is-no-package-called-janitor" class="nav-link" data-scroll-target="#there-is-no-package-called-janitor"><span class="header-section-number">A.1.3</span> <code>there is no package called 'janitor'</code></a></li>
   </ul>
 </li>
   <li>
-<a href="#data-reading-errors" id="toc-data-reading-errors" class="nav-link" data-scroll-target="#data-reading-errors">Data reading errors</a>
+<a href="#data-reading-errors" id="toc-data-reading-errors" class="nav-link" data-scroll-target="#data-reading-errors"><span class="header-section-number">A.2</span> Data reading errors</a>
   <ul class="collapse">
-<li><a href="#cannot-open-file-datafile.csv-no-such-file-or-directory" id="toc-cannot-open-file-datafile.csv-no-such-file-or-directory" class="nav-link" data-scroll-target="#cannot-open-file-datafile.csv-no-such-file-or-directory"><code>cannot open file 'data/file.csv': No such file or directory</code></a></li>
-  <li><a href="#unknown-input-format-from-readrds" id="toc-unknown-input-format-from-readrds" class="nav-link" data-scroll-target="#unknown-input-format-from-readrds"><code>unknown input format</code> from <code>readRDS()</code></a></li>
-  <li><a href="#errorpathdoes-not-exist-when-reading-a-shapefile" id="toc-errorpathdoes-not-exist-when-reading-a-shapefile" class="nav-link" data-scroll-target="#errorpathdoes-not-exist-when-reading-a-shapefile"><code>Error:</code>path<code>does not exist</code> when reading a shapefile</a></li>
-  <li><a href="#excel-error-in-read_excel-could-not-find-sheet" id="toc-excel-error-in-read_excel-could-not-find-sheet" class="nav-link" data-scroll-target="#excel-error-in-read_excel-could-not-find-sheet">Excel: “Error in read_excel: could not find sheet”</a></li>
+<li><a href="#cannot-open-file-datafile.csv-no-such-file-or-directory" id="toc-cannot-open-file-datafile.csv-no-such-file-or-directory" class="nav-link" data-scroll-target="#cannot-open-file-datafile.csv-no-such-file-or-directory"><span class="header-section-number">A.2.1</span> <code>cannot open file 'data/file.csv': No such file or directory</code></a></li>
+  <li><a href="#unknown-input-format-from-readrds" id="toc-unknown-input-format-from-readrds" class="nav-link" data-scroll-target="#unknown-input-format-from-readrds"><span class="header-section-number">A.2.2</span> <code>unknown input format</code> from <code>readRDS()</code></a></li>
+  <li><a href="#errorpathdoes-not-exist-when-reading-a-shapefile" id="toc-errorpathdoes-not-exist-when-reading-a-shapefile" class="nav-link" data-scroll-target="#errorpathdoes-not-exist-when-reading-a-shapefile"><span class="header-section-number">A.2.3</span> <code>Error:</code>path<code>does not exist</code> when reading a shapefile</a></li>
+  <li><a href="#excel-error-in-read_excel-could-not-find-sheet" id="toc-excel-error-in-read_excel-could-not-find-sheet" class="nav-link" data-scroll-target="#excel-error-in-read_excel-could-not-find-sheet"><span class="header-section-number">A.2.4</span> Excel: “Error in read_excel: could not find sheet”</a></li>
   </ul>
 </li>
   <li>
-<a href="#type-and-coercion-errors" id="toc-type-and-coercion-errors" class="nav-link" data-scroll-target="#type-and-coercion-errors">Type and coercion errors</a>
+<a href="#type-and-coercion-errors" id="toc-type-and-coercion-errors" class="nav-link" data-scroll-target="#type-and-coercion-errors"><span class="header-section-number">A.3</span> Type and coercion errors</a>
   <ul class="collapse">
-<li><a href="#argument-is-not-numeric-or-logical" id="toc-argument-is-not-numeric-or-logical" class="nav-link" data-scroll-target="#argument-is-not-numeric-or-logical"><code>argument is not numeric or logical</code></a></li>
-  <li><a href="#nas-introduced-by-coercion" id="toc-nas-introduced-by-coercion" class="nav-link" data-scroll-target="#nas-introduced-by-coercion"><code>NAs introduced by coercion</code></a></li>
-  <li><a href="#a-filter-on-a-stata-file-returns-zero-rows" id="toc-a-filter-on-a-stata-file-returns-zero-rows" class="nav-link" data-scroll-target="#a-filter-on-a-stata-file-returns-zero-rows">A filter on a Stata file returns zero rows</a></li>
-  <li><a href="#invalid-type-character-of-argument-from-sum-or-mean" id="toc-invalid-type-character-of-argument-from-sum-or-mean" class="nav-link" data-scroll-target="#invalid-type-character-of-argument-from-sum-or-mean"><code>invalid 'type' (character) of argument</code> from <code>sum()</code> or <code>mean()</code></a></li>
+<li><a href="#argument-is-not-numeric-or-logical" id="toc-argument-is-not-numeric-or-logical" class="nav-link" data-scroll-target="#argument-is-not-numeric-or-logical"><span class="header-section-number">A.3.1</span> <code>argument is not numeric or logical</code></a></li>
+  <li><a href="#nas-introduced-by-coercion" id="toc-nas-introduced-by-coercion" class="nav-link" data-scroll-target="#nas-introduced-by-coercion"><span class="header-section-number">A.3.2</span> <code>NAs introduced by coercion</code></a></li>
+  <li><a href="#a-filter-on-a-stata-file-returns-zero-rows" id="toc-a-filter-on-a-stata-file-returns-zero-rows" class="nav-link" data-scroll-target="#a-filter-on-a-stata-file-returns-zero-rows"><span class="header-section-number">A.3.3</span> A filter on a Stata file returns zero rows</a></li>
+  <li><a href="#invalid-type-character-of-argument-from-sum-or-mean" id="toc-invalid-type-character-of-argument-from-sum-or-mean" class="nav-link" data-scroll-target="#invalid-type-character-of-argument-from-sum-or-mean"><span class="header-section-number">A.3.4</span> <code>invalid 'type' (character) of argument</code> from <code>sum()</code> or <code>mean()</code></a></li>
   </ul>
 </li>
   <li>
-<a href="#join-problems" id="toc-join-problems" class="nav-link" data-scroll-target="#join-problems">Join problems</a>
+<a href="#join-problems" id="toc-join-problems" class="nav-link" data-scroll-target="#join-problems"><span class="header-section-number">A.4</span> Join problems</a>
   <ul class="collapse">
-<li><a href="#the-join-produced-more-rows-than-i-started-with" id="toc-the-join-produced-more-rows-than-i-started-with" class="nav-link" data-scroll-target="#the-join-produced-more-rows-than-i-started-with">The join produced more rows than I started with</a></li>
-  <li><a href="#all-the-joined-columns-are-na" id="toc-all-the-joined-columns-are-na" class="nav-link" data-scroll-target="#all-the-joined-columns-are-na">All the joined columns are NA</a></li>
-  <li><a href="#error-join-columns-must-be-present-in-data" id="toc-error-join-columns-must-be-present-in-data" class="nav-link" data-scroll-target="#error-join-columns-must-be-present-in-data"><code>Error: Join columns must be present in data</code></a></li>
+<li><a href="#the-join-produced-more-rows-than-i-started-with" id="toc-the-join-produced-more-rows-than-i-started-with" class="nav-link" data-scroll-target="#the-join-produced-more-rows-than-i-started-with"><span class="header-section-number">A.4.1</span> The join produced more rows than I started with</a></li>
+  <li><a href="#all-the-joined-columns-are-na" id="toc-all-the-joined-columns-are-na" class="nav-link" data-scroll-target="#all-the-joined-columns-are-na"><span class="header-section-number">A.4.2</span> All the joined columns are NA</a></li>
+  <li><a href="#error-join-columns-must-be-present-in-data" id="toc-error-join-columns-must-be-present-in-data" class="nav-link" data-scroll-target="#error-join-columns-must-be-present-in-data"><span class="header-section-number">A.4.3</span> <code>Error: Join columns must be present in data</code></a></li>
   </ul>
 </li>
   <li>
-<a href="#dplyr-behaviour" id="toc-dplyr-behaviour" class="nav-link" data-scroll-target="#dplyr-behaviour">dplyr behaviour</a>
+<a href="#dplyr-behaviour" id="toc-dplyr-behaviour" class="nav-link" data-scroll-target="#dplyr-behaviour"><span class="header-section-number">A.5</span> dplyr behaviour</a>
   <ul class="collapse">
-<li><a href="#summarise-returns-one-row-when-i-expected-groups" id="toc-summarise-returns-one-row-when-i-expected-groups" class="nav-link" data-scroll-target="#summarise-returns-one-row-when-i-expected-groups"><code>summarise()</code> returns one row when I expected groups</a></li>
-  <li><a href="#a-mutate-after-group_by-behaves-strangely" id="toc-a-mutate-after-group_by-behaves-strangely" class="nav-link" data-scroll-target="#a-mutate-after-group_by-behaves-strangely">A <code>mutate()</code> after <code>group_by()</code> behaves strangely</a></li>
-  <li><a href="#filter-removed-rows-i-wanted-to-keep" id="toc-filter-removed-rows-i-wanted-to-keep" class="nav-link" data-scroll-target="#filter-removed-rows-i-wanted-to-keep"><code>filter()</code> removed rows I wanted to keep</a></li>
-  <li><a href="#sum-returns-0-when-everything-is-missing" id="toc-sum-returns-0-when-everything-is-missing" class="nav-link" data-scroll-target="#sum-returns-0-when-everything-is-missing"><code>sum()</code> returns 0 when everything is missing</a></li>
+<li><a href="#summarise-returns-one-row-when-i-expected-groups" id="toc-summarise-returns-one-row-when-i-expected-groups" class="nav-link" data-scroll-target="#summarise-returns-one-row-when-i-expected-groups"><span class="header-section-number">A.5.1</span> <code>summarise()</code> returns one row when I expected groups</a></li>
+  <li><a href="#a-mutate-after-group_by-behaves-strangely" id="toc-a-mutate-after-group_by-behaves-strangely" class="nav-link" data-scroll-target="#a-mutate-after-group_by-behaves-strangely"><span class="header-section-number">A.5.2</span> A <code>mutate()</code> after <code>group_by()</code> behaves strangely</a></li>
+  <li><a href="#filter-removed-rows-i-wanted-to-keep" id="toc-filter-removed-rows-i-wanted-to-keep" class="nav-link" data-scroll-target="#filter-removed-rows-i-wanted-to-keep"><span class="header-section-number">A.5.3</span> <code>filter()</code> removed rows I wanted to keep</a></li>
+  <li><a href="#sum-returns-0-when-everything-is-missing" id="toc-sum-returns-0-when-everything-is-missing" class="nav-link" data-scroll-target="#sum-returns-0-when-everything-is-missing"><span class="header-section-number">A.5.4</span> <code>sum()</code> returns 0 when everything is missing</a></li>
   </ul>
 </li>
   <li>
-<a href="#ggplot2" id="toc-ggplot2" class="nav-link" data-scroll-target="#ggplot2">ggplot2</a>
+<a href="#ggplot2" id="toc-ggplot2" class="nav-link" data-scroll-target="#ggplot2"><span class="header-section-number">A.6</span> ggplot2</a>
   <ul class="collapse">
-<li><a href="#nothing-appears-or-geom_-requires-the-following-missing-aesthetics" id="toc-nothing-appears-or-geom_-requires-the-following-missing-aesthetics" class="nav-link" data-scroll-target="#nothing-appears-or-geom_-requires-the-following-missing-aesthetics">Nothing appears, or <code>geom_*</code> requires the following missing aesthetics`</a></li>
-  <li><a href="#everything-is-one-colour-and-the-legend-says-steelblue" id="toc-everything-is-one-colour-and-the-legend-says-steelblue" class="nav-link" data-scroll-target="#everything-is-one-colour-and-the-legend-says-steelblue">Everything is one colour and the legend says “steelblue”</a></li>
-  <li><a href="#bars-are-in-alphabetical-order" id="toc-bars-are-in-alphabetical-order" class="nav-link" data-scroll-target="#bars-are-in-alphabetical-order">Bars are in alphabetical order</a></li>
-  <li><a href="#removed-n-rows-containing-missing-values" id="toc-removed-n-rows-containing-missing-values" class="nav-link" data-scroll-target="#removed-n-rows-containing-missing-values"><code>Removed N rows containing missing values</code></a></li>
-  <li><a href="#text-is-unreadable-when-saved" id="toc-text-is-unreadable-when-saved" class="nav-link" data-scroll-target="#text-is-unreadable-when-saved">Text is unreadable when saved</a></li>
+<li><a href="#nothing-appears-or-geom_-requires-the-following-missing-aesthetics" id="toc-nothing-appears-or-geom_-requires-the-following-missing-aesthetics" class="nav-link" data-scroll-target="#nothing-appears-or-geom_-requires-the-following-missing-aesthetics"><span class="header-section-number">A.6.1</span> Nothing appears, or <code>geom_*</code> requires the following missing aesthetics`</a></li>
+  <li><a href="#everything-is-one-colour-and-the-legend-says-steelblue" id="toc-everything-is-one-colour-and-the-legend-says-steelblue" class="nav-link" data-scroll-target="#everything-is-one-colour-and-the-legend-says-steelblue"><span class="header-section-number">A.6.2</span> Everything is one colour and the legend says “steelblue”</a></li>
+  <li><a href="#bars-are-in-alphabetical-order" id="toc-bars-are-in-alphabetical-order" class="nav-link" data-scroll-target="#bars-are-in-alphabetical-order"><span class="header-section-number">A.6.3</span> Bars are in alphabetical order</a></li>
+  <li><a href="#removed-n-rows-containing-missing-values" id="toc-removed-n-rows-containing-missing-values" class="nav-link" data-scroll-target="#removed-n-rows-containing-missing-values"><span class="header-section-number">A.6.4</span> <code>Removed N rows containing missing values</code></a></li>
+  <li><a href="#text-is-unreadable-when-saved" id="toc-text-is-unreadable-when-saved" class="nav-link" data-scroll-target="#text-is-unreadable-when-saved"><span class="header-section-number">A.6.5</span> Text is unreadable when saved</a></li>
   </ul>
 </li>
   <li>
-<a href="#spatial" id="toc-spatial" class="nav-link" data-scroll-target="#spatial">Spatial</a>
+<a href="#spatial" id="toc-spatial" class="nav-link" data-scroll-target="#spatial"><span class="header-section-number">A.7</span> Spatial</a>
   <ul class="collapse">
-<li><a href="#geom_sf-says-the-data-is-not-an-sf-object" id="toc-geom_sf-says-the-data-is-not-an-sf-object" class="nav-link" data-scroll-target="#geom_sf-says-the-data-is-not-an-sf-object"><code>geom_sf()</code> says the data is not an sf object</a></li>
-  <li><a href="#points-appear-in-the-wrong-place-or-in-the-ocean" id="toc-points-appear-in-the-wrong-place-or-in-the-ocean" class="nav-link" data-scroll-target="#points-appear-in-the-wrong-place-or-in-the-ocean">Points appear in the wrong place, or in the ocean</a></li>
-  <li><a href="#st_crs-mismatch-when-combining-layers" id="toc-st_crs-mismatch-when-combining-layers" class="nav-link" data-scroll-target="#st_crs-mismatch-when-combining-layers"><code>st_crs</code> mismatch when combining layers</a></li>
-  <li><a href="#areas-or-distances-come-out-as-tiny-numbers" id="toc-areas-or-distances-come-out-as-tiny-numbers" class="nav-link" data-scroll-target="#areas-or-distances-come-out-as-tiny-numbers">Areas or distances come out as tiny numbers</a></li>
+<li><a href="#geom_sf-says-the-data-is-not-an-sf-object" id="toc-geom_sf-says-the-data-is-not-an-sf-object" class="nav-link" data-scroll-target="#geom_sf-says-the-data-is-not-an-sf-object"><span class="header-section-number">A.7.1</span> <code>geom_sf()</code> says the data is not an sf object</a></li>
+  <li><a href="#points-appear-in-the-wrong-place-or-in-the-ocean" id="toc-points-appear-in-the-wrong-place-or-in-the-ocean" class="nav-link" data-scroll-target="#points-appear-in-the-wrong-place-or-in-the-ocean"><span class="header-section-number">A.7.2</span> Points appear in the wrong place, or in the ocean</a></li>
+  <li><a href="#st_crs-mismatch-when-combining-layers" id="toc-st_crs-mismatch-when-combining-layers" class="nav-link" data-scroll-target="#st_crs-mismatch-when-combining-layers"><span class="header-section-number">A.7.3</span> <code>st_crs</code> mismatch when combining layers</a></li>
+  <li><a href="#areas-or-distances-come-out-as-tiny-numbers" id="toc-areas-or-distances-come-out-as-tiny-numbers" class="nav-link" data-scroll-target="#areas-or-distances-come-out-as-tiny-numbers"><span class="header-section-number">A.7.4</span> Areas or distances come out as tiny numbers</a></li>
   </ul>
 </li>
   <li>
-<a href="#quarto" id="toc-quarto" class="nav-link" data-scroll-target="#quarto">Quarto</a>
+<a href="#quarto" id="toc-quarto" class="nav-link" data-scroll-target="#quarto"><span class="header-section-number">A.8</span> Quarto</a>
   <ul class="collapse">
-<li><a href="#the-document-renders-but-a-chunk-fails" id="toc-the-document-renders-but-a-chunk-fails" class="nav-link" data-scroll-target="#the-document-renders-but-a-chunk-fails">The document renders but a chunk fails</a></li>
-  <li><a href="#error-latex-not-found-when-rendering-to-pdf" id="toc-error-latex-not-found-when-rendering-to-pdf" class="nav-link" data-scroll-target="#error-latex-not-found-when-rendering-to-pdf"><code>Error: LaTeX not found</code> when rendering to PDF</a></li>
-  <li><a href="#github-pages-shows-404-after-publishing" id="toc-github-pages-shows-404-after-publishing" class="nav-link" data-scroll-target="#github-pages-shows-404-after-publishing">GitHub Pages shows 404 after publishing</a></li>
-  <li><a href="#changes-to-my-data-are-not-showing-up" id="toc-changes-to-my-data-are-not-showing-up" class="nav-link" data-scroll-target="#changes-to-my-data-are-not-showing-up">Changes to my data are not showing up</a></li>
+<li><a href="#the-document-renders-but-a-chunk-fails" id="toc-the-document-renders-but-a-chunk-fails" class="nav-link" data-scroll-target="#the-document-renders-but-a-chunk-fails"><span class="header-section-number">A.8.1</span> The document renders but a chunk fails</a></li>
+  <li><a href="#error-latex-not-found-when-rendering-to-pdf" id="toc-error-latex-not-found-when-rendering-to-pdf" class="nav-link" data-scroll-target="#error-latex-not-found-when-rendering-to-pdf"><span class="header-section-number">A.8.2</span> <code>Error: LaTeX not found</code> when rendering to PDF</a></li>
+  <li><a href="#github-pages-shows-404-after-publishing" id="toc-github-pages-shows-404-after-publishing" class="nav-link" data-scroll-target="#github-pages-shows-404-after-publishing"><span class="header-section-number">A.8.3</span> GitHub Pages shows 404 after publishing</a></li>
+  <li><a href="#changes-to-my-data-are-not-showing-up" id="toc-changes-to-my-data-are-not-showing-up" class="nav-link" data-scroll-target="#changes-to-my-data-are-not-showing-up"><span class="header-section-number">A.8.4</span> Changes to my data are not showing up</a></li>
   </ul>
 </li>
-  <li><a href="#general-strategy" id="toc-general-strategy" class="nav-link" data-scroll-target="#general-strategy">General strategy</a></li>
+  <li><a href="#general-strategy" id="toc-general-strategy" class="nav-link" data-scroll-target="#general-strategy"><span class="header-section-number">A.9</span> General strategy</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/Zahedasghar/D4D_book/edit/main/appendix-troubleshooting.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Zahedasghar/D4D_book/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./appendix-datasets.html">Appendices</a></li><li class="breadcrumb-item"><a href="./appendix-troubleshooting.html">Troubleshooting</a></li></ol></nav><div class="quarto-title">
-<h1 class="title"><span id="sec-troubleshooting" class="quarto-section-identifier">Troubleshooting</span></h1>
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./appendix-datasets.html">Appendices</a></li><li class="breadcrumb-item"><a href="./appendix-troubleshooting.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Troubleshooting</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span id="sec-troubleshooting" class="quarto-section-identifier">Appendix A — Troubleshooting</span></h1>
 </div>
 
 
@@ -442,8 +442,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 </header><p>Errors sorted by the message R gives you.</p>
-<section id="object-and-function-errors" class="level2"><h2 class="anchored" data-anchor-id="object-and-function-errors">Object and function errors</h2>
-<section id="object-x-not-found" class="level3"><h3 class="anchored" data-anchor-id="object-x-not-found"><code>object 'x' not found</code></h3>
+<section id="object-and-function-errors" class="level2" data-number="A.1"><h2 data-number="A.1" class="anchored" data-anchor-id="object-and-function-errors">
+<span class="header-section-number">A.1</span> Object and function errors</h2>
+<section id="object-x-not-found" class="level3" data-number="A.1.1"><h3 data-number="A.1.1" class="anchored" data-anchor-id="object-x-not-found">
+<span class="header-section-number">A.1.1</span> <code>object 'x' not found</code>
+</h3>
 <p>The object does not exist in your environment. Usually one of:</p>
 <ul>
 <li>A typo. <code>alif</code> versus <code>Alif</code> — case matters.</li>
@@ -453,13 +456,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/ls.html">ls</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># what actually exists right now</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="could-not-find-function-clean_names" class="level3"><h3 class="anchored" data-anchor-id="could-not-find-function-clean_names"><code>could not find function "clean_names"</code></h3>
+</section><section id="could-not-find-function-clean_names" class="level3" data-number="A.1.2"><h3 data-number="A.1.2" class="anchored" data-anchor-id="could-not-find-function-clean_names">
+<span class="header-section-number">A.1.2</span> <code>could not find function "clean_names"</code>
+</h3>
 <p>The package is not loaded. <code><a href="https://github.com/sfirke/janitor">library(janitor)</a></code>.</p>
 <p>If that errors too, it is not installed: <code>install.packages("janitor")</code>.</p>
-</section><section id="there-is-no-package-called-janitor" class="level3"><h3 class="anchored" data-anchor-id="there-is-no-package-called-janitor"><code>there is no package called 'janitor'</code></h3>
+</section><section id="there-is-no-package-called-janitor" class="level3" data-number="A.1.3"><h3 data-number="A.1.3" class="anchored" data-anchor-id="there-is-no-package-called-janitor">
+<span class="header-section-number">A.1.3</span> <code>there is no package called 'janitor'</code>
+</h3>
 <p>Not installed. Install it. If installation fails on Windows, you may need Rtools; on Linux you may be missing system libraries, and the error message usually names them.</p>
-</section></section><section id="data-reading-errors" class="level2"><h2 class="anchored" data-anchor-id="data-reading-errors">Data reading errors</h2>
-<section id="cannot-open-file-datafile.csv-no-such-file-or-directory" class="level3"><h3 class="anchored" data-anchor-id="cannot-open-file-datafile.csv-no-such-file-or-directory"><code>cannot open file 'data/file.csv': No such file or directory</code></h3>
+</section></section><section id="data-reading-errors" class="level2" data-number="A.2"><h2 data-number="A.2" class="anchored" data-anchor-id="data-reading-errors">
+<span class="header-section-number">A.2</span> Data reading errors</h2>
+<section id="cannot-open-file-datafile.csv-no-such-file-or-directory" class="level3" data-number="A.2.1"><h3 data-number="A.2.1" class="anchored" data-anchor-id="cannot-open-file-datafile.csv-no-such-file-or-directory">
+<span class="header-section-number">A.2.1</span> <code>cannot open file 'data/file.csv': No such file or directory</code>
+</h3>
 <p>R is not looking where you think. Diagnose:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html">getwd</a></span><span class="op">(</span><span class="op">)</span>                        <span class="co"># where am I?</span></span>
@@ -468,8 +478,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Common causes: you opened the <code>.R</code> file directly instead of the <code>.Rproj</code>; the filename has different capitalisation; the extension is <code>.CSV</code> not <code>.csv</code>.</p>
 <p>Use <code>here()</code> and open via the <code>.Rproj</code>.</p>
-</section><section id="unknown-input-format-from-readrds" class="level3"><h3 class="anchored" data-anchor-id="unknown-input-format-from-readrds">
-<code>unknown input format</code> from <code>readRDS()</code>
+</section><section id="unknown-input-format-from-readrds" class="level3" data-number="A.2.2"><h3 data-number="A.2.2" class="anchored" data-anchor-id="unknown-input-format-from-readrds">
+<span class="header-section-number">A.2.2</span> <code>unknown input format</code> from <code>readRDS()</code>
 </h3>
 <p>You are reading a <code>.RData</code> file with the wrong function.</p>
 <div class="cell">
@@ -477,28 +487,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="fu"><a href="https://rdrr.io/r/base/load.html">load</a></span><span class="op">(</span><span class="st">"data/pkir.RData"</span><span class="op">)</span>      <span class="co"># correct</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>.rds</code> → <code><a href="https://rdrr.io/r/base/readRDS.html">readRDS()</a></code>, and you assign the result. <code>.RData</code> → <code><a href="https://rdrr.io/r/base/load.html">load()</a></code>, and the objects appear with their original names.</p>
-</section><section id="errorpathdoes-not-exist-when-reading-a-shapefile" class="level3"><h3 class="anchored" data-anchor-id="errorpathdoes-not-exist-when-reading-a-shapefile">
-<code>Error:</code>path<code>does not exist</code> when reading a shapefile</h3>
+</section><section id="errorpathdoes-not-exist-when-reading-a-shapefile" class="level3" data-number="A.2.3"><h3 data-number="A.2.3" class="anchored" data-anchor-id="errorpathdoes-not-exist-when-reading-a-shapefile">
+<span class="header-section-number">A.2.3</span> <code>Error:</code>path<code>does not exist</code> when reading a shapefile</h3>
 <p>A shapefile is a <em>set</em> of files. <code>.shp</code> alone is not enough — <code>.dbf</code>, <code>.shx</code> and <code>.prj</code> must sit beside it in the same folder.</p>
-</section><section id="excel-error-in-read_excel-could-not-find-sheet" class="level3"><h3 class="anchored" data-anchor-id="excel-error-in-read_excel-could-not-find-sheet">Excel: “Error in read_excel: could not find sheet”</h3>
+</section><section id="excel-error-in-read_excel-could-not-find-sheet" class="level3" data-number="A.2.4"><h3 data-number="A.2.4" class="anchored" data-anchor-id="excel-error-in-read_excel-could-not-find-sheet">
+<span class="header-section-number">A.2.4</span> Excel: “Error in read_excel: could not find sheet”</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">excel_sheets</span><span class="op">(</span><span class="st">"data/file.xlsx"</span><span class="op">)</span>   <span class="co"># list them first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Sheet names are case-sensitive and often have trailing spaces.</p>
-</section></section><section id="type-and-coercion-errors" class="level2"><h2 class="anchored" data-anchor-id="type-and-coercion-errors">Type and coercion errors</h2>
-<section id="argument-is-not-numeric-or-logical" class="level3"><h3 class="anchored" data-anchor-id="argument-is-not-numeric-or-logical"><code>argument is not numeric or logical</code></h3>
+</section></section><section id="type-and-coercion-errors" class="level2" data-number="A.3"><h2 data-number="A.3" class="anchored" data-anchor-id="type-and-coercion-errors">
+<span class="header-section-number">A.3</span> Type and coercion errors</h2>
+<section id="argument-is-not-numeric-or-logical" class="level3" data-number="A.3.1"><h3 data-number="A.3.1" class="anchored" data-anchor-id="argument-is-not-numeric-or-logical">
+<span class="header-section-number">A.3.1</span> <code>argument is not numeric or logical</code>
+</h3>
 <p>You are doing arithmetic on text.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">glimpse</span><span class="op">(</span><span class="va">df</span><span class="op">)</span>   <span class="co"># find the &lt;chr&gt; column that should be &lt;dbl&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Usually caused by a footnote marker, a currency symbol, or a “n.a.” somewhere in the column. See <a href="06-cleaning-messy-data.html" class="quarto-xref"><span>6&nbsp; Cleaning Messy Data</span></a>.</p>
-</section><section id="nas-introduced-by-coercion" class="level3"><h3 class="anchored" data-anchor-id="nas-introduced-by-coercion"><code>NAs introduced by coercion</code></h3>
+<p>Usually caused by a footnote marker, a currency symbol, or a “n.a.” somewhere in the column. See <a href="06-cleaning-messy-data.html" class="quarto-xref"><span>Chapter 6</span></a>.</p>
+</section><section id="nas-introduced-by-coercion" class="level3" data-number="A.3.2"><h3 data-number="A.3.2" class="anchored" data-anchor-id="nas-introduced-by-coercion">
+<span class="header-section-number">A.3.2</span> <code>NAs introduced by coercion</code>
+</h3>
 <p>A warning, not an error. <code><a href="https://rdrr.io/r/base/numeric.html">as.numeric()</a></code> met something that is not a number and returned <code>NA</code>. Find out what:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">df</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">price</span><span class="op">)</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">price</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">price</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>That shows you exactly which values failed.</p>
-</section><section id="a-filter-on-a-stata-file-returns-zero-rows" class="level3"><h3 class="anchored" data-anchor-id="a-filter-on-a-stata-file-returns-zero-rows">A filter on a Stata file returns zero rows</h3>
+</section><section id="a-filter-on-a-stata-file-returns-zero-rows" class="level3" data-number="A.3.3"><h3 data-number="A.3.3" class="anchored" data-anchor-id="a-filter-on-a-stata-file-returns-zero-rows">
+<span class="header-section-number">A.3.3</span> A filter on a Stata file returns zero rows</h3>
 <p>The column is <code>haven_labelled</code> — numeric underneath with labels attached — so comparing it to text never matches.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html">class</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">province</span><span class="op">)</span>   <span class="co"># "haven_labelled" confirms it</span></span>
@@ -506,13 +523,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="va">df</span> <span class="op">&lt;-</span> <span class="va">df</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu">where</span><span class="op">(</span><span class="fu">haven</span><span class="fu">::</span><span class="va"><a href="https://haven.tidyverse.org/reference/labelled.html">is.labelled</a></span><span class="op">)</span>,</span>
 <span>                          <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op">(</span><span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://forcats.tidyverse.org/reference/as_factor.html">as_factor</a></span><span class="op">(</span><span class="va">.x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>See <a href="05-importing-data.html" class="quarto-xref"><span>5&nbsp; Importing Data</span></a>.</p>
-</section><section id="invalid-type-character-of-argument-from-sum-or-mean" class="level3"><h3 class="anchored" data-anchor-id="invalid-type-character-of-argument-from-sum-or-mean">
-<code>invalid 'type' (character) of argument</code> from <code>sum()</code> or <code>mean()</code>
+<p>See <a href="05-importing-data.html" class="quarto-xref"><span>Chapter 5</span></a>.</p>
+</section><section id="invalid-type-character-of-argument-from-sum-or-mean" class="level3" data-number="A.3.4"><h3 data-number="A.3.4" class="anchored" data-anchor-id="invalid-type-character-of-argument-from-sum-or-mean">
+<span class="header-section-number">A.3.4</span> <code>invalid 'type' (character) of argument</code> from <code>sum()</code> or <code>mean()</code>
 </h3>
 <p>Same cause: the column is text. Convert it first.</p>
-</section></section><section id="join-problems" class="level2"><h2 class="anchored" data-anchor-id="join-problems">Join problems</h2>
-<section id="the-join-produced-more-rows-than-i-started-with" class="level3"><h3 class="anchored" data-anchor-id="the-join-produced-more-rows-than-i-started-with">The join produced more rows than I started with</h3>
+</section></section><section id="join-problems" class="level2" data-number="A.4"><h2 data-number="A.4" class="anchored" data-anchor-id="join-problems">
+<span class="header-section-number">A.4</span> Join problems</h2>
+<section id="the-join-produced-more-rows-than-i-started-with" class="level3" data-number="A.4.1"><h3 data-number="A.4.1" class="anchored" data-anchor-id="the-join-produced-more-rows-than-i-started-with">
+<span class="header-section-number">A.4.1</span> The join produced more rows than I started with</h3>
 <p>The right-hand table has duplicate keys.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">y</span> <span class="op">|&gt;</span> <span class="fu">count</span><span class="op">(</span><span class="va">key</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">n</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -521,93 +540,113 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">left_join</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">key</span><span class="op">)</span>, relationship <span class="op">=</span> <span class="st">"one-to-one"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="all-the-joined-columns-are-na" class="level3"><h3 class="anchored" data-anchor-id="all-the-joined-columns-are-na">All the joined columns are NA</h3>
+</section><section id="all-the-joined-columns-are-na" class="level3" data-number="A.4.2"><h3 data-number="A.4.2" class="anchored" data-anchor-id="all-the-joined-columns-are-na">
+<span class="header-section-number">A.4.2</span> All the joined columns are NA</h3>
 <p>The keys do not match. Almost always whitespace, case, or spelling.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">|&gt;</span> <span class="fu">anti_join</span><span class="op">(</span><span class="va">y</span>, by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">key</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">key</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">|&gt;</span> <span class="fu">anti_join</span><span class="op">(</span><span class="va">x</span>, by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">key</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">distinct</span><span class="op">(</span><span class="va">key</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Read both lists. Normalise with <code>str_squish()</code> and <code>str_to_title()</code>, then apply an explicit lookup for the remainder. See <a href="09-joining-data.html" class="quarto-xref"><span>9&nbsp; Joining Datasets</span></a>.</p>
-</section><section id="error-join-columns-must-be-present-in-data" class="level3"><h3 class="anchored" data-anchor-id="error-join-columns-must-be-present-in-data"><code>Error: Join columns must be present in data</code></h3>
+<p>Read both lists. Normalise with <code>str_squish()</code> and <code>str_to_title()</code>, then apply an explicit lookup for the remainder. See <a href="09-joining-data.html" class="quarto-xref"><span>Chapter 9</span></a>.</p>
+</section><section id="error-join-columns-must-be-present-in-data" class="level3" data-number="A.4.3"><h3 data-number="A.4.3" class="anchored" data-anchor-id="error-join-columns-must-be-present-in-data">
+<span class="header-section-number">A.4.3</span> <code>Error: Join columns must be present in data</code>
+</h3>
 <p>The column name is wrong. Check <code><a href="https://rdrr.io/r/base/names.html">names()</a></code> on both sides — after <code>clean_names()</code> the name may not be what you expect.</p>
-</section></section><section id="dplyr-behaviour" class="level2"><h2 class="anchored" data-anchor-id="dplyr-behaviour">dplyr behaviour</h2>
-<section id="summarise-returns-one-row-when-i-expected-groups" class="level3"><h3 class="anchored" data-anchor-id="summarise-returns-one-row-when-i-expected-groups">
-<code>summarise()</code> returns one row when I expected groups</h3>
+</section></section><section id="dplyr-behaviour" class="level2" data-number="A.5"><h2 data-number="A.5" class="anchored" data-anchor-id="dplyr-behaviour">
+<span class="header-section-number">A.5</span> dplyr behaviour</h2>
+<section id="summarise-returns-one-row-when-i-expected-groups" class="level3" data-number="A.5.1"><h3 data-number="A.5.1" class="anchored" data-anchor-id="summarise-returns-one-row-when-i-expected-groups">
+<span class="header-section-number">A.5.1</span> <code>summarise()</code> returns one row when I expected groups</h3>
 <p>You forgot the grouping.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">summarise</span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, .by <span class="op">=</span> <span class="va">province</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="a-mutate-after-group_by-behaves-strangely" class="level3"><h3 class="anchored" data-anchor-id="a-mutate-after-group_by-behaves-strangely">A <code>mutate()</code> after <code>group_by()</code> behaves strangely</h3>
+</section><section id="a-mutate-after-group_by-behaves-strangely" class="level3" data-number="A.5.2"><h3 data-number="A.5.2" class="anchored" data-anchor-id="a-mutate-after-group_by-behaves-strangely">
+<span class="header-section-number">A.5.2</span> A <code>mutate()</code> after <code>group_by()</code> behaves strangely</h3>
 <p>The grouping is still active. Either <code>ungroup()</code>, or use <code>.by =</code> instead of <code>group_by()</code>, which applies only to the one call.</p>
-</section><section id="filter-removed-rows-i-wanted-to-keep" class="level3"><h3 class="anchored" data-anchor-id="filter-removed-rows-i-wanted-to-keep">
-<code>filter()</code> removed rows I wanted to keep</h3>
+</section><section id="filter-removed-rows-i-wanted-to-keep" class="level3" data-number="A.5.3"><h3 data-number="A.5.3" class="anchored" data-anchor-id="filter-removed-rows-i-wanted-to-keep">
+<span class="header-section-number">A.5.3</span> <code>filter()</code> removed rows I wanted to keep</h3>
 <p><code>NA</code> fails every comparison. <code>NA &gt; 5</code> is <code>NA</code>, not <code>TRUE</code>, so those rows are dropped.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">|</span> <span class="va">x</span> <span class="op">&gt;</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="sum-returns-0-when-everything-is-missing" class="level3"><h3 class="anchored" data-anchor-id="sum-returns-0-when-everything-is-missing">
-<code>sum()</code> returns 0 when everything is missing</h3>
-<p><code>rowSums(..., na.rm = TRUE)</code> on an all-missing row gives <code>0</code>, which looks like a real value. Track the count of non-missing values separately. See <a href="07-dplyr-verbs.html" class="quarto-xref"><span>7&nbsp; The Wrangling Verbs</span></a>.</p>
-</section></section><section id="ggplot2" class="level2"><h2 class="anchored" data-anchor-id="ggplot2">ggplot2</h2>
-<section id="nothing-appears-or-geom_-requires-the-following-missing-aesthetics" class="level3"><h3 class="anchored" data-anchor-id="nothing-appears-or-geom_-requires-the-following-missing-aesthetics">Nothing appears, or <code>geom_*</code> requires the following missing aesthetics`</h3>
+</section><section id="sum-returns-0-when-everything-is-missing" class="level3" data-number="A.5.4"><h3 data-number="A.5.4" class="anchored" data-anchor-id="sum-returns-0-when-everything-is-missing">
+<span class="header-section-number">A.5.4</span> <code>sum()</code> returns 0 when everything is missing</h3>
+<p><code>rowSums(..., na.rm = TRUE)</code> on an all-missing row gives <code>0</code>, which looks like a real value. Track the count of non-missing values separately. See <a href="07-dplyr-verbs.html" class="quarto-xref"><span>Chapter 7</span></a>.</p>
+</section></section><section id="ggplot2" class="level2" data-number="A.6"><h2 data-number="A.6" class="anchored" data-anchor-id="ggplot2">
+<span class="header-section-number">A.6</span> ggplot2</h2>
+<section id="nothing-appears-or-geom_-requires-the-following-missing-aesthetics" class="level3" data-number="A.6.1"><h3 data-number="A.6.1" class="anchored" data-anchor-id="nothing-appears-or-geom_-requires-the-following-missing-aesthetics">
+<span class="header-section-number">A.6.1</span> Nothing appears, or <code>geom_*</code> requires the following missing aesthetics`</h3>
 <p>You have not mapped <code>x</code> or <code>y</code>, or you used <code>|&gt;</code> where you needed <code>+</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">a</span>, y <span class="op">=</span> <span class="va">b</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu">geom_point</span><span class="op">(</span><span class="op">)</span>   <span class="co"># + between layers</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="everything-is-one-colour-and-the-legend-says-steelblue" class="level3"><h3 class="anchored" data-anchor-id="everything-is-one-colour-and-the-legend-says-steelblue">Everything is one colour and the legend says “steelblue”</h3>
+</section><section id="everything-is-one-colour-and-the-legend-says-steelblue" class="level3" data-number="A.6.2"><h3 data-number="A.6.2" class="anchored" data-anchor-id="everything-is-one-colour-and-the-legend-says-steelblue">
+<span class="header-section-number">A.6.2</span> Everything is one colour and the legend says “steelblue”</h3>
 <p>The colour was put inside <code>aes()</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">geom_point</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span>        <span class="co"># correct</span></span>
 <span><span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># wrong</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="bars-are-in-alphabetical-order" class="level3"><h3 class="anchored" data-anchor-id="bars-are-in-alphabetical-order">Bars are in alphabetical order</h3>
+</section><section id="bars-are-in-alphabetical-order" class="level3" data-number="A.6.3"><h3 data-number="A.6.3" class="anchored" data-anchor-id="bars-are-in-alphabetical-order">
+<span class="header-section-number">A.6.3</span> Bars are in alphabetical order</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">province</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="removed-n-rows-containing-missing-values" class="level3"><h3 class="anchored" data-anchor-id="removed-n-rows-containing-missing-values"><code>Removed N rows containing missing values</code></h3>
+</section><section id="removed-n-rows-containing-missing-values" class="level3" data-number="A.6.4"><h3 data-number="A.6.4" class="anchored" data-anchor-id="removed-n-rows-containing-missing-values">
+<span class="header-section-number">A.6.4</span> <code>Removed N rows containing missing values</code>
+</h3>
 <p>A warning telling you <code>N</code> observations could not be plotted. That is often fine, but check <code>N</code> is what you expect — a large number means something went wrong upstream.</p>
-</section><section id="text-is-unreadable-when-saved" class="level3"><h3 class="anchored" data-anchor-id="text-is-unreadable-when-saved">Text is unreadable when saved</h3>
+</section><section id="text-is-unreadable-when-saved" class="level3" data-number="A.6.5"><h3 data-number="A.6.5" class="anchored" data-anchor-id="text-is-unreadable-when-saved">
+<span class="header-section-number">A.6.5</span> Text is unreadable when saved</h3>
 <p>Set the physical size rather than the font size:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ggsave</span><span class="op">(</span><span class="st">"plot.png"</span>, width <span class="op">=</span> <span class="fl">8</span>, height <span class="op">=</span> <span class="fl">5</span>, dpi <span class="op">=</span> <span class="fl">300</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A larger figure makes text relatively smaller, and vice versa.</p>
-</section></section><section id="spatial" class="level2"><h2 class="anchored" data-anchor-id="spatial">Spatial</h2>
-<section id="geom_sf-says-the-data-is-not-an-sf-object" class="level3"><h3 class="anchored" data-anchor-id="geom_sf-says-the-data-is-not-an-sf-object">
-<code>geom_sf()</code> says the data is not an sf object</h3>
+</section></section><section id="spatial" class="level2" data-number="A.7"><h2 data-number="A.7" class="anchored" data-anchor-id="spatial">
+<span class="header-section-number">A.7</span> Spatial</h2>
+<section id="geom_sf-says-the-data-is-not-an-sf-object" class="level3" data-number="A.7.1"><h3 data-number="A.7.1" class="anchored" data-anchor-id="geom_sf-says-the-data-is-not-an-sf-object">
+<span class="header-section-number">A.7.1</span> <code>geom_sf()</code> says the data is not an sf object</h3>
 <p>The <code>sf</code> class was lost, usually by putting the data frame first in a join.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">left_join</span><span class="op">(</span><span class="va">sf_object</span>, <span class="va">df</span>, by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">key</span><span class="op">)</span><span class="op">)</span>   <span class="co"># correct</span></span>
 <span><span class="fu">left_join</span><span class="op">(</span><span class="va">df</span>, <span class="va">sf_object</span>, by <span class="op">=</span> <span class="fu">join_by</span><span class="op">(</span><span class="va">key</span><span class="op">)</span><span class="op">)</span>   <span class="co"># loses sf class</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="points-appear-in-the-wrong-place-or-in-the-ocean" class="level3"><h3 class="anchored" data-anchor-id="points-appear-in-the-wrong-place-or-in-the-ocean">Points appear in the wrong place, or in the ocean</h3>
+</section><section id="points-appear-in-the-wrong-place-or-in-the-ocean" class="level3" data-number="A.7.2"><h3 data-number="A.7.2" class="anchored" data-anchor-id="points-appear-in-the-wrong-place-or-in-the-ocean">
+<span class="header-section-number">A.7.2</span> Points appear in the wrong place, or in the ocean</h3>
 <p>Longitude and latitude are reversed.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">st_as_sf</span><span class="op">(</span>coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span>   <span class="co"># x then y</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="st_crs-mismatch-when-combining-layers" class="level3"><h3 class="anchored" data-anchor-id="st_crs-mismatch-when-combining-layers">
-<code>st_crs</code> mismatch when combining layers</h3>
+</section><section id="st_crs-mismatch-when-combining-layers" class="level3" data-number="A.7.3"><h3 data-number="A.7.3" class="anchored" data-anchor-id="st_crs-mismatch-when-combining-layers">
+<span class="header-section-number">A.7.3</span> <code>st_crs</code> mismatch when combining layers</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">layer2</span> <span class="op">&lt;-</span> <span class="fu">st_transform</span><span class="op">(</span><span class="va">layer2</span>, <span class="fu">st_crs</span><span class="op">(</span><span class="va">layer1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="areas-or-distances-come-out-as-tiny-numbers" class="level3"><h3 class="anchored" data-anchor-id="areas-or-distances-come-out-as-tiny-numbers">Areas or distances come out as tiny numbers</h3>
+</section><section id="areas-or-distances-come-out-as-tiny-numbers" class="level3" data-number="A.7.4"><h3 data-number="A.7.4" class="anchored" data-anchor-id="areas-or-distances-come-out-as-tiny-numbers">
+<span class="header-section-number">A.7.4</span> Areas or distances come out as tiny numbers</h3>
 <p>You are working in degrees. Transform to a projected CRS in metres first — 32642 (UTM 42N) or 32643 (UTM 43N) for Pakistan.</p>
-</section></section><section id="quarto" class="level2"><h2 class="anchored" data-anchor-id="quarto">Quarto</h2>
-<section id="the-document-renders-but-a-chunk-fails" class="level3"><h3 class="anchored" data-anchor-id="the-document-renders-but-a-chunk-fails">The document renders but a chunk fails</h3>
+</section></section><section id="quarto" class="level2" data-number="A.8"><h2 data-number="A.8" class="anchored" data-anchor-id="quarto">
+<span class="header-section-number">A.8</span> Quarto</h2>
+<section id="the-document-renders-but-a-chunk-fails" class="level3" data-number="A.8.1"><h3 data-number="A.8.1" class="anchored" data-anchor-id="the-document-renders-but-a-chunk-fails">
+<span class="header-section-number">A.8.1</span> The document renders but a chunk fails</h3>
 <p>Render runs in a <strong>fresh session</strong>. An object created interactively is not available. Every document must create everything it needs.</p>
 <p>Restart R and run the whole document top to bottom in the console to find the missing step.</p>
-</section><section id="error-latex-not-found-when-rendering-to-pdf" class="level3"><h3 class="anchored" data-anchor-id="error-latex-not-found-when-rendering-to-pdf">
-<code>Error: LaTeX not found</code> when rendering to PDF</h3>
+</section><section id="error-latex-not-found-when-rendering-to-pdf" class="level3" data-number="A.8.2"><h3 data-number="A.8.2" class="anchored" data-anchor-id="error-latex-not-found-when-rendering-to-pdf">
+<span class="header-section-number">A.8.2</span> <code>Error: LaTeX not found</code> when rendering to PDF</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"tinytex"</span><span class="op">)</span></span>
 <span><span class="fu">tinytex</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tinytex/man/install_tinytex.html">install_tinytex</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="github-pages-shows-404-after-publishing" class="level3"><h3 class="anchored" data-anchor-id="github-pages-shows-404-after-publishing">GitHub Pages shows 404 after publishing</h3>
-<p>The rendered files are not where Pages is looking. Either set <code>output-dir: docs</code> in <code>_quarto.yml</code> and configure Pages to serve from the <code>main</code> branch <code>/docs</code> folder, or set <code>output-dir: .</code> and publish to a <code>gh-pages</code> branch. See <a href="17-quarto-reports.html" class="quarto-xref"><span>17&nbsp; Reports with Quarto</span></a>.</p>
+</section><section id="github-pages-shows-404-after-publishing" class="level3" data-number="A.8.3"><h3 data-number="A.8.3" class="anchored" data-anchor-id="github-pages-shows-404-after-publishing">
+<span class="header-section-number">A.8.3</span> GitHub Pages shows 404 after publishing</h3>
+<p>The rendered files are not where Pages is looking. Either set <code>output-dir: docs</code> in <code>_quarto.yml</code> and configure Pages to serve from the <code>main</code> branch <code>/docs</code> folder, or set <code>output-dir: .</code> and publish to a <code>gh-pages</code> branch. See <a href="17-quarto-reports.html" class="quarto-xref"><span>Chapter 17</span></a>.</p>
 <p>Check that a <code>.nojekyll</code> file exists in the served folder — without it, GitHub runs Jekyll, which ignores folders beginning with an underscore and breaks the site’s CSS.</p>
-</section><section id="changes-to-my-data-are-not-showing-up" class="level3"><h3 class="anchored" data-anchor-id="changes-to-my-data-are-not-showing-up">Changes to my data are not showing up</h3>
+</section><section id="changes-to-my-data-are-not-showing-up" class="level3" data-number="A.8.4"><h3 data-number="A.8.4" class="anchored" data-anchor-id="changes-to-my-data-are-not-showing-up">
+<span class="header-section-number">A.8.4</span> Changes to my data are not showing up</h3>
 <p>A cached or frozen chunk. Delete the <code>_freeze/</code> folder and re-render.</p>
-</section></section><section id="general-strategy" class="level2"><h2 class="anchored" data-anchor-id="general-strategy">General strategy</h2>
+</section></section><section id="general-strategy" class="level2" data-number="A.9"><h2 data-number="A.9" class="anchored" data-anchor-id="general-strategy">
+<span class="header-section-number">A.9</span> General strategy</h2>
 <p>When you are stuck:</p>
 <ol type="1">
 <li>

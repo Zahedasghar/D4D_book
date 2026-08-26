@@ -1,0 +1,25 @@
+[ 1/21] index.qmd
+[ 2/21] 01-why-r.qmd
+[ 3/21] 02-installing.qmd
+[ 4/21] 03-r-basics.qmd
+[ 5/21] 04-projects-and-paths.qmd
+[ 6/21] 05-importing-data.qmd
+[ 7/21] 06-cleaning-messy-data.qmd
+[ 8/21] 07-dplyr-verbs.qmd
+[ 9/21] 08-tidy-data.qmd
+[10/21] 09-joining-data.qmd
+[11/21] 10-eda.qmd
+[12/21] 11-ggplot2.qmd
+[13/21] 12-tables.qmd
+[14/21] 13-cpi-inflation.qmd
+[15/21] 14-food-prices.qmd
+[16/21] 15-district-poverty.qmd
+[17/21] 16-maps.qmd
+[18/21] 17-quarto-reports.qmd
+[19/21] 18-where-next.qmd
+[20/21] appendix-datasets.qmd
+[21/21] appendix-troubleshooting.qmd
+
+WARN: 01-why-r.html: Unable to resolve crossref @sec-troubleshooting
+Output created: docs\index.html
+
