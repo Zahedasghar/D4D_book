@@ -134,5 +134,819 @@
       "Part I — Getting Started",
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Why R?</span>"
     ]
+  },
+  {
+    "objectID": "08-tidy-data.html",
+    "href": "08-tidy-data.html",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "",
+    "text": "8.1 The three rules\nTwo datasets can contain identical information and be shaped completely differently. One shape makes analysis easy; the other makes it painful. This chapter explains which is which, and how to move between them.\nData is tidy when:\nThat sounds abstract until you see the alternative.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#the-three-rules",
+    "href": "08-tidy-data.html#the-three-rules",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "",
+    "text": "Each variable is a column.\nEach observation is a row.\nEach type of observational unit is a table.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#wide-data",
+    "href": "08-tidy-data.html#wide-data",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "\n8.2 Wide data",
+    "text": "8.2 Wide data\nOpen wide_data.xlsx:\n\nwide &lt;- read_excel(here(\"data/wide_data.xlsx\"), na = \"..\") |&gt; clean_names()\nwide |&gt; head(4)\n\n\n  \n\n\n\nNote the na = \"..\" argument: government statistical tables (like this one) often use \"..\" as a placeholder for “not yet available” rather than leaving the cell blank. Without telling read_excel() to treat it as missing, that single text value forces the whole column to be read as character instead of numeric — which then breaks pivot_longer() later, since it can’t combine a numeric column with a character one.\nThirteen columns: a year, then one per month. This is a perfectly reasonable way to display a monthly series to a human. It is a bad way to compute with one.\nAsk a simple question: what was the highest value in the whole series? In this shape you have to reach across twelve columns:\n\nmax(c(wide$jan, wide$feb, wide$mar, wide$apr, wide$may, wide$jun,\n      wide$jul, wide$aug, wide$sep, wide$oct, wide$nov, wide$dec),\n    na.rm = TRUE)\n\nAnd to plot it over time you would need twelve separate geom_line() calls, or some manual reassembly. The problem is that month is a variable, but it is stored in the column names. The values in the header row are data.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#pivot_longer",
+    "href": "08-tidy-data.html#pivot_longer",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "\n8.3 pivot_longer()\n",
+    "text": "8.3 pivot_longer()\n\n\nlong &lt;- wide |&gt;\n  pivot_longer(\n    cols      = -year,\n    names_to  = \"month\",\n    values_to = \"value\"\n  )\n\nlong |&gt; head(6)\n\n\n  \n\n\nnrow(long)\n#&gt; [1] 216\n\nThree arguments do the work:\n\n\ncols — which columns to gather. -year means “everything except year”.\n\nnames_to — the name of the new column that will hold the old column names.\n\nvalues_to — the name of the new column that will hold the values.\n\nNow every question is easy:\n\nlong |&gt; slice_max(value, n = 3)\n\n\n  \n\n\n\n\nlong |&gt; summarise(mean_value = mean(value, na.rm = TRUE), .by = year) |&gt; head(4)\n\n\n  \n\n\n\n\n8.3.1 Making the months usable\nMonth is currently text in the wrong order — R would sort it alphabetically, putting April first. Convert it to an ordered factor:\n\nmonth_levels &lt;- c(\"jan\",\"feb\",\"mar\",\"apr\",\"may\",\"jun\",\n                  \"jul\",\"aug\",\"sep\",\"oct\",\"nov\",\"dec\")\n\nlong &lt;- long |&gt;\n  mutate(month = factor(month, levels = month_levels))\n\nlevels(long$month)\n#&gt;  [1] \"jan\" \"feb\" \"mar\" \"apr\" \"may\" \"jun\" \"jul\" \"aug\" \"sep\" \"oct\" \"nov\" \"dec\"\n\nBetter still, build a real date, which lets you use every date function in R:\n\nlong &lt;- long |&gt;\n  mutate(\n    month_num = match(as.character(month), month_levels),\n    date      = as.Date(sprintf(\"%d-%02d-01\", year, month_num))\n  )\n\nlong |&gt; select(year, month, date, value) |&gt; head(4)\n\n\n  \n\n\n\nNow plotting is one line:\n\nlong |&gt;\n  ggplot(aes(x = date, y = value)) +\n  geom_line(colour = \"#0f2440\", linewidth = 0.7) +\n  labs(x = NULL, y = \"Index value\", title = \"Monthly series, 2005 onwards\") +\n  theme_minimal()",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#pivot_wider",
+    "href": "08-tidy-data.html#pivot_wider",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "\n8.4 pivot_wider()\n",
+    "text": "8.4 pivot_wider()\n\nThe reverse operation. It is what you want for presentation, and for the handful of computations that genuinely need a matrix layout.\n\nlong |&gt;\n  select(year, month, value) |&gt;\n  pivot_wider(names_from = month, values_from = value) |&gt;\n  head(3)\n\n\n  \n\n\n\nA more useful example — provincial summary as a display table:\n\nalif &lt;- read_csv(here(\"data/Alifailan.csv\")) |&gt; clean_names()\n\nalif |&gt;\n  mutate(band = if_else(infrastructure_score &gt;= 80, \"Adequate\", \"Deficient\")) |&gt;\n  count(province, band) |&gt;\n  pivot_wider(names_from = band, values_from = n, values_fill = 0)\n\n\n  \n\n\n\nvalues_fill = 0 matters: where a combination does not occur, you get NA by default, but for counts the honest value is zero.\n\n\n\n\n\n\nTipRule of thumb\n\n\n\nCompute long, present wide. Do all your grouping, summarising and plotting in long format, then pivot wider only as the final step before showing a table to a human.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#more-selective-pivoting",
+    "href": "08-tidy-data.html#more-selective-pivoting",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "\n8.5 More selective pivoting",
+    "text": "8.5 More selective pivoting\nReal data often has some ID columns and some measure columns. Select the measures explicitly:\n\nalif_long &lt;- alif |&gt;\n  pivot_longer(\n    cols      = c(electricity, drinking_water, toilet, boundary_wall),\n    names_to  = \"facility\",\n    values_to = \"pct_schools\"\n  )\n\nalif_long |&gt; select(district, province, facility, pct_schools) |&gt; head(6)\n\n\n  \n\n\n\nThis shape is exactly what ggplot2 wants for a faceted or grouped chart:\n\nalif_long |&gt;\n  summarise(mean_pct = mean(pct_schools, na.rm = TRUE),\n            .by = c(province, facility)) |&gt;\n  ggplot(aes(x = mean_pct, y = fct_reorder(province, mean_pct))) +\n  geom_col(fill = \"#0f2440\") +\n  facet_wrap(~ facility) +\n  labs(x = \"Mean % of schools\", y = NULL) +\n  theme_minimal()\n\n\n\n\n\n\n\nProducing that from wide data would be genuinely awkward. From long data it is one pivot and one plot.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#splitting-and-combining-columns",
+    "href": "08-tidy-data.html#splitting-and-combining-columns",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "\n8.6 Splitting and combining columns",
+    "text": "8.6 Splitting and combining columns\nSometimes one column holds two variables. The CPI data has a fiscal_year column like \"2015-2016\":\n\ncpi &lt;- read_csv(here(\"data/cpi_urban_groupwise_tidy_annual.csv\"))\ncpi |&gt; select(fiscal_year, description, fy_avg_index) |&gt; head(3)\n\n\n  \n\n\n\nSplit it:\n\ncpi |&gt;\n  separate_wider_delim(\n    fiscal_year,\n    delim = \"-\",\n    names = c(\"fy_start\", \"fy_end\")\n  ) |&gt;\n  select(fy_start, fy_end, description) |&gt;\n  head(3)\n\n\n  \n\n\n\nAnd the reverse:\n\ncpi |&gt;\n  separate_wider_delim(fiscal_year, delim = \"-\", names = c(\"fy_start\", \"fy_end\")) |&gt;\n  unite(\"fy_label\", fy_start, fy_end, sep = \"/\") |&gt;\n  select(fy_label, description) |&gt;\n  head(3)\n\n\n  \n\n\n\n\n\n\n\n\n\nNoteOlder function names\n\n\n\nYou may meet separate() and gather()/spread() in existing code. They are superseded — still functional, but no longer developed. The current names are separate_wider_delim() and pivot_longer()/pivot_wider(). If you are maintaining old code there is no urgency to change it, but write new code with the new names.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#handling-missing-values-in-a-pivot",
+    "href": "08-tidy-data.html#handling-missing-values-in-a-pivot",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "\n8.7 Handling missing values in a pivot",
+    "text": "8.7 Handling missing values in a pivot\nWhen you pivot longer, cells that were empty become explicit NA rows. You often want them gone:\n\npivot_longer(cols = -year, names_to = \"month\", values_to = \"value\",\n             values_drop_na = TRUE)\n\nBe deliberate about this. Dropping missing rows changes your denominators. If you compute mean() on the result, you are averaging only the months that reported — which is fine if you know that is what you are doing, and misleading if you do not.",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "08-tidy-data.html#nested-column-names",
+    "href": "08-tidy-data.html#nested-column-names",
+    "title": "8  Tidy Data and Reshaping",
+    "section": "\n8.8 Nested column names",
+    "text": "8.8 Nested column names\nSometimes column names encode two things at once — pop_2020, pop_2021, gdp_2020, gdp_2021. Split them in the pivot:\n\ndemo &lt;- tibble(\n  district  = c(\"Lahore\", \"Karachi\"),\n  pop_2020  = c(12.6, 19.8),\n  pop_2021  = c(12.9, 20.1),\n  gdp_2020  = c(45.2, 78.1),\n  gdp_2021  = c(47.8, 80.4)\n)\n\ndemo |&gt;\n  pivot_longer(\n    cols          = -district,\n    names_to      = c(\"measure\", \"year\"),\n    names_sep     = \"_\",\n    values_to     = \"value\"\n  )\n\n\n  \n\n\n\nnames_to takes a vector of two names, and names_sep says where to split. This is a common shape in World Bank and PBS exports and the one-step solution saves a lot of manual work.\n\nYour turn\n\nPivot wide_data.xlsx to long. What was the lowest value recorded, and in which year and month?\nFrom the long version, compute the annual mean for each year and plot it as a line.\nTake alif and pivot all six facility columns longer. Which single facility has the lowest national mean?\nFrom that long version, produce a wide table with provinces as rows and facilities as columns, showing the provincial mean of each. Round to one decimal.\nRead cpi_urban_groupwise_tidy_monthly.csv. It is already long. Pivot it wider so each description is a column and each date is a row. How many columns do you get, and why might this shape be a bad idea to work with?",
+    "crumbs": [
+      "Part III — Wrangling",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Tidy Data and Reshaping</span>"
+    ]
+  },
+  {
+    "objectID": "12-tables.html",
+    "href": "12-tables.html",
+    "title": "12  Tables",
+    "section": "",
+    "text": "12.1 Start with a summary\nCharts show shape; tables show numbers. Policy audiences want both, and a badly formatted table undermines good analysis faster than almost anything else.\nTwo packages cover nearly everything: gt for building a table from data you have already summarised, and gtsummary for generating descriptive tables directly.\nA gt table is only as good as the data frame behind it. Summarise first:\nprov_summary &lt;- alif |&gt;\n  summarise(\n    districts   = n(),\n    mean_score  = mean(infrastructure_score, na.rm = TRUE),\n    electricity = mean(electricity, na.rm = TRUE),\n    water       = mean(drinking_water, na.rm = TRUE),\n    toilet      = mean(toilet, na.rm = TRUE),\n    .by = province\n  ) |&gt;\n  arrange(desc(mean_score))\n\nprov_summary",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Tables</span>"
+    ]
+  },
+  {
+    "objectID": "12-tables.html#building-it-up-with-gt",
+    "href": "12-tables.html#building-it-up-with-gt",
+    "title": "12  Tables",
+    "section": "\n12.2 Building it up with gt\n",
+    "text": "12.2 Building it up with gt\n\n\nprov_summary |&gt; gt()\n\n\n\n\n\nprovince\ndistricts\nmean_score\nelectricity\nwater\ntoilet\n\n\n\nPunjab\n36\n90.17083\n83.35694\n97.47639\n95.36028\n\n\nICT\n1\n86.60000\n98.43000\n92.67000\n95.29000\n\n\nKP\n25\n70.23320\n51.60040\n61.22840\n77.26080\n\n\nGB\n7\n45.77571\n46.91286\n54.21286\n49.85571\n\n\nSindh\n24\n45.31542\n36.86500\n48.21542\n53.29125\n\n\nFATA\n12\n39.41750\n39.37500\n34.73667\n33.48583\n\n\nBalochistan\n31\n23.33742\n21.87484\n31.72129\n16.01226\n\n\nAJK\n10\n22.03800\n9.99500\n21.76700\n26.93200\n\n\n\n\n\n\nFunctional, plain. Now add the pieces that make it publishable.\n\n12.2.1 Titles and source notes\n\nprov_summary |&gt;\n  gt() |&gt;\n  tab_header(\n    title    = \"School infrastructure by province\",\n    subtitle = \"District means, Alif Ailaan rankings 2016\"\n  ) |&gt;\n  tab_source_note(\n    source_note = \"Source: Alif Ailaan district education rankings, 2016.\"\n  )\n\n\n\n\n\n\nSchool infrastructure by province\n\n\nDistrict means, Alif Ailaan rankings 2016\n\n\nprovince\ndistricts\nmean_score\nelectricity\nwater\ntoilet\n\n\n\n\nPunjab\n36\n90.17083\n83.35694\n97.47639\n95.36028\n\n\nICT\n1\n86.60000\n98.43000\n92.67000\n95.29000\n\n\nKP\n25\n70.23320\n51.60040\n61.22840\n77.26080\n\n\nGB\n7\n45.77571\n46.91286\n54.21286\n49.85571\n\n\nSindh\n24\n45.31542\n36.86500\n48.21542\n53.29125\n\n\nFATA\n12\n39.41750\n39.37500\n34.73667\n33.48583\n\n\nBalochistan\n31\n23.33742\n21.87484\n31.72129\n16.01226\n\n\nAJK\n10\n22.03800\n9.99500\n21.76700\n26.93200\n\n\n\nSource: Alif Ailaan district education rankings, 2016.\n\n\n\n\n\n\n12.2.2 Formatting numbers\n\nprov_summary |&gt;\n  gt() |&gt;\n  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |&gt;\n  fmt_integer(columns = districts)\n\n\n\n\n\nprovince\ndistricts\nmean_score\nelectricity\nwater\ntoilet\n\n\n\nPunjab\n36\n90.2\n83.4\n97.5\n95.4\n\n\nICT\n1\n86.6\n98.4\n92.7\n95.3\n\n\nKP\n25\n70.2\n51.6\n61.2\n77.3\n\n\nGB\n7\n45.8\n46.9\n54.2\n49.9\n\n\nSindh\n24\n45.3\n36.9\n48.2\n53.3\n\n\nFATA\n12\n39.4\n39.4\n34.7\n33.5\n\n\nBalochistan\n31\n23.3\n21.9\n31.7\n16.0\n\n\nAJK\n10\n22.0\n10.0\n21.8\n26.9\n\n\n\n\n\n\nThe fmt_* family covers most needs:\n\nfmt_number(columns = x, decimals = 2)\nfmt_percent(columns = x, decimals = 1)\nfmt_currency(columns = x, currency = \"PKR\")\nfmt_integer(columns = x)\nfmt_date(columns = x, date_style = \"day_month_year\")\n\n\n12.2.3 Readable column labels\n\nprov_summary |&gt;\n  gt() |&gt;\n  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |&gt;\n  cols_label(\n    province    = \"Province\",\n    districts   = \"Districts\",\n    mean_score  = \"Overall score\",\n    electricity = \"Electricity\",\n    water       = \"Drinking water\",\n    toilet      = \"Toilet\"\n  )\n\n\n\n\n\nProvince\nDistricts\nOverall score\nElectricity\nDrinking water\nToilet\n\n\n\nPunjab\n36\n90.2\n83.4\n97.5\n95.4\n\n\nICT\n1\n86.6\n98.4\n92.7\n95.3\n\n\nKP\n25\n70.2\n51.6\n61.2\n77.3\n\n\nGB\n7\n45.8\n46.9\n54.2\n49.9\n\n\nSindh\n24\n45.3\n36.9\n48.2\n53.3\n\n\nFATA\n12\n39.4\n39.4\n34.7\n33.5\n\n\nBalochistan\n31\n23.3\n21.9\n31.7\n16.0\n\n\nAJK\n10\n22.0\n10.0\n21.8\n26.9\n\n\n\n\n\n\n\n12.2.4 Spanning headers\nGroup related columns under one heading:\n\nprov_summary |&gt;\n  gt() |&gt;\n  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |&gt;\n  cols_label(\n    province = \"Province\", districts = \"Districts\", mean_score = \"Overall\",\n    electricity = \"Electricity\", water = \"Water\", toilet = \"Toilet\"\n  ) |&gt;\n  tab_spanner(\n    label   = \"% of schools with...\",\n    columns = c(electricity, water, toilet)\n  )\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nProvince\nDistricts\nOverall\n\n% of schools with...\n\n\n\nElectricity\nWater\nToilet\n\n\n\n\nPunjab\n36\n90.2\n83.4\n97.5\n95.4\n\n\nICT\n1\n86.6\n98.4\n92.7\n95.3\n\n\nKP\n25\n70.2\n51.6\n61.2\n77.3\n\n\nGB\n7\n45.8\n46.9\n54.2\n49.9\n\n\nSindh\n24\n45.3\n36.9\n48.2\n53.3\n\n\nFATA\n12\n39.4\n39.4\n34.7\n33.5\n\n\nBalochistan\n31\n23.3\n21.9\n31.7\n16.0\n\n\nAJK\n10\n22.0\n10.0\n21.8\n26.9\n\n\n\n\n\n\n\n12.2.5 Highlighting\nDraw the eye to what matters:\n\nprov_summary |&gt;\n  gt() |&gt;\n  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |&gt;\n  tab_style(\n    style = list(cell_fill(color = \"#fdf3d8\"), cell_text(weight = \"bold\")),\n    locations = cells_body(rows = mean_score &lt; 70)\n  ) |&gt;\n  tab_style(\n    style = cell_text(weight = \"bold\", color = \"#0f2440\"),\n    locations = cells_column_labels()\n  )\n\n\n\n\n\nprovince\ndistricts\nmean_score\nelectricity\nwater\ntoilet\n\n\n\nPunjab\n36\n90.2\n83.4\n97.5\n95.4\n\n\nICT\n1\n86.6\n98.4\n92.7\n95.3\n\n\nKP\n25\n70.2\n51.6\n61.2\n77.3\n\n\nGB\n7\n45.8\n46.9\n54.2\n49.9\n\n\nSindh\n24\n45.3\n36.9\n48.2\n53.3\n\n\nFATA\n12\n39.4\n39.4\n34.7\n33.5\n\n\nBalochistan\n31\n23.3\n21.9\n31.7\n16.0\n\n\nAJK\n10\n22.0\n10.0\n21.8\n26.9\n\n\n\n\n\n\n\n12.2.6 Data bars inside cells\nSometimes the most effective table has a chart in it:\n\nprov_summary |&gt;\n  select(province, districts, mean_score) |&gt;\n  gt() |&gt;\n  fmt_number(columns = mean_score, decimals = 1) |&gt;\n  cols_label(province = \"Province\", districts = \"Districts\",\n             mean_score = \"Mean score\") |&gt;\n  data_color(\n    columns = mean_score,\n    fn = scales::col_numeric(\n      palette = c(\"#f4e3c1\", \"#0f2440\"),\n      domain  = range(prov_summary$mean_score)\n    )\n  )\n\n\n\n\n\nProvince\nDistricts\nMean score\n\n\n\nPunjab\n36\n90.2\n\n\nICT\n1\n86.6\n\n\nKP\n25\n70.2\n\n\nGB\n7\n45.8\n\n\nSindh\n24\n45.3\n\n\nFATA\n12\n39.4\n\n\nBalochistan\n31\n23.3\n\n\nAJK\n10\n22.0\n\n\n\n\n\n\n\n12.2.7 The complete table\n\nprov_summary |&gt;\n  gt() |&gt;\n  tab_header(\n    title    = md(\"**School infrastructure by province**\"),\n    subtitle = \"District means, 2016\"\n  ) |&gt;\n  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |&gt;\n  fmt_integer(columns = districts) |&gt;\n  cols_label(\n    province = \"Province\", districts = \"Districts\", mean_score = \"Overall score\",\n    electricity = \"Electricity\", water = \"Water\", toilet = \"Toilet\"\n  ) |&gt;\n  tab_spanner(label = \"% of schools with...\",\n              columns = c(electricity, water, toilet)) |&gt;\n  tab_style(style = cell_text(weight = \"bold\"),\n            locations = cells_column_labels()) |&gt;\n  tab_source_note(md(\"*Source: Alif Ailaan district education rankings, 2016.*\")) |&gt;\n  tab_options(\n    table.font.size = px(13),\n    heading.background.color = \"#f4f6f9\"\n  )\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSchool infrastructure by province\n\n\nDistrict means, 2016\n\n\nProvince\nDistricts\nOverall score\n\n% of schools with...\n\n\n\nElectricity\nWater\nToilet\n\n\n\n\nPunjab\n36\n90.2\n83.4\n97.5\n95.4\n\n\nICT\n1\n86.6\n98.4\n92.7\n95.3\n\n\nKP\n25\n70.2\n51.6\n61.2\n77.3\n\n\nGB\n7\n45.8\n46.9\n54.2\n49.9\n\n\nSindh\n24\n45.3\n36.9\n48.2\n53.3\n\n\nFATA\n12\n39.4\n39.4\n34.7\n33.5\n\n\nBalochistan\n31\n23.3\n21.9\n31.7\n16.0\n\n\nAJK\n10\n22.0\n10.0\n21.8\n26.9\n\n\n\nSource: Alif Ailaan district education rankings, 2016.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Tables</span>"
+    ]
+  },
+  {
+    "objectID": "12-tables.html#descriptive-tables-with-gtsummary",
+    "href": "12-tables.html#descriptive-tables-with-gtsummary",
+    "title": "12  Tables",
+    "section": "\n12.3 Descriptive tables with gtsummary\n",
+    "text": "12.3 Descriptive tables with gtsummary\n\nFor the standard “Table 1” of a paper, gtsummary does the whole job in one call:\n\nalif |&gt;\n  select(province, infrastructure_score, electricity, drinking_water, toilet) |&gt;\n  tbl_summary(by = province) |&gt;\n  bold_labels()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\n\nAJK\nN = 101\n\n\nBalochistan\nN = 311\n\n\nFATA\nN = 121\n\n\nGB\nN = 71\n\n\nICT\nN = 11\n\n\nKP\nN = 251\n\n\nPunjab\nN = 361\n\n\nSindh\nN = 241\n\n\n\n\ninfrastructure_score\n23 (14, 28)\n21 (17, 31)\n38 (34, 46)\n45 (30, 62)\n87 (87, 87)\n73 (61, 83)\n92 (88, 93)\n46 (35, 57)\n\n\nelectricity\n6 (3, 12)\n20 (10, 30)\n40 (32, 45)\n50 (28, 64)\n98 (98, 98)\n59 (34, 70)\n87 (77, 92)\n37 (20, 54)\n\n\ndrinking_water\n24 (15, 29)\n31 (22, 39)\n31 (27, 41)\n57 (34, 73)\n93 (93, 93)\n61 (51, 73)\n98 (97, 99)\n50 (32, 65)\n\n\ntoilet\n27 (17, 38)\n14 (6, 24)\n32 (30, 34)\n38 (25, 81)\n95 (95, 95)\n81 (68, 91)\n96 (95, 97)\n54 (45, 63)\n\n\n\n\n1 Median (Q1, Q3)\n\n\n\n\n\nIt picks sensible statistics automatically — median and IQR for continuous variables, n and % for categorical — and handles missing values properly.\nTake control of the details:\n\ntbl &lt;- alif |&gt;\n  select(province, infrastructure_score, electricity, drinking_water) |&gt;\n  tbl_summary(\n    by = province,\n    statistic = list(all_continuous() ~ \"{mean} ({sd})\"),\n    digits    = all_continuous() ~ 1,\n    label = list(\n      infrastructure_score ~ \"Infrastructure score\",\n      electricity          ~ \"Electricity (%)\",\n      drinking_water       ~ \"Drinking water (%)\"\n    ),\n    missing_text = \"Not reported\"\n  ) |&gt;\n  add_n() |&gt;\n  modify_header(label ~ \"**Indicator**\") |&gt;\n  bold_labels()\n\ntbl\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nIndicator\nN\n\nAJK\nN = 101\n\n\nBalochistan\nN = 311\n\n\nFATA\nN = 121\n\n\nGB\nN = 71\n\n\nICT\nN = 11\n\n\nKP\nN = 251\n\n\nPunjab\nN = 361\n\n\nSindh\nN = 241\n\n\n\n\nInfrastructure score\n146\n22.0 (9.5)\n23.3 (9.3)\n39.4 (9.4)\n45.8 (15.5)\n86.6 (NA)\n70.2 (14.4)\n90.2 (5.0)\n45.3 (14.5)\n\n\nElectricity (%)\n146\n10.0 (12.3)\n21.9 (15.0)\n39.4 (11.2)\n46.9 (20.5)\n98.4 (NA)\n51.6 (25.0)\n83.4 (11.9)\n36.9 (21.2)\n\n\nDrinking water (%)\n146\n21.8 (9.8)\n31.7 (12.4)\n34.7 (12.5)\n54.2 (20.1)\n92.7 (NA)\n61.2 (17.0)\n97.5 (3.0)\n48.2 (22.2)\n\n\n\n\n1 Mean (SD)\n\n\n\n\n\n\n\n\n\n\n\nWarningSignificance tests need a reason\n\n\n\ngtsummary will happily add p-values with add_p(). Before you do, ask what hypothesis is being tested. Comparing all 146 districts across provinces is a census, not a sample — there is no sampling uncertainty to test. P-values are appropriate for survey data with a sampling design, not for complete administrative records.\n\n\n\n12.3.1 Model output tables\n\nmodel &lt;- lm(infrastructure_score ~ electricity + drinking_water + toilet, data = alif)\n\ntbl_regression(model, intercept = TRUE) |&gt;\n  bold_p(t = 0.05) |&gt;\n  modify_caption(\"**Predictors of district infrastructure score**\")\n\n\n\n\nPredictors of district infrastructure score\n\nCharacteristic\nBeta\n95% CI\np-value\n\n\n\n(Intercept)\n4.0\n2.5, 5.5\n&lt;0.001\n\n\nelectricity\n0.20\n0.15, 0.25\n&lt;0.001\n\n\ndrinking_water\n0.24\n0.18, 0.30\n&lt;0.001\n\n\ntoilet\n0.48\n0.44, 0.53\n&lt;0.001\n\n\n\nAbbreviation: CI = Confidence Interval",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Tables</span>"
+    ]
+  },
+  {
+    "objectID": "12-tables.html#exporting",
+    "href": "12-tables.html#exporting",
+    "title": "12  Tables",
+    "section": "\n12.4 Exporting",
+    "text": "12.4 Exporting\n\nmy_table &lt;- prov_summary |&gt; gt() |&gt; fmt_number(everything(), decimals = 1)\n\ngtsave(my_table, here(\"output/tables/provinces.html\"))\ngtsave(my_table, here(\"output/tables/provinces.png\"))\ngtsave(my_table, here(\"output/tables/provinces.docx\"))\n\ngtsummary tables convert first:\n\ntbl |&gt; as_gt() |&gt; gtsave(here(\"output/tables/summary.docx\"))\n\nInside a Quarto document you do not need to export at all — the table renders directly.",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Tables</span>"
+    ]
+  },
+  {
+    "objectID": "12-tables.html#principles-for-readable-tables",
+    "href": "12-tables.html#principles-for-readable-tables",
+    "title": "12  Tables",
+    "section": "\n12.5 Principles for readable tables",
+    "text": "12.5 Principles for readable tables\n\n\nRound. Three decimal places on a percentage implies precision you do not have. One is usually right, two at most.\n\nRight-align numbers, left-align text. gt does this by default; do not override it.\n\nSort meaningfully. By the value, not alphabetically, unless the reader needs to look up a specific row.\n\nSay what the units are in the column header, so the body of the table holds only numbers.\n\nFewer columns. A table with fifteen columns is a data dump. Pick the six that answer the question and put the rest in an appendix.\n\nAlways cite the source in a source note.\n\n\nYour turn\n\nBuild a gt table of the ten worst-performing districts by infrastructure score, with province, score, and the three facility percentages. Format the numbers and add a title and source note.\nAdd conditional formatting that highlights any cell below 50%.\nUse tbl_summary() on the MPI data grouped by province, showing mean and standard deviation for mpi, h_incidence and a_intensity.\nFit lm(mpi ~ infrastructure_score) on the joined data from Chapter 9 and present it with tbl_regression().\nExport one table as .docx and open it in Word. What survives the conversion and what does not?",
+    "crumbs": [
+      "Part IV — Exploring and Presenting",
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Tables</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html",
+    "href": "16-maps.html",
+    "title": "16  Case Study: Maps",
+    "section": "",
+    "text": "16.1 Reading a shapefile\nDistrict-level data begs to be mapped. A choropleth of poverty or school infrastructure communicates a spatial pattern in a way no table can.\nMapping in R is done with sf — simple features — which represents spatial data as an ordinary data frame with one extra column holding the geometry. That design is the key insight: an sf object is a tibble, so every dplyr verb you already know works on it unchanged.\nA “shapefile” is really a set of files that must stay together: .shp holds the geometry, .dbf the attributes, .prj the coordinate system, .shx an index. Point st_read() at the .shp and it collects the rest.\ndistricts_sf &lt;- st_read(here(\"data/shape_file/District_Boundary.shp\"),\n                        quiet = TRUE)\n\ndistricts_sf |&gt; st_drop_geometry() |&gt; glimpse()\n#&gt; Rows: 161\n#&gt; Columns: 8\n#&gt; $ OBJECTID   &lt;int&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, …\n#&gt; $ PROVINCE   &lt;chr&gt; \"AZAD KASHMIR\", \"AZAD KASHMIR\", \"AZAD KASHMIR\", \"AZAD KASHM…\n#&gt; $ DISTRICT   &lt;chr&gt; \"BAGH\", \"BHIMBER\", \"HATTIAN BALA\", \"HAVELI\", \"KOTLI\", \"MIRP…\n#&gt; $ Shape_Leng &lt;dbl&gt; 1.520042, 1.855641, 1.383230, 1.020584, 1.941553, 1.391516,…\n#&gt; $ ADMIN_UNIT &lt;chr&gt; \"DISTRICT\", \"DISTRICT\", \"DISTRICT\", \"DISTRICT\", \"DISTRICT\",…\n#&gt; $ Shape_Le_1 &lt;dbl&gt; 1.520042, 1.855641, 1.383230, 1.020584, 1.941553, 1.391516,…\n#&gt; $ Shape_Le_2 &lt;dbl&gt; 1.520042, 1.855641, 1.383230, 1.020584, 1.941553, 1.391516,…\n#&gt; $ Shape_Area &lt;dbl&gt; 0.06632927, 0.11550856, 0.07085049, 0.05288775, 0.15680960,…\ndistricts_sf |&gt; st_drop_geometry() |&gt; count(PROVINCE)\nst_drop_geometry() gives you the attribute table alone, which is much easier to read than printing the sf object with its geometry column.\nCheck the coordinate reference system:\nst_crs(districts_sf)$input\n#&gt; [1] \"WGS 84\"\nggplot(districts_sf) +\n  geom_sf(fill = \"grey95\", colour = \"grey55\", linewidth = 0.2) +\n  theme_void()",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#a-note-on-boundaries",
+    "href": "16-maps.html#a-note-on-boundaries",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.2 A note on boundaries",
+    "text": "16.2 A note on boundaries\nThis shapefile, like most produced within Pakistan, includes Azad Jammu & Kashmir and Gilgit-Baltistan as administered units, and labels the wider Jammu & Kashmir region according to Pakistani official convention.\n\ndistricts_sf |&gt; st_drop_geometry() |&gt; count(PROVINCE) |&gt; filter(str_detect(PROVINCE, \"KASHMIR\"))\n\n\n  \n\n\n\nJammu & Kashmir is the subject of a long-standing territorial dispute between Pakistan and India, and different sources label the same polygons differently. This is a real practical problem for anyone publishing maps, not a matter of opinion about the underlying dispute.\nTwo conventions are worth knowing:\n\n\nUse neutral labelling. Many international publishers render the disputed region with a neutral name such as “Jammu & Kashmir” and a distinct boundary style, rather than adopting either country’s terminology.\n\nAdd a disclaimer. UN practice is to note that boundaries shown do not imply official endorsement or acceptance.\n\n\ndistricts_sf &lt;- districts_sf |&gt;\n  mutate(\n    province_label = case_match(\n      str_to_upper(PROVINCE),\n      \"AZAD KASHMIR\"            ~ \"Azad Jammu & Kashmir\",\n      \"INDIAN OCCUPIED KASHMIR\" ~ \"Jammu & Kashmir (disputed)\",\n      .default = str_to_title(PROVINCE)\n    )\n  )\n\ndistricts_sf |&gt; st_drop_geometry() |&gt; count(province_label)\n\n\n  \n\n\n\n\n\n\n\n\n\nNotePractical advice\n\n\n\nWhatever convention you adopt, be consistent across every map in a publication, state your source for the boundaries, and include a disclaimer noting that boundaries and names do not imply endorsement. Journals and international organisations often have their own required wording — check before you submit.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#joining-data-to-geometry",
+    "href": "16-maps.html#joining-data-to-geometry",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.3 Joining data to geometry",
+    "text": "16.3 Joining data to geometry\nThe join is the same operation as Chapter 9, with the same hazards — and now a failed match produces a grey hole in your map, which at least is visible.\n\nmpi &lt;- read_csv(here(\"data/pakistan_mpi_district_2019_20.csv\"))\n\nnormalise &lt;- function(x) x |&gt; str_squish() |&gt; str_to_title()\n\ndistricts_sf &lt;- districts_sf |&gt; mutate(district_key = normalise(DISTRICT))\nmpi          &lt;- mpi          |&gt; mutate(district_key = normalise(district))\n\nAudit first:\n\nsf_only  &lt;- districts_sf |&gt; st_drop_geometry() |&gt; anti_join(mpi, by = join_by(district_key))\nmpi_only &lt;- mpi |&gt; anti_join(st_drop_geometry(districts_sf), by = join_by(district_key))\n\ncat(\"Polygons with no MPI value:\", nrow(sf_only), \"\\n\")\n#&gt; Polygons with no MPI value: 73\ncat(\"MPI rows with no polygon  :\", nrow(mpi_only), \"\\n\")\n#&gt; MPI rows with no polygon  : 38\n\n\nsf_only |&gt; pull(district_key) |&gt; head(20)\n#&gt;  [1] \"Bagh\"            \"Bhimber\"         \"Hattian Bala\"    \"Haveli\"         \n#&gt;  [5] \"Kotli\"           \"Mirpur\"          \"Muzaffarabad\"    \"Neelum\"         \n#&gt;  [9] \"Poonch\"          \"Sudhnoti\"        \"Chagai\"          \"Jhal Magsi\"     \n#&gt; [13] \"Kachhi\"          \"Kech\"            \"Killa Abdullah\"  \"Killa Saifullah\"\n#&gt; [17] \"Musa Khel\"       \"Nasirabad\"       \"Panjgur\"         \"Sheerani\"\n\n\nmpi_only |&gt; pull(district_key) |&gt; head(20)\n#&gt;  [1] \"Bajaur\"           \"Bunair\"           \"Charsada\"         \"D. I. Khan\"      \n#&gt;  [5] \"Khyber\"           \"Kohistan\"         \"Kurram\"           \"Malakand\"        \n#&gt;  [9] \"Mohmand\"          \"North Waziristan\" \"Orakzai\"          \"South Waziristan\"\n#&gt; [13] \"Tor Garh\"         \"Bhakhar\"          \"D. G. Khan\"       \"Jehlum\"          \n#&gt; [17] \"Muzaffar Garh\"    \"Rahim Yar Khan\"   \"T.t. Singh\"       \"Karachi Malir\"\n\nApply the same explicit crosswalk approach:\n\nfixes &lt;- c(\n  \"Kachhi/Bolan\"        = \"Kachhi\",\n  \"Kech/Turbat\"         = \"Kech\",\n  \"Nowshehra\"           = \"Nowshera\",\n  \"Shaheed Benazirabad\" = \"Nawabshah\",\n  \"Qambar Shahdad Kot\"  = \"Kamber Shahdad Kot\",\n  \"Tando Muhammad Khan\" = \"Tando Mohammad Khan\",\n  \"Sheikhupura\"         = \"Shaikhupura\",\n  \"Islamabad\"           = \"Islamabad\"\n)\n\napply_fixes &lt;- function(x) coalesce(unname(fixes[x]), x)\n\ndistricts_sf &lt;- districts_sf |&gt; mutate(district_key = apply_fixes(district_key))\nmpi          &lt;- mpi          |&gt; mutate(district_key = apply_fixes(district_key))\n\nmap_data &lt;- districts_sf |&gt;\n  left_join(mpi |&gt; select(district_key, mpi, h_incidence, a_intensity),\n            by = join_by(district_key))\n\ncat(\"Polygons total   :\", nrow(map_data), \"\\n\")\n#&gt; Polygons total   : 161\ncat(\"With an MPI value:\", sum(!is.na(map_data$mpi)), \"\\n\")\n#&gt; With an MPI value: 90\n\n\n\n\n\n\n\nWarningleft_join() with sf on the left\n\n\n\nAlways put the sf object first. left_join(sf_object, data_frame) returns an sf object. left_join(data_frame, sf_object) returns a plain tibble that has lost its spatial class, and geom_sf() will refuse to plot it.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#the-choropleth",
+    "href": "16-maps.html#the-choropleth",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.4 The choropleth",
+    "text": "16.4 The choropleth\n\nggplot(map_data) +\n  geom_sf(aes(fill = mpi), colour = \"white\", linewidth = 0.1) +\n  scale_fill_viridis_c(\n    option = \"magma\", direction = -1, na.value = \"grey88\",\n    labels = label_number(accuracy = 0.01)\n  ) +\n  labs(\n    title    = \"Multidimensional poverty by district, 2019-20\",\n    subtitle = \"Darker shading indicates higher deprivation\",\n    fill     = \"MPI\",\n    caption  = paste(\n      \"Sources: National MPI report 2019-20; district boundaries as published.\",\n      \"Grey districts have no matched estimate.\",\n      \"Boundaries and names shown do not imply official endorsement.\",\n      sep = \"\\n\"\n    )\n  ) +\n  theme_void() +\n  theme(\n    plot.title    = element_text(face = \"bold\", colour = \"#0f2440\"),\n    plot.caption  = element_text(hjust = 0, size = 7, colour = \"grey40\"),\n    legend.position = \"right\"\n  )\n\n\n\n\n\n\n\nThe grey districts are honest. A map that quietly drops unmatched areas looks cleaner and tells the reader less.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#faceting-by-province",
+    "href": "16-maps.html#faceting-by-province",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.5 Faceting by province",
+    "text": "16.5 Faceting by province\n\nmap_data |&gt;\n  filter(!is.na(mpi),\n         province_label %in% c(\"Punjab\", \"Sindh\",\n                               \"Khyber Pakhtunkhwa\", \"Balochistan\")) |&gt;\n  ggplot() +\n  geom_sf(aes(fill = mpi), colour = \"white\", linewidth = 0.1) +\n  scale_fill_viridis_c(option = \"magma\", direction = -1) +\n  facet_wrap(~ province_label) +\n  labs(fill = \"MPI\", title = \"District poverty within each province\") +\n  theme_void() +\n  theme(plot.title = element_text(face = \"bold\", colour = \"#0f2440\"))\n\n\n\n\n\n\n\nNote there is no scales = \"free\" here. facet_wrap() no longer allows free scales when the panels use coord_sf() (which geom_sf() adds implicitly) — ggplot2 treats this as an error rather than a silent no-op, since an independent zoom per panel does not respect the shared map projection. All panels therefore share the same geographic extent, which is a reasonable default: smaller provinces appear smaller, in proportion to their real size.\nIf you specifically want each province zoomed to fill its own panel, build the panels as separate plots — each with its own coord_sf(xlim = ..., ylim = ...) — and combine them with patchwork::wrap_plots() instead of facet_wrap().",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#mapping-points",
+    "href": "16-maps.html#mapping-points",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.6 Mapping points",
+    "text": "16.6 Mapping points\nMarket coordinates plot as points on top of the polygons:\n\nmarkets &lt;- read_csv(here(\"data/wfp_markets_pak.csv\"))\n\nmarkets_sf &lt;- markets |&gt;\n  filter(!is.na(latitude), !is.na(longitude)) |&gt;\n  st_as_sf(coords = c(\"longitude\", \"latitude\"), crs = 4326)\n\nprices &lt;- read_csv(here(\"data/wfp_food_prices_pak.csv\"))\n\nwheat_by_market &lt;- prices |&gt;\n  filter(commodity == \"Wheat flour\", unit == \"KG\", priceflag == \"actual\",\n         date &gt;= as.Date(\"2023-01-01\")) |&gt;\n  summarise(median_price = median(price, na.rm = TRUE), .by = market)\n\nmarket_points &lt;- markets_sf |&gt;\n  inner_join(wheat_by_market, by = join_by(market))\n\nggplot() +\n  geom_sf(data = districts_sf, fill = \"grey96\", colour = \"grey80\", linewidth = 0.15) +\n  geom_sf(data = market_points, aes(size = median_price, colour = median_price),\n          alpha = 0.85) +\n  scale_colour_viridis_c(option = \"plasma\", direction = -1) +\n  scale_size_continuous(range = c(1.5, 6), guide = \"none\") +\n  labs(\n    title = \"Retail wheat flour prices by market, 2023 onwards\",\n    colour = \"PKR per kg\",\n    caption = \"Source: WFP price monitoring via HDX.\"\n  ) +\n  theme_void() +\n  theme(plot.title = element_text(face = \"bold\", colour = \"#0f2440\"))\n\n\n\n\n\n\n\nst_as_sf() converts longitude and latitude columns into a geometry column. crs = 4326 declares them as WGS84 degrees, which is what almost all GPS and web coordinates use.\n\n\n\n\n\n\nWarningLongitude comes first\n\n\n\ncoords = c(\"longitude\", \"latitude\") — x before y. Reversing them puts Pakistan somewhere in the Indian Ocean, and the error is silent because both are just numbers.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#coordinate-reference-systems",
+    "href": "16-maps.html#coordinate-reference-systems",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.7 Coordinate reference systems",
+    "text": "16.7 Coordinate reference systems\nTwo CRS jobs come up constantly.\nMaking layers match. Two sf objects in different CRSs cannot be plotted or joined together:\n\nmarkets_projected &lt;- st_transform(markets_sf, st_crs(districts_sf))\n\nMeasuring things. Areas and distances computed in degrees are meaningless. Transform to a projected CRS in metres first. UTM zones 42N and 43N cover Pakistan:\n\ndistricts_utm &lt;- st_transform(districts_sf, 32642)   # UTM 42N\ndistricts_utm |&gt;\n  mutate(area_km2 = as.numeric(st_area(geometry)) / 1e6) |&gt;\n  st_drop_geometry() |&gt;\n  select(DISTRICT, area_km2) |&gt;\n  arrange(desc(area_km2))",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#aggregating-geometry",
+    "href": "16-maps.html#aggregating-geometry",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.8 Aggregating geometry",
+    "text": "16.8 Aggregating geometry\nDissolve districts into provinces with a grouped summarise() — sf automatically merges the geometries:\n\nprovinces_sf &lt;- map_data |&gt;\n  st_make_valid() |&gt;\n  group_by(province_label) |&gt;\n  summarise(mean_mpi = mean(mpi, na.rm = TRUE), .groups = \"drop\")\n\nggplot(provinces_sf) +\n  geom_sf(aes(fill = mean_mpi), colour = \"white\", linewidth = 0.4) +\n  scale_fill_viridis_c(option = \"magma\", direction = -1, na.value = \"grey88\") +\n  labs(title = \"Mean district MPI by province\", fill = \"Mean MPI\") +\n  theme_void() +\n  theme(plot.title = element_text(face = \"bold\", colour = \"#0f2440\"))\n\n\n\n\n\n\n\nThis is a genuinely elegant piece of design: the same summarise() you use on a tibble does spatial union on an sf object, with no extra syntax.\n\n\n\n\n\n\nWarningInvalid geometries are common in administrative boundary files\n\n\n\nThe st_make_valid() call above is not optional decoration. District boundary shapefiles are frequently digitised with small topology errors — a duplicate vertex, a self-intersecting ring, a sliver polygon — that do not matter for drawing outlines but break the strict spherical geometry checks sf’s s2 backend uses for operations like st_union(). If a grouped summarise() on an sf object fails with an error like Loop 0 is not valid: Edge ... has duplicate vertex with edge ..., run st_make_valid() on the data first. It repairs invalid geometries without visibly changing the shapes.\n\n\n\n\n\n\n\n\nNoteThe one place this book uses group_by()\n\n\n\nEverywhere else we prefer .by =. Here we do not, because the geometry-merging behaviour comes from sf’s own method for grouped data frames, which is triggered by group_by(). Passing .by = may summarise the attributes without dissolving the polygons. Use group_by() plus .groups = \"drop\" for spatial aggregation, and .by = everywhere else.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "16-maps.html#saving-maps",
+    "href": "16-maps.html#saving-maps",
+    "title": "16  Case Study: Maps",
+    "section": "\n16.9 Saving maps",
+    "text": "16.9 Saving maps\n\nggsave(here(\"output/figures/mpi_map.png\"),\n       width = 8, height = 8, dpi = 300, bg = \"white\")\n\nMaps usually need to be larger than charts — small district labels and thin boundaries disappear at 4 inches. Save the spatial object itself as GeoPackage, which is a single file rather than shapefile’s scattered set:\n\nst_write(map_data, here(\"data/processed/districts_mpi.gpkg\"), delete_dsn = TRUE)\n\n\nYour turn\n\nMap h_incidence instead of mpi. Does the spatial pattern differ from the MPI map, and what would explain a difference?\nMap the width of the MPI confidence interval (mpi_hi - mpi_lo). Where is the estimate least certain?\nJoin the Alif Ailaan infrastructure scores to the district polygons and map them. Which districts are grey, and why?\nCompute district areas in km² using st_transform() and st_area(). Is there a relationship between district area and MPI?\nProduce a two-panel figure using patchwork (install.packages(\"patchwork\")) showing MPI and infrastructure side by side with a shared caption.",
+    "crumbs": [
+      "Part V — Pakistani Data in Practice",
+      "<span class='chapter-number'>16</span>  <span class='chapter-title'>Case Study: Maps</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html",
+    "href": "17-quarto-reports.html",
+    "title": "17  Reports with Quarto",
+    "section": "",
+    "text": "17.1 What Quarto is\nEverything so far produced results inside R. This chapter turns them into a document — a report, a paper, a set of slides, a website — where the numbers in the text are generated by the code that produced them and cannot drift out of date.\nThat last property is the point. In a copy-paste workflow, revising the data means revising every number in the text by hand, and one of them always gets missed.\nQuarto is a publishing system that takes a plain-text document containing prose and code, runs the code, and assembles the results into HTML, PDF, Word, slides, or a book. This book is written in it.\nA .qmd file has three ingredients.\nYAML header — settings, between --- lines at the top:\nProse — Markdown:\nCode chunks — R that runs when the document renders:\nRender with the Render button, or quarto render report.qmd in the terminal.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#what-quarto-is",
+    "href": "17-quarto-reports.html#what-quarto-is",
+    "title": "17  Reports with Quarto",
+    "section": "",
+    "text": "---\ntitle: \"District Poverty in Pakistan\"\nauthor: \"Your Name\"\ndate: today\nformat: html\n---\n\n## Findings\n\nPoverty is **highest** in Balochistan. See the [MPI report](https://example.org).\n\n```{r}\n#| label: fig-mpi\n#| fig-cap: \"District MPI, 2019-20\"\n\nggplot(mpi, aes(x = mpi)) + geom_histogram()\n```",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#chunk-options",
+    "href": "17-quarto-reports.html#chunk-options",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.2 Chunk options",
+    "text": "17.2 Chunk options\nOptions go inside the chunk, prefixed with #|:\nThe ones you will use constantly:\n\n\n\n\n\n\nOption\nEffect\n\n\n\necho: false\nHide code, show output — the default for a policy report\n\n\ninclude: false\nRun silently, show nothing — for setup chunks\n\n\neval: false\nShow code without running it — for teaching\n\n\n\nwarning: false, message: false\n\nHide noise\n\n\n\nfig-cap, tbl-cap\n\nCaptions, which enable cross-referencing\n\n\n\nSet defaults for the whole document in the YAML:\nexecute:\n  echo: false\n  warning: false\n  message: false\nThen override in individual chunks where needed.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#inline-code",
+    "href": "17-quarto-reports.html#inline-code",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.3 Inline code",
+    "text": "17.3 Inline code\nThis is the feature that makes Quarto worth learning. Put R directly in a sentence:\nThe mean district MPI is `r round(mean(mpi$mpi, na.rm = TRUE), 3)`,\nacross `r nrow(mpi)` districts.\nThat renders as a normal sentence with the numbers filled in. Revise the data, re-render, and every number updates. Nothing in your text can be stale.\n\n\n\n\n\n\nTipNever type a number into your prose\n\n\n\nIf a figure appears in your text, it should come from inline code. This one discipline eliminates the single most common category of error in analytical writing.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#cross-references",
+    "href": "17-quarto-reports.html#cross-references",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.4 Cross-references",
+    "text": "17.4 Cross-references\nLabel a figure and refer to it:\n```{r}\n#| label: fig-poverty-map\n#| fig-cap: \"District MPI, 2019-20\"\n\nggplot(map_data) + geom_sf(aes(fill = mpi))\n```\n\nAs @fig-poverty-map shows, poverty is concentrated in the west.\nThe label must start with fig- for figures, tbl- for tables, sec- for sections. Quarto handles the numbering and the link.\nSection references need an ID:\n## Methods {#sec-methods}\n\nSee @sec-methods for details.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#structuring-an-analytical-report",
+    "href": "17-quarto-reports.html#structuring-an-analytical-report",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.5 Structuring an analytical report",
+    "text": "17.5 Structuring an analytical report\nA layout that works:\n---\ntitle: \"District Poverty in Pakistan, 2015 to 2019-20\"\nauthor: \"Your Name\"\ndate: today\nformat:\n  html:\n    toc: true\n    code-fold: true\n    theme: cosmo\nexecute:\n  echo: false\n  warning: false\nbibliography: references.bib\n---\n\n```{r}\n#| label: setup\n#| include: false\n\nlibrary(tidyverse)\nlibrary(gt)\nlibrary(here)\n\nmpi &lt;- read_csv(here(\"data/pakistan_mpi_district_2019_20.csv\"))\n```\n\n## Summary\n\nThree sentences. What you did, what you found, what it means.\n\n## Data\n\nSources, coverage, and known limitations. Be specific about what was\nexcluded and why.\n\n## Findings\n\nCharts and tables with interpretation. One idea per section.\n\n## Limitations\n\nWhat the analysis cannot tell you.\n\n## References\ncode-fold: true is a good compromise for a technical audience — the code is hidden by default but one click away, so the analysis is inspectable without cluttering the page.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#output-formats",
+    "href": "17-quarto-reports.html#output-formats",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.6 Output formats",
+    "text": "17.6 Output formats\nformat:\n  html:\n    toc: true\n    code-fold: true\n  docx:\n    reference-doc: template.docx\n  pdf:\n    documentclass: article\n    geometry: margin=1in\nRendering produces all three. docx is what most Pakistani institutions actually want; the reference-doc option lets you supply a Word file whose styles Quarto will adopt, so output matches your organisation’s template.\nPDF needs a LaTeX installation. The easiest route:\n\ninstall.packages(\"tinytex\")\ntinytex::install_tinytex()",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#slides",
+    "href": "17-quarto-reports.html#slides",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.7 Slides",
+    "text": "17.7 Slides\n---\ntitle: \"District Poverty\"\nformat:\n  revealjs:\n    theme: simple\n    slide-number: true\n    incremental: true\n---\n## starts a new slide. Two-column layouts:\n## Findings\n\n::: {.columns}\n::: {.column width=\"50%\"}\n- Poverty fell in most districts\n- Convergence is visible\n:::\n::: {.column width=\"50%\"}\n```{r}\n#| echo: false\nggplot(change, aes(mpi_2015, mpi_change)) + geom_point()\n```\n:::\n:::\n\n\n\n\n\n\nTipFont size for a real room\n\n\n\nDefault slide fonts are too small for a training hall. Set a larger root size in a custom SCSS file:\n/*-- scss:defaults --*/\n$presentation-font-size-root: 44px;\n\n/*-- scss:rules --*/\n.reveal pre code { font-size: 0.62em; }\nThen reference it with theme: [simple, custom.scss]. Test by standing at the back of the room.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#parameterised-reports",
+    "href": "17-quarto-reports.html#parameterised-reports",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.8 Parameterised reports",
+    "text": "17.8 Parameterised reports\nWrite one template, generate a report per province:\n---\ntitle: \"Poverty Profile\"\nparams:\n  province: \"Punjab\"\n---\nUse params$province in your code:\n\nmpi |&gt; filter(province == params$province)\n\nThen render one file per province:\n\nprovinces &lt;- c(\"Punjab\", \"Sindh\", \"KP\", \"Balochistan\")\n\nwalk(provinces, \\(p) {\n  quarto::quarto_render(\n    input         = \"province-profile.qmd\",\n    output_file   = paste0(\"profile-\", tolower(p), \".html\"),\n    execute_params = list(province = p)\n  )\n})\n\nFour reports from one template. Forty is the same code.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#caching",
+    "href": "17-quarto-reports.html#caching",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.9 Caching",
+    "text": "17.9 Caching\nRe-running a slow analysis every time you fix a typo is painful. Freeze results:\nexecute:\n  freeze: auto\nWith freeze: auto, chunks re-run only when the source changes. For heavier control, cache: true on individual chunks.\n\n\n\n\n\n\nWarningCaching hides stale results\n\n\n\nIf a cached chunk depends on a data file that changed, the cache may not notice. Before any final render, delete _freeze/ and re-run from scratch. The reproducibility check from Chapter 4 applies to documents too.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#publishing",
+    "href": "17-quarto-reports.html#publishing",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.10 Publishing",
+    "text": "17.10 Publishing\nTo GitHub Pages, which is free and works well for books and reports:\nquarto publish gh-pages\n\n\n\n\n\n\nWarningThe output directory trap\n\n\n\nFor a Quarto book, output-dir in _quarto.yml determines where the rendered HTML lands. If it renders into a subfolder and GitHub Pages is configured to serve from the repository root, you get a 404 with no explanation — the files exist, but not where Pages is looking.\nTwo working configurations:\n\n\noutput-dir: docs in _quarto.yml, and set Pages to serve from the main branch /docs folder. Simple, and everything lives on one branch.\n\noutput-dir: . and publish to a gh-pages branch with quarto publish gh-pages, so the rendered site sits at that branch’s root.\n\nThis book uses the first. Pick one and be consistent — mixing them is what produces the silent 404.\n\n\nOther targets:\nquarto publish quarto-pub     # free hosting, quickest to set up\nquarto publish netlify",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "17-quarto-reports.html#citations",
+    "href": "17-quarto-reports.html#citations",
+    "title": "17  Reports with Quarto",
+    "section": "\n17.11 Citations",
+    "text": "17.11 Citations\nPut references in a .bib file:\n@techreport{pbs2021mpi,\n  title       = {Multidimensional Poverty in Pakistan},\n  author      = {{Pakistan Bureau of Statistics}},\n  institution = {Government of Pakistan},\n  year        = {2021}\n}\nPoint to it in the YAML (bibliography: references.bib) and cite with @pbs2021mpi for an inline citation or [@pbs2021mpi] for a parenthetical one. The reference list is generated automatically. Set the style with csl: apa.csl and a style file from the Zotero Style Repository.\n\nYour turn\n\nCreate report.qmd analysing district poverty. Include one chart, one gt table, and at least three numbers written as inline code.\nRender it to HTML and Word. Compare them — what formatting is lost?\nAdd cross-references to your figure and table, and refer to both in prose.\nConvert it to a five-slide RevealJS presentation.\nTurn it into a parameterised report by province and generate all four.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Reports with Quarto</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html",
+    "href": "18-where-next.html",
+    "title": "18  Where Next",
+    "section": "",
+    "text": "18.1 Survey analysis\nYou can now take a raw file, clean it, reshape it, join it, explore it, plot it, map it and publish it. That is a complete workflow and it covers most applied policy work.\nThis chapter points at what comes after, in rough order of how likely you are to need it.\nThe single most important next step for anyone working with Pakistani data.\nHIES, PSLM, PDHS, MICS and the Labour Force Survey are complex surveys. They use stratification, clustering and unequal selection probabilities. Treating them as simple random samples produces:\nThe survey and srvyr packages handle this properly.\nlibrary(srvyr)\n\ndesign &lt;- hies |&gt;\n  as_survey_design(\n    ids     = psu,        # primary sampling unit\n    strata  = stratum,\n    weights = hh_weight,\n    nest    = TRUE\n  )\n\ndesign |&gt;\n  group_by(province) |&gt;\n  summarise(\n    mean_income = survey_mean(income, vartype = \"ci\", na.rm = TRUE),\n    total_hh    = survey_total(vartype = \"ci\")\n  )",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#survey-analysis",
+    "href": "18-where-next.html#survey-analysis",
+    "title": "18  Where Next",
+    "section": "",
+    "text": "Biased point estimates, because households have different selection probabilities and the weights correct for that.\n\nStandard errors that are far too small, because clustering means observations within a village are not independent.\n\n\n\n\n\n\n\n\n\nWarningApply the design before any estimate\n\n\n\nA recurring failure mode is computing summary statistics on the raw data frame and only attaching weights later, or forgetting to attach them at all. Build the design object immediately after import, and derive every published number from it.\nFor subpopulation analysis, use filter() on the design object, not on the data before creating it — dropping rows first breaks the variance estimation:\ndesign |&gt; filter(province == \"Punjab\") |&gt; summarise(...)   # correct\nSingle-PSU strata will throw an error; the standard fix is options(survey.lonely.psu = \"adjust\").",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#statistical-modelling",
+    "href": "18-where-next.html#statistical-modelling",
+    "title": "18  Where Next",
+    "section": "\n18.2 Statistical modelling",
+    "text": "18.2 Statistical modelling\nBase R covers a great deal:\n\nlm(mpi ~ infrastructure_score + factor(province), data = combined)\nglm(poor ~ education + urban, family = binomial, data = df)\n\nThe packages worth learning next:\n\n\nbroom — turns model output into tidy data frames, so you can plot and table coefficients like any other data.\n\nmarginaleffects — marginal effects, predictions and contrasts. This is the package that makes model output interpretable to a policy audience.\n\nfixest — fixed effects and panel models, very fast, standard in applied economics.\n\ncar — diagnostics, VIFs, hypothesis tests.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#functions-and-iteration",
+    "href": "18-where-next.html#functions-and-iteration",
+    "title": "18  Where Next",
+    "section": "\n18.3 Functions and iteration",
+    "text": "18.3 Functions and iteration\nWhen you find yourself copying a block of code and changing one thing, write a function:\n\nprovince_summary &lt;- function(data, prov) {\n  data |&gt;\n    filter(province == prov) |&gt;\n    summarise(\n      districts = n(),\n      mean_mpi  = mean(mpi, na.rm = TRUE)\n    )\n}\n\nAnd when you need to apply it repeatedly, use purrr:\n\nlibrary(purrr)\n\nprovinces &lt;- c(\"Punjab\", \"Sindh\", \"KP\", \"Balochistan\")\n\nmap(provinces, \\(p) province_summary(mpi, p)) |&gt; list_rbind()\n\n# Reading many files at once\nlist.files(here(\"data/raw\"), pattern = \"\\\\.csv$\", full.names = TRUE) |&gt;\n  set_names(basename) |&gt;\n  map(read_csv) |&gt;\n  list_rbind(names_to = \"source_file\")\n\nmap() returns a list; list_rbind() stacks the results. This pair replaces map_dfr(), which is superseded.\n\n\n\n\n\n\nNoteWhen not to write a function\n\n\n\nIn teaching material, keep the steps flat. A beginner following a script line by line learns more from six visible steps than from one call to clean_and_prepare(). Functions are for production pipelines, not for introductory demonstrations.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#reproducible-environments",
+    "href": "18-where-next.html#reproducible-environments",
+    "title": "18  Where Next",
+    "section": "\n18.4 Reproducible environments",
+    "text": "18.4 Reproducible environments\nYour code depends on package versions. When dplyr changes behaviour, code written last year may break.\nrenv records exactly which versions your project uses:\n\ninstall.packages(\"renv\")\n\nrenv::init()      # start tracking this project\nrenv::snapshot()  # record current versions to renv.lock\nrenv::restore()   # rebuild the environment from the lockfile\n\nCommit renv.lock to your repository. A colleague cloning it runs renv::restore() and gets your exact environment. For anything that will be re-run in a year, or by someone else, this is worth the small overhead.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#version-control",
+    "href": "18-where-next.html#version-control",
+    "title": "18  Where Next",
+    "section": "\n18.5 Version control",
+    "text": "18.5 Version control\nGit tracks the history of your project — every change, when, and why. GitHub hosts it and makes collaboration possible.\nThe minimum useful workflow:\ngit init\ngit add .\ngit commit -m \"Add district poverty analysis\"\ngit push\n\n\n\n\n\n\nWarningNever commit large data files\n\n\n\nGit stores every version of every file forever. Committing a 93 MB survey file makes the repository enormous and slow to clone, and deleting the file later does not shrink it — the history still contains it.\nAdd data to .gitignore:\ndata/raw/*.dta\ndata/raw/*.sav\n*.RData\nIf a large file is already in your history, git-filter-repo can purge it, but this rewrites history and must be done before anyone else clones the repository. Deal with it early.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#pipelines",
+    "href": "18-where-next.html#pipelines",
+    "title": "18  Where Next",
+    "section": "\n18.6 Pipelines",
+    "text": "18.6 Pipelines\nFor analyses with many interdependent steps, targets builds a dependency graph and re-runs only what actually changed:\n\nlibrary(targets)\n\nlist(\n  tar_target(raw,     read_csv(here(\"data/raw/mpi.csv\"))),\n  tar_target(clean,   clean_mpi(raw)),\n  tar_target(model,   lm(mpi ~ score, data = clean)),\n  tar_target(figure,  plot_results(clean))\n)\n\nChange the cleaning step and only clean, model and figure re-run. For a pipeline that takes an hour, this is transformative.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#interactivity",
+    "href": "18-where-next.html#interactivity",
+    "title": "18  Where Next",
+    "section": "\n18.7 Interactivity",
+    "text": "18.7 Interactivity\n\n\nplotly — ggplotly(p) makes almost any ggplot interactive\n\nleaflet — zoomable web maps\n\ngganimate — animated charts, effective for change over time\n\nQuarto Dashboards — format: dashboard, the simplest route to a multi-panel display\n\nShiny — full interactive web applications; a substantial undertaking, but the right answer when users need to explore rather than read",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#where-to-learn-more",
+    "href": "18-where-next.html#where-to-learn-more",
+    "title": "18  Where Next",
+    "section": "\n18.8 Where to learn more",
+    "text": "18.8 Where to learn more\nBooks, all free online\n\n\nR for Data Science (2nd edition), Wickham, Çetinkaya-Rundel & Grolemund — r4ds.hadley.nz\n\n\nGeocomputation with R, Lovelace, Nowosad & Muenchow — r.geocompx.org\n\n\nAdvanced R, Wickham — adv-r.hadley.nz\n\n\nTelling Stories with Data, Alexander — tellingstorieswithdata.com\n\n\nReference\n\nPackage documentation at tidyverse.org\n\nPosit cheatsheets: posit.co/resources/cheatsheets\n\nQuarto guide: quarto.org/docs/guide\n\n\nCommunity\n\nPosit Community forum\nR-Ladies chapters, including in Pakistan\nLocal R user groups — starting one at your institution is easier than you think and is the fastest way to consolidate what you know",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#pakistani-data-sources",
+    "href": "18-where-next.html#pakistani-data-sources",
+    "title": "18  Where Next",
+    "section": "\n18.9 Pakistani data sources",
+    "text": "18.9 Pakistani data sources\n\n\nSource\nWhat is there\n\n\n\nPakistan Bureau of Statistics\nCPI, HIES, PSLM, LFS, Census\n\n\nHDX\nWFP prices, humanitarian datasets\n\n\nDHS Program\nPDHS microdata (registration required)\n\n\nUNICEF MICS\nProvincial MICS surveys\n\n\nWorld Bank WDI\nCross-country indicators, via the WDI package\n\n\nOur World in Data\nCurated long-run series\n\n\nOpenStreetMap\nRoads, facilities, via osmdata",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "18-where-next.html#a-closing-suggestion",
+    "href": "18-where-next.html#a-closing-suggestion",
+    "title": "18  Where Next",
+    "section": "\n18.10 A closing suggestion",
+    "text": "18.10 A closing suggestion\nThe most useful thing you can do now is pick a question you actually care about — about your district, your sector, your research area — and answer it end to end. Import the data, clean it, analyse it, and write it up as a Quarto document.\nYou will get stuck. Getting stuck and working through it is how the material in this book moves from something you have read to something you can do.\n\nYour turn: the capstone\nBuild a complete analysis in a new project:\n\nChoose a question you can answer with the datasets in data/, or a source of your own.\nSet up a project with the folder structure from Chapter 4.\nWrite numbered scripts for import, cleaning, and analysis. Audit at every stage and print what you find.\nProduce at least one chart, one table, and one map.\nWrite it up in Quarto with every number as inline code, proper cross-references, and a limitations section.\nInitialise git, add a .gitignore for the data, and push it to GitHub.\nRestart R and render from scratch. Confirm it works.\n\nThat is a portfolio piece and a genuinely reproducible analysis. It is also, in essence, the whole job.",
+    "crumbs": [
+      "Part VI — Sharing Your Work",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Where Next</span>"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html",
+    "href": "appendix-datasets.html",
+    "title": "Datasets Used in This Book",
+    "section": "",
+    "text": "Alifailan.csv\nEvery dataset referenced in the book lives in the data/ folder of the companion repository. This appendix documents each one — what it is, where it came from, and what to watch out for.\nDistrict school infrastructure rankings, 2016.\nSource: Alif Ailaan district education rankings. 146 rows, one per district.\nWatch out for: column names contain spaces — run clean_names(). Province labels use \"Khyber Pakhtunkhwa\" and \"Gilgit Baltistan\" in full, which do not match the abbreviations used in the MPI files.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#alifailan.csv",
+    "href": "appendix-datasets.html#alifailan.csv",
+    "title": "Datasets Used in This Book",
+    "section": "",
+    "text": "Column\nMeaning\n\n\n\nRank 2016\nOverall infrastructure rank\n\n\n\nDistrict, Province\n\nIdentifiers\n\n\ninfrastructure score\nComposite score, 0-100\n\n\nElectricity\n% of schools with electricity\n\n\nDrinking water\n% with drinking water\n\n\nToilet\n% with a functional toilet\n\n\nBoundary wall\n% with a boundary wall\n\n\nBuilding condition satisfactory\n% rated satisfactory",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#pakistan_mpi_district_2019_20.csv",
+    "href": "appendix-datasets.html#pakistan_mpi_district_2019_20.csv",
+    "title": "Datasets Used in This Book",
+    "section": "pakistan_mpi_district_2019_20.csv",
+    "text": "pakistan_mpi_district_2019_20.csv\nMultidimensional Poverty Index by district, 2019-20.\nSource: National MPI report. 126 districts.\n\n\n\n\n\n\nColumn\nMeaning\n\n\n\n\nprovince, district\n\nIdentifiers\n\n\n\nmpi, mpi_lo, mpi_hi\n\nMPI with 95% confidence bounds\n\n\n\nh_incidence, h_lo, h_hi\n\nHeadcount ratio (%) with bounds\n\n\n\na_intensity, a_lo, a_hi\n\nIntensity of deprivation (%) with bounds\n\n\npop_share\nDistrict share of national population\n\n\nn_poor_thousands\nNumber of poor people, thousands\n\n\n\nWatch out for: provinces are abbreviated (\"KP\", not \"Khyber Pakhtunkhwa\"). MPI ≈ (H/100) × (A/100) — verify this identity before using the file.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#pakistan_district_mpi_2015.csv",
+    "href": "appendix-datasets.html#pakistan_district_mpi_2015.csv",
+    "title": "Datasets Used in This Book",
+    "section": "pakistan_district_mpi_2015.csv",
+    "text": "pakistan_district_mpi_2015.csv\nMPI by district, 2015. 115 districts.\n\n\nColumn\nMeaning\n\n\n\n\nsource_year, province, district\n\nIdentifiers\n\n\n\nMPI, headcount_pct, intensity_pct\n\nCore measures\n\n\n\neducation_contribution_pct and similar\nDimension contributions\n\n\nMPI_rank\nNational rank\n\n\n\nWatch out for: provinces are UPPERCASE. Column names are capitalised differently from the 2019-20 file. Several districts were split or renamed between the two rounds — see 15  Case Study: District Poverty.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#cpi_urban_groupwise_tidy_monthly.csv",
+    "href": "appendix-datasets.html#cpi_urban_groupwise_tidy_monthly.csv",
+    "title": "Datasets Used in This Book",
+    "section": "cpi_urban_groupwise_tidy_monthly.csv",
+    "text": "cpi_urban_groupwise_tidy_monthly.csv\nUrban CPI by commodity group, monthly. ~13,800 rows.\n\n\nColumn\nMeaning\n\n\n\ndate\nFirst of the month\n\n\nfiscal_year\ne.g. \"2015-2016\"\n\n\n\nbase_year\n\n\"2007-08\" or \"2015-16\"\n\n\n\n\ngroup_code, cmdty_code\n\nPBS codes\n\n\ndescription\nCommodity group name\n\n\nindex_value\nThe index\n\n\n\nWatch out for: the base-year change means index levels reset. Commodity codes were reassigned at the same time — join on description, never on cmdty_code.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#cpi_urban_groupwise_tidy_annual.csv",
+    "href": "appendix-datasets.html#cpi_urban_groupwise_tidy_annual.csv",
+    "title": "Datasets Used in This Book",
+    "section": "cpi_urban_groupwise_tidy_annual.csv",
+    "text": "cpi_urban_groupwise_tidy_annual.csv\nThe same series aggregated to fiscal-year averages, with fy_avg_index in place of index_value. Useful for cross-checking your own aggregation.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#pbs_cpi_raw.csv",
+    "href": "appendix-datasets.html#pbs_cpi_raw.csv",
+    "title": "Datasets Used in This Book",
+    "section": "pbs_cpi_raw.csv",
+    "text": "pbs_cpi_raw.csv\nHeadline price indices and inflation rates, annual. 109 rows.\nContains national, urban, rural and wholesale indices on both the old and new bases, with the corresponding inflation rates.\nWatch out for: the month column is NA for annual rows. The _oldbase_ columns are on the 2007-08 base and are not comparable in level to the others.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#wfp_food_prices_pak.csv",
+    "href": "appendix-datasets.html#wfp_food_prices_pak.csv",
+    "title": "Datasets Used in This Book",
+    "section": "wfp_food_prices_pak.csv",
+    "text": "wfp_food_prices_pak.csv\nRetail and wholesale food prices by market, 2004 onwards. ~13,200 rows.\n\n\nColumn\nMeaning\n\n\n\ndate\nObservation date, mid-month\n\n\n\nadmin1, admin2, market, market_id\n\nLocation\n\n\n\nlatitude, longitude\n\nMarket coordinates\n\n\n\ncategory, commodity, commodity_id\n\nWhat was priced\n\n\nunit\nKG, L, unit, and others\n\n\npriceflag\n\n\"actual\", \"aggregate\", \"forecast\"\n\n\n\npricetype\n\n\"Retail\" or \"Wholesale\"\n\n\n\n\ncurrency, price, usdprice\n\nThe price\n\n\n\nWatch out for: units are not consistent across commodities. Always filter to one unit before aggregating. Also filter priceflag == \"actual\" unless you specifically want modelled values. Provinces are UPPERCASE.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#wfp_markets_pak.csv",
+    "href": "appendix-datasets.html#wfp_markets_pak.csv",
+    "title": "Datasets Used in This Book",
+    "section": "wfp_markets_pak.csv",
+    "text": "wfp_markets_pak.csv\nMarket reference table. 78 markets with market_id, market, admin1, admin2, latitude, longitude. Joins to the price file on market_id.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#district-level-data.xlsx",
+    "href": "appendix-datasets.html#district-level-data.xlsx",
+    "title": "Datasets Used in This Book",
+    "section": "District level Data.xlsx",
+    "text": "District level Data.xlsx\nDistrict-level health, nutrition and ICT indicators, largely from MICS.\nAround 30 columns covering stunting, wasting, breastfeeding, electricity access, telephone and internet access, women’s mobile ownership and ICT skills, neonatal and infant mortality, antenatal care, skilled birth attendance, and immunisation coverage.\nWatch out for: several column headers contain embedded line breaks (\"WASTING\\n(MICS)\"). clean_names() handles this. Missingness varies considerably by indicator.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#dist-names.xlsx",
+    "href": "appendix-datasets.html#dist-names.xlsx",
+    "title": "Datasets Used in This Book",
+    "section": "Dist names.xlsx",
+    "text": "Dist names.xlsx\nA district name crosswalk. Two columns: Dist_shp (names as they appear in the shapefile, uppercase) and Dist_mics (names as they appear in MICS data).\nThis is exactly the kind of lookup table 9  Joining Datasets argues you should build. Note that the two columns are not aligned row-by-row — they are two separate lists of names, and reconciling them is the exercise.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#dirty_data.xlsx",
+    "href": "appendix-datasets.html#dirty_data.xlsx",
+    "title": "Datasets Used in This Book",
+    "section": "dirty_data.xlsx",
+    "text": "dirty_data.xlsx\nA deliberately messy spreadsheet used in 6  Cleaning Messy Data. Teacher records with a note row above the header, blank rows and columns, a “do not edit!” column, two identically named columns, Excel serial dates, and duplicate records.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#wide_data.xlsx",
+    "href": "appendix-datasets.html#wide_data.xlsx",
+    "title": "Datasets Used in This Book",
+    "section": "wide_data.xlsx",
+    "text": "wide_data.xlsx\nA monthly series in wide format, 2005 onwards. One year column and twelve month columns. Used in 8  Tidy Data and Reshaping to demonstrate pivot_longer().",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#car-prices.xlsx",
+    "href": "appendix-datasets.html#car-prices.xlsx",
+    "title": "Datasets Used in This Book",
+    "section": "car-prices.xlsx",
+    "text": "car-prices.xlsx\nPakistani car model prices. Two columns: Cars and Prices.\nWatch out for: prices are stored as text (\"PKR 1,976,000\"), and rows naming a manufacturer with no price are interleaved as category headers.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#defense.xlsx",
+    "href": "appendix-datasets.html#defense.xlsx",
+    "title": "Datasets Used in This Book",
+    "section": "defense.xlsx",
+    "text": "defense.xlsx\nDefence spending as a share of the economy, by country. Columns: rank, countries (a flag emoji), country, % defense of economy.\nWatch out for: many country names have a trailing colon (\"Ukraine:\"), which will break any join.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#shape_file",
+    "href": "appendix-datasets.html#shape_file",
+    "title": "Datasets Used in This Book",
+    "section": "shape_file/",
+    "text": "shape_file/\nAdministrative boundary shapefiles.\n\n\nDistrict_Boundary.shp — 161 polygons, fields PROVINCE, DISTRICT, ADMIN_UNIT\n\n\nProvincial_Boundary.shp — 8 polygons\n\nNational_Boundary.shp — national outline\n\nTehsil_Boundary.shp — tehsil level\n\nWatch out for: names are UPPERCASE. The province field includes \"AZAD KASHMIR\" and \"INDIAN OCCUPIED KASHMIR\" following the convention of the publishing agency; see 16  Case Study: Maps on handling disputed-territory labelling and disclaimers. Every shapefile needs its companion .dbf, .shx and .prj files present in the same folder.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#loading-everything-at-once",
+    "href": "appendix-datasets.html#loading-everything-at-once",
+    "title": "Datasets Used in This Book",
+    "section": "Loading everything at once",
+    "text": "Loading everything at once\n\nlibrary(tidyverse)\nlibrary(readxl)\nlibrary(janitor)\nlibrary(sf)\nlibrary(here)\n\nalif      &lt;- read_csv(here(\"data/Alifailan.csv\")) |&gt; clean_names()\nmpi_new   &lt;- read_csv(here(\"data/pakistan_mpi_district_2019_20.csv\"))\nmpi_old   &lt;- read_csv(here(\"data/pakistan_district_mpi_2015.csv\"))\ncpi       &lt;- read_csv(here(\"data/cpi_urban_groupwise_tidy_monthly.csv\"))\ncpi_fy    &lt;- read_csv(here(\"data/cpi_urban_groupwise_tidy_annual.csv\"))\nprices    &lt;- read_csv(here(\"data/wfp_food_prices_pak.csv\"))\nmarkets   &lt;- read_csv(here(\"data/wfp_markets_pak.csv\"))\n\ndistricts &lt;- read_excel(here(\"data/District level Data.xlsx\")) |&gt; clean_names()\ndirty     &lt;- read_excel(here(\"data/dirty_data.xlsx\"), skip = 1) |&gt; clean_names()\nwide      &lt;- read_excel(here(\"data/wide_data.xlsx\")) |&gt; clean_names()\ncars      &lt;- read_excel(here(\"data/car-prices.xlsx\")) |&gt; clean_names()\n\ndistricts_sf &lt;- st_read(here(\"data/shape_file/District_Boundary.shp\"), quiet = TRUE)",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-datasets.html#larger-datasets-not-included",
+    "href": "appendix-datasets.html#larger-datasets-not-included",
+    "title": "Datasets Used in This Book",
+    "section": "Larger datasets not included",
+    "text": "Larger datasets not included\nSome sources used in the d4d workshops are too large to distribute here:\n\n\nPDHS Children’s Recode (PKKR71FL.DTA, ~93 MB) — register at dhsprogram.com to download.\n\nHIES 2024-25 microdata — request from PBS.\n\nMICS provincial files — available from mics.unicef.org.\n\nKeep these in data/raw/ and add them to .gitignore. Committing a 93 MB .dta file to git is a mistake that is painful to undo.",
+    "crumbs": [
+      "Appendices",
+      "Datasets Used in This Book"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html",
+    "href": "appendix-troubleshooting.html",
+    "title": "Troubleshooting",
+    "section": "",
+    "text": "Object and function errors\nErrors sorted by the message R gives you.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#object-and-function-errors",
+    "href": "appendix-troubleshooting.html#object-and-function-errors",
+    "title": "Troubleshooting",
+    "section": "",
+    "text": "object 'x' not found\nThe object does not exist in your environment. Usually one of:\n\nA typo. alif versus Alif — case matters.\nYou never ran the line that created it. Scroll up and run it.\nYou restarted R. Run the script from the top.\n\n\nls()   # what actually exists right now\n\ncould not find function \"clean_names\"\nThe package is not loaded. library(janitor).\nIf that errors too, it is not installed: install.packages(\"janitor\").\nthere is no package called 'janitor'\nNot installed. Install it. If installation fails on Windows, you may need Rtools; on Linux you may be missing system libraries, and the error message usually names them.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#data-reading-errors",
+    "href": "appendix-troubleshooting.html#data-reading-errors",
+    "title": "Troubleshooting",
+    "section": "Data reading errors",
+    "text": "Data reading errors\ncannot open file 'data/file.csv': No such file or directory\nR is not looking where you think. Diagnose:\n\ngetwd()                        # where am I?\nlist.files(\"data\")             # what is actually there?\nhere::here()                   # where does here() think the root is?\n\nCommon causes: you opened the .R file directly instead of the .Rproj; the filename has different capitalisation; the extension is .CSV not .csv.\nUse here() and open via the .Rproj.\n\nunknown input format from readRDS()\n\nYou are reading a .RData file with the wrong function.\n\nreadRDS(\"data/pkir.RData\")   # error\nload(\"data/pkir.RData\")      # correct\n\n.rds → readRDS(), and you assign the result. .RData → load(), and the objects appear with their original names.\n\nError:pathdoes not exist when reading a shapefile\nA shapefile is a set of files. .shp alone is not enough — .dbf, .shx and .prj must sit beside it in the same folder.\nExcel: “Error in read_excel: could not find sheet”\n\nexcel_sheets(\"data/file.xlsx\")   # list them first\n\nSheet names are case-sensitive and often have trailing spaces.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#type-and-coercion-errors",
+    "href": "appendix-troubleshooting.html#type-and-coercion-errors",
+    "title": "Troubleshooting",
+    "section": "Type and coercion errors",
+    "text": "Type and coercion errors\nargument is not numeric or logical\nYou are doing arithmetic on text.\n\nglimpse(df)   # find the &lt;chr&gt; column that should be &lt;dbl&gt;\n\nUsually caused by a footnote marker, a currency symbol, or a “n.a.” somewhere in the column. See 6  Cleaning Messy Data.\nNAs introduced by coercion\nA warning, not an error. as.numeric() met something that is not a number and returned NA. Find out what:\n\ndf |&gt; filter(is.na(as.numeric(price)), !is.na(price)) |&gt; distinct(price)\n\nThat shows you exactly which values failed.\nA filter on a Stata file returns zero rows\nThe column is haven_labelled — numeric underneath with labels attached — so comparing it to text never matches.\n\nclass(df$province)   # \"haven_labelled\" confirms it\n\ndf &lt;- df |&gt; mutate(across(where(haven::is.labelled),\n                          ~ as.character(haven::as_factor(.x))))\n\nSee 5  Importing Data.\n\ninvalid 'type' (character) of argument from sum() or mean()\n\nSame cause: the column is text. Convert it first.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#join-problems",
+    "href": "appendix-troubleshooting.html#join-problems",
+    "title": "Troubleshooting",
+    "section": "Join problems",
+    "text": "Join problems\nThe join produced more rows than I started with\nThe right-hand table has duplicate keys.\n\ny |&gt; count(key) |&gt; filter(n &gt; 1)\n\nDeduplicate, aggregate first, or add a second key column. Assert your expectation to fail loudly:\n\nleft_join(x, y, by = join_by(key), relationship = \"one-to-one\")\n\nAll the joined columns are NA\nThe keys do not match. Almost always whitespace, case, or spelling.\n\nx |&gt; anti_join(y, by = join_by(key)) |&gt; distinct(key)\ny |&gt; anti_join(x, by = join_by(key)) |&gt; distinct(key)\n\nRead both lists. Normalise with str_squish() and str_to_title(), then apply an explicit lookup for the remainder. See 9  Joining Datasets.\nError: Join columns must be present in data\nThe column name is wrong. Check names() on both sides — after clean_names() the name may not be what you expect.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#dplyr-behaviour",
+    "href": "appendix-troubleshooting.html#dplyr-behaviour",
+    "title": "Troubleshooting",
+    "section": "dplyr behaviour",
+    "text": "dplyr behaviour\n\nsummarise() returns one row when I expected groups\nYou forgot the grouping.\n\nsummarise(df, mean(x), .by = province)\n\nA mutate() after group_by() behaves strangely\nThe grouping is still active. Either ungroup(), or use .by = instead of group_by(), which applies only to the one call.\n\nfilter() removed rows I wanted to keep\nNA fails every comparison. NA &gt; 5 is NA, not TRUE, so those rows are dropped.\n\nfilter(df, is.na(x) | x &gt; 5)\n\n\nsum() returns 0 when everything is missing\nrowSums(..., na.rm = TRUE) on an all-missing row gives 0, which looks like a real value. Track the count of non-missing values separately. See 7  The Wrangling Verbs.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#ggplot2",
+    "href": "appendix-troubleshooting.html#ggplot2",
+    "title": "Troubleshooting",
+    "section": "ggplot2",
+    "text": "ggplot2\nNothing appears, or geom_* requires the following missing aesthetics`\nYou have not mapped x or y, or you used |&gt; where you needed +.\n\nggplot(df, aes(x = a, y = b)) + geom_point()   # + between layers\n\nEverything is one colour and the legend says “steelblue”\nThe colour was put inside aes().\n\ngeom_point(colour = \"steelblue\")        # correct\ngeom_point(aes(colour = \"steelblue\"))   # wrong\n\nBars are in alphabetical order\n\naes(y = fct_reorder(province, value))\n\nRemoved N rows containing missing values\nA warning telling you N observations could not be plotted. That is often fine, but check N is what you expect — a large number means something went wrong upstream.\nText is unreadable when saved\nSet the physical size rather than the font size:\n\nggsave(\"plot.png\", width = 8, height = 5, dpi = 300, bg = \"white\")\n\nA larger figure makes text relatively smaller, and vice versa.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#spatial",
+    "href": "appendix-troubleshooting.html#spatial",
+    "title": "Troubleshooting",
+    "section": "Spatial",
+    "text": "Spatial\n\ngeom_sf() says the data is not an sf object\nThe sf class was lost, usually by putting the data frame first in a join.\n\nleft_join(sf_object, df, by = join_by(key))   # correct\nleft_join(df, sf_object, by = join_by(key))   # loses sf class\n\nPoints appear in the wrong place, or in the ocean\nLongitude and latitude are reversed.\n\nst_as_sf(coords = c(\"longitude\", \"latitude\"), crs = 4326)   # x then y\n\n\nst_crs mismatch when combining layers\n\nlayer2 &lt;- st_transform(layer2, st_crs(layer1))\n\nAreas or distances come out as tiny numbers\nYou are working in degrees. Transform to a projected CRS in metres first — 32642 (UTM 42N) or 32643 (UTM 43N) for Pakistan.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#quarto",
+    "href": "appendix-troubleshooting.html#quarto",
+    "title": "Troubleshooting",
+    "section": "Quarto",
+    "text": "Quarto\nThe document renders but a chunk fails\nRender runs in a fresh session. An object created interactively is not available. Every document must create everything it needs.\nRestart R and run the whole document top to bottom in the console to find the missing step.\n\nError: LaTeX not found when rendering to PDF\n\ninstall.packages(\"tinytex\")\ntinytex::install_tinytex()\n\nGitHub Pages shows 404 after publishing\nThe rendered files are not where Pages is looking. Either set output-dir: docs in _quarto.yml and configure Pages to serve from the main branch /docs folder, or set output-dir: . and publish to a gh-pages branch. See 17  Reports with Quarto.\nCheck that a .nojekyll file exists in the served folder — without it, GitHub runs Jekyll, which ignores folders beginning with an underscore and breaks the site’s CSS.\nChanges to my data are not showing up\nA cached or frozen chunk. Delete the _freeze/ folder and re-render.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
+  },
+  {
+    "objectID": "appendix-troubleshooting.html#general-strategy",
+    "href": "appendix-troubleshooting.html#general-strategy",
+    "title": "Troubleshooting",
+    "section": "General strategy",
+    "text": "General strategy\nWhen you are stuck:\n\n\nRead the error properly. It usually names the object or function at fault. Look at that specific thing.\n\nIsolate. Run the pipeline one step at a time and print after each. The step where the output stops looking right is your bug.\n\nCheck your assumptions. dim(), names(), class(), count(). Most bugs are the data not being what you thought.\n\nRestart R and re-run. A surprising share of problems are stale objects.\n\nSearch the exact message. Paste it into a search engine, minus your own variable names.\n\nMake a small reproducible example. Cut it down to the smallest code that still fails. This usually reveals the answer before you have to ask anyone — and if it does not, it is exactly what you need to post when asking for help.",
+    "crumbs": [
+      "Appendices",
+      "Troubleshooting"
+    ]
   }
 ]

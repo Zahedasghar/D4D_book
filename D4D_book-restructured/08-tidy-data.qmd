@@ -26,9 +26,16 @@ That sounds abstract until you see the alternative.
 Open `wide_data.xlsx`:
 
 ```{r}
-wide <- read_excel(here("data/wide_data.xlsx")) |> clean_names()
+wide <- read_excel(here("data/wide_data.xlsx"), na = "..") |> clean_names()
 wide |> head(4)
 ```
+
+Note the `na = ".."` argument: government statistical tables (like this one) often
+use `".."` as a placeholder for "not yet available" rather than leaving the cell
+blank. Without telling `read_excel()` to treat it as missing, that single text
+value forces the whole column to be read as character instead of numeric — which
+then breaks `pivot_longer()` later, since it can't combine a numeric column with
+a character one.
 
 Thirteen columns: a year, then one per month. This is a perfectly reasonable
 way to *display* a monthly series to a human. It is a bad way to *compute* with

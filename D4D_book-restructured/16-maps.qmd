@@ -202,15 +202,22 @@ map_data |>
   ggplot() +
   geom_sf(aes(fill = mpi), colour = "white", linewidth = 0.1) +
   scale_fill_viridis_c(option = "magma", direction = -1) +
-  facet_wrap(~ province_label, scales = "free") +
+  facet_wrap(~ province_label) +
   labs(fill = "MPI", title = "District poverty within each province") +
   theme_void() +
   theme(plot.title = element_text(face = "bold", colour = "#0f2440"))
 ```
 
-`scales = "free"` lets each panel zoom to its own province. Note that the fill
-scale stays common across panels, so colours remain comparable — that is the
-combination you usually want.
+Note there is no `scales = "free"` here. `facet_wrap()` no longer allows free
+scales when the panels use `coord_sf()` (which `geom_sf()` adds implicitly) —
+ggplot2 treats this as an error rather than a silent no-op, since an
+independent zoom per panel does not respect the shared map projection. All
+panels therefore share the same geographic extent, which is a reasonable
+default: smaller provinces appear smaller, in proportion to their real size.
+
+If you specifically want each province zoomed to fill its own panel, build the
+panels as separate plots — each with its own `coord_sf(xlim = ..., ylim = ...)`
+— and combine them with `patchwork::wrap_plots()` instead of `facet_wrap()`.
 
 ## Mapping points
 
@@ -294,6 +301,7 @@ automatically merges the geometries:
 ```{r}
 #| fig-height: 4.5
 provinces_sf <- map_data |>
+  st_make_valid() |>
   group_by(province_label) |>
   summarise(mean_mpi = mean(mpi, na.rm = TRUE), .groups = "drop")
 
@@ -307,6 +315,18 @@ ggplot(provinces_sf) +
 
 This is a genuinely elegant piece of design: the same `summarise()` you use on
 a tibble does spatial union on an `sf` object, with no extra syntax.
+
+::: {.callout-warning}
+## Invalid geometries are common in administrative boundary files
+The `st_make_valid()` call above is not optional decoration. District boundary
+shapefiles are frequently digitised with small topology errors — a duplicate
+vertex, a self-intersecting ring, a sliver polygon — that do not matter for
+drawing outlines but break the strict spherical geometry checks `sf`'s `s2`
+backend uses for operations like `st_union()`. If a grouped `summarise()` on
+an `sf` object fails with an error like `Loop 0 is not valid: Edge ... has
+duplicate vertex with edge ...`, run `st_make_valid()` on the data first. It
+repairs invalid geometries without visibly changing the shapes.
+:::
 
 ::: {.callout-note}
 ## The one place this book uses `group_by()`

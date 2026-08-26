@@ -194,7 +194,7 @@ variables, n and % for categorical — and handles missing values properly.
 Take control of the details:
 
 ```{r}
-alif |>
+tbl <- alif |>
   select(province, infrastructure_score, electricity, drinking_water) |>
   tbl_summary(
     by = province,
@@ -210,6 +210,8 @@ alif |>
   add_n() |>
   modify_header(label ~ "**Indicator**") |>
   bold_labels()
+
+tbl
 ```
 
 ::: {.callout-warning}
