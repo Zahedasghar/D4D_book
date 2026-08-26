@@ -1,0 +1,384 @@
+# Cleaning Messy Data {#sec-cleaning}
+
+Real files are not tidy. They have titles above the header, blank columns,
+duplicated rows, currency stored as text, dates stored as numbers, and district
+names spelled three different ways.
+
+This chapter works through two genuinely messy files that ship with this book
+and fixes them completely. The techniques transfer directly to whatever PBS
+publishes next.
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(here)
+```
+
+## Case 1: a spreadsheet with everything wrong
+
+Look at `dirty_data.xlsx` exactly as it arrives:
+
+```{r}
+raw <- read_excel(here("data/dirty_data.xlsx"))
+raw |> head(4)
+```
+
+Count the problems:
+
+1. Row 1 of the file is a note — "Data most recently refreshed on:" — so the
+   real header has been read as data.
+2. Column names are `...1`, `...2` and so on, or nonsense like `Dec-27 2020`.
+3. There is a column literally called `do not edit! --->`.
+4. Two different columns are both called `Certification`.
+5. Dates are Excel serial numbers.
+6. There are blank rows and blank columns.
+7. There are duplicate records.
+
+### Step 1: skip the junk row
+
+The real header is on row 2, so skip one:
+
+```{r}
+raw <- read_excel(here("data/dirty_data.xlsx"), skip = 1)
+names(raw)
+```
+
+Now the names are meaningful, even if ugly.
+
+### Step 2: clean the names
+
+```{r}
+dirty <- raw |> clean_names()
+names(dirty)
+```
+
+Note what `clean_names()` did with the two `Certification` columns — it made
+them `certification` and `certification_2`, so both are usable and neither
+silently overwrote the other. It also turned `do not edit! --->` into something
+typeable.
+
+### Step 3: drop empty rows and columns
+
+```{r}
+dirty <- dirty |> remove_empty(c("rows", "cols"))
+dim(dirty)
+```
+
+`remove_empty()` deletes anything that is entirely `NA`. Compare with the
+original dimensions to see what went.
+
+### Step 4: drop constant columns
+
+A column where every row has the same value carries no information:
+
+```{r}
+dirty <- dirty |> remove_constant()
+names(dirty)
+```
+
+::: {.callout-warning}
+## `remove_constant()` is a judgement call
+If you filter to one province and then remove constant columns, you delete the
+province column. That may be what you want, or it may be a variable you need
+for a later join. Run it, look at what disappeared, and decide — do not chain
+it blindly.
+:::
+
+### Step 5: fix Excel dates
+
+```{r}
+dirty <- dirty |>
+  mutate(hire_date = excel_numeric_to_date(as.numeric(hire_date)))
+
+dirty |> select(first_name, last_name, hire_date) |> head(4)
+```
+
+`excel_numeric_to_date()` handles the 1899-12-30 origin for you. There is a
+`date_system = "mac pre-2011"` argument for very old Mac files, which you will
+almost certainly never need.
+
+### Step 6: find duplicates
+
+```{r}
+dirty |>
+  get_dupes(first_name, last_name) |>
+  select(dupe_count, first_name, last_name, subject) |>
+  head(6)
+```
+
+`get_dupes()` returns only the rows that are duplicated, with a `dupe_count`
+column. This is much better than `distinct()` as a first move, because it lets
+you *look* at the duplicates before deciding what to do.
+
+Sometimes duplicates are errors. Sometimes they are legitimate — the same
+teacher teaching two subjects. Inspect, then act:
+
+```{r}
+#| eval: false
+# Only after you have confirmed they are genuine errors
+dirty |> distinct(first_name, last_name, .keep_all = TRUE)
+```
+
+`.keep_all = TRUE` keeps every column, retaining the first row of each group.
+
+### The complete pipeline
+
+Written as one chain, which is how it should live in your script:
+
+```{r}
+clean <- read_excel(here("data/dirty_data.xlsx"), skip = 1) |>
+  clean_names() |>
+  remove_empty(c("rows", "cols")) |>
+  remove_constant() |>
+  mutate(hire_date = excel_numeric_to_date(as.numeric(hire_date)))
+
+glimpse(clean)
+```
+
+Six lines, fully reproducible, and it will run identically next year on the
+refreshed file.
+
+## Case 2: prices stored as text
+
+`car-prices.xlsx` is a small file with a specific, extremely common problem:
+
+```{r}
+cars_raw <- read_excel(here("data/car-prices.xlsx")) |> clean_names()
+cars_raw |> head(6)
+```
+
+Two issues:
+
+1. `prices` is text — `"PKR 1,976,000"` — because of the currency prefix and
+   thousands separators.
+2. Some rows are category headers ("Suzuki") with no price at all, mixed in
+   with the data rows.
+
+### Extracting the number
+
+Strip everything that is not a digit, then convert:
+
+```{r}
+cars <- cars_raw |>
+  mutate(
+    price_pkr = prices |>
+      str_remove_all("[^0-9]") |>   # keep digits only
+      na_if("") |>                  # empty string becomes NA
+      as.numeric()
+  )
+
+cars |> select(cars, price_pkr) |> head(6)
+```
+
+The regular expression `[^0-9]` means "any character that is not a digit", and
+`str_remove_all()` deletes every one of them. `"PKR 1,976,000"` becomes
+`"1976000"`, which `as.numeric()` handles.
+
+The `na_if("")` step matters. Rows like `"Suzuki"` contain no digits at all, so
+after stripping they are an empty string, and `as.numeric("")` gives `NA` with
+a warning. Converting explicitly keeps the console quiet and makes the intent
+obvious to a reader.
+
+::: {.callout-tip}
+## The `parse_number()` shortcut
+`readr` has a function that does most of this in one step:
+
+```r
+cars_raw |> mutate(price_pkr = parse_number(prices))
+```
+
+It strips currency symbols and separators automatically. Use it when the format
+is simple. Use the explicit `str_remove_all()` version when the text is
+irregular enough that you want to see exactly what is being thrown away.
+:::
+
+### Separating headers from data
+
+The category rows are the ones with no price:
+
+```{r}
+cars_clean <- cars |>
+  filter(!is.na(price_pkr)) |>
+  select(model = cars, price_pkr)
+
+cars_clean |> head(5)
+nrow(cars_clean)
+```
+
+Better still, capture the make before dropping the header rows, so you keep the
+information rather than discarding it:
+
+```{r}
+cars_full <- cars |>
+  mutate(make = if_else(is.na(price_pkr), cars, NA_character_)) |>
+  fill(make, .direction = "down") |>
+  filter(!is.na(price_pkr)) |>
+  select(make, model = cars, price_pkr)
+
+cars_full |> head(6)
+```
+
+`fill()` carries the last non-missing value downward, which turns a header row
+into a proper grouping column. This pattern — header rows becoming a variable —
+comes up constantly with government spreadsheets.
+
+```{r}
+cars_full |>
+  summarise(n = n(), median_price = median(price_pkr), .by = make) |>
+  arrange(desc(n))
+```
+
+## Cleaning text columns
+
+Three problems recur in Pakistani administrative data.
+
+### Whitespace
+
+Trailing spaces are invisible and break every comparison:
+
+```{r}
+x <- c("Punjab", "Punjab ", " Punjab")
+x == "Punjab"
+str_trim(x) == "Punjab"
+```
+
+`str_squish()` goes further, also collapsing internal runs of spaces:
+
+```{r}
+str_squish("  Dera  Ghazi   Khan ")
+```
+
+Apply to every text column at once:
+
+```{r}
+#| eval: false
+df |> mutate(across(where(is.character), str_squish))
+```
+
+### Inconsistent case
+
+```{r}
+c("PUNJAB", "punjab", "Punjab") |> str_to_title()
+```
+
+### Recoding categories
+
+`case_when()` handles multi-way recoding readably:
+
+```{r}
+provinces <- c("KPK", "Khyber Pakhtunkhwa", "N.W.F.P.", "Punjab")
+
+case_when(
+  provinces %in% c("KPK", "Khyber Pakhtunkhwa", "N.W.F.P.") ~ "KP",
+  .default = provinces
+)
+```
+
+`.default` catches everything not matched above. When you are doing simple
+one-to-one substitution, `case_match()` is tidier:
+
+```{r}
+case_match(
+  provinces,
+  c("KPK", "Khyber Pakhtunkhwa", "N.W.F.P.") ~ "KP",
+  .default = provinces
+)
+```
+
+## Recoding missing values
+
+Statistical agencies use sentinel codes. If you do not convert them, they enter
+your averages as real numbers:
+
+```{r}
+scores <- c(72, 88, 999, 65, -99)
+
+mean(scores)                                  # meaningless
+mean(na_if(na_if(scores, 999), -99), na.rm = TRUE)  # correct
+```
+
+For a whole data frame:
+
+```{r}
+#| eval: false
+df |> mutate(across(where(is.numeric), ~ na_if(.x, 999)))
+```
+
+Best of all, declare them at import so they never become numbers:
+
+```{r}
+#| eval: false
+read_csv(path, na = c("", "NA", "999", "-99", ".."))
+```
+
+## Audit as you go, loudly
+
+The most important habit in cleaning is checking what each step did, and
+printing the result rather than trusting it.
+
+```{r}
+before <- nrow(cars)
+after  <- nrow(cars_full)
+
+cat("Rows before filtering:", before, "\n")
+cat("Rows after filtering :", after, "\n")
+cat("Dropped              :", before - after, "\n")
+```
+
+If that number is not what you expected, stop and find out why. A silent drop
+from 146 districts to 121 because a join failed is the kind of thing that ends
+up in a published table.
+
+::: {.callout-note}
+## Fail loudly
+Cleaning code should shout when something is odd, not smooth it over. Prefer a
+step that errors on unexpected input to one that quietly returns `NA`. Print
+row counts, print category counts, print how many values changed. The extra
+lines cost nothing and catch real mistakes.
+:::
+
+## A reusable cleaning skeleton
+
+```{r}
+#| eval: false
+raw <- read_excel(here("data/raw/newfile.xlsx"), skip = 1)
+
+# --- AUDIT: what did we get? ---
+dim(raw)
+names(raw)
+glimpse(raw)
+
+# --- CLEAN ---
+clean <- raw |>
+  clean_names() |>
+  remove_empty(c("rows", "cols")) |>
+  mutate(across(where(is.character), str_squish)) |>
+  mutate(across(where(is.numeric), ~ na_if(.x, 999)))
+
+# --- AUDIT: what changed? ---
+cat("Rows:", nrow(raw), "->", nrow(clean), "\n")
+clean |> count(province)
+clean |> summarise(across(everything(), ~ sum(is.na(.x))))
+
+# --- SAVE ---
+saveRDS(clean, here("data/processed/newfile_clean.rds"))
+```
+
+::: {.yourturn}
+**Your turn**
+
+1. Clean `dirty_data.xlsx` yourself from scratch without looking back at the
+   pipeline above. Compare your result.
+2. In the cleaned data, use `get_dupes()` on different column combinations.
+   Which combination identifies genuinely duplicated *people* rather than
+   legitimate repeated rows?
+3. `data/defense.xlsx` has a `country` column with values like `"Ukraine:"` and
+   `"Oman:"` — trailing colons. Read it, strip the colons with
+   `str_remove(country, ":$")`, and check with `count()`. What does `$` mean in
+   that pattern?
+4. In `car-prices.xlsx`, compute the median price by make. Which make has the
+   widest price range?
+5. Take `District level Data.xlsx`, clean the names, and list every column that
+   is more than 20% missing.
+:::

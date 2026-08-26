@@ -1,0 +1,289 @@
+# Case Study: CPI and Inflation {#sec-cpi}
+
+Inflation is the most politically charged number the Pakistan Bureau of
+Statistics publishes. This chapter builds an inflation analysis from the
+group-wise urban CPI series, and along the way covers the two things that trip
+people up: fiscal years, and base-year changes.
+
+```{r}
+library(tidyverse)
+library(scales)
+library(here)
+
+cpi <- read_csv(here("data/cpi_urban_groupwise_tidy_monthly.csv"))
+glimpse(cpi)
+```
+
+Each row is one commodity group in one month. `description` names the group,
+`index_value` is the index, and `base_year` records which base the index is
+built on.
+
+## What is in the file?
+
+```{r}
+cpi |> count(description, sort = TRUE) |> head(15)
+```
+
+```{r}
+cpi |> summarise(from = min(date), to = max(date), n_months = n_distinct(date))
+```
+
+## The base-year problem
+
+```{r}
+cpi |> count(base_year, fiscal_year) |> head(12)
+```
+
+PBS moved from a 2007-08 base to a 2015-16 base, effective from FY2019-20. This
+is not a cosmetic change:
+
+- The index levels **reset** — an index of 250 on the old base becomes roughly
+  100 on the new one.
+- The **basket** changed. Commodity weights were revised, items were added and
+  removed.
+- **Commodity codes were reassigned.** The same numeric code can refer to
+  different things before and after.
+
+```{r}
+cpi |>
+  filter(description == "General") |>
+  summarise(min_index = min(index_value), max_index = max(index_value),
+            .by = base_year)
+```
+
+::: {.callout-warning}
+## Never join PBS commodity data on numeric codes
+Because codes were reassigned at the base change, joining old and new files on
+`cmdty_code` silently pairs unrelated commodities. Join on the description text
+instead, after normalising whitespace and case:
+
+```r
+mutate(desc_key = str_squish(str_to_lower(description)))
+```
+
+You will still have to reconcile some renamed groups by hand, but at least the
+mismatches will be visible.
+:::
+
+Plotting both bases in one line produces a chart with a cliff in it:
+
+```{r}
+#| fig-height: 3.5
+cpi |>
+  filter(description == "General") |>
+  ggplot(aes(x = date, y = index_value, colour = base_year)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("2007-08" = "#c9a227", "2015-16" = "#0f2440")) +
+  labs(x = NULL, y = "Index", colour = "Base year",
+       title = "The index level resets at the base change") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+The right response is not to splice the two series together with a linking
+factor unless you know what you are doing. For most purposes, work in **growth
+rates**, which are comparable across bases in a way that levels are not.
+
+## Computing inflation
+
+Year-on-year inflation is the percentage change from the same month a year ago.
+Since the data is monthly and ordered, `lag(x, 12)` gives you the value twelve
+months back:
+
+```{r}
+inflation <- cpi |>
+  arrange(description, base_year, date) |>
+  mutate(
+    yoy = 100 * (index_value / lag(index_value, 12) - 1),
+    .by = c(description, base_year)
+  )
+
+inflation |>
+  filter(description == "General", !is.na(yoy)) |>
+  select(date, base_year, index_value, yoy) |>
+  tail(6)
+```
+
+::: {.callout-warning}
+## `lag()` requires correct sorting and grouping
+`lag()` looks at the previous row, not the previous date. If the data is not
+sorted, or if you forget to group by commodity, you will compute the change
+between two unrelated observations and get a plausible-looking wrong number.
+
+The `arrange()` before and the `.by =` inside are both mandatory. Grouping by
+`base_year` as well prevents a spurious spike where the two series meet.
+:::
+
+```{r}
+#| fig-height: 4
+inflation |>
+  filter(description == "General", !is.na(yoy)) |>
+  ggplot(aes(x = date, y = yoy / 100)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line(colour = "#0f2440", linewidth = 0.9) +
+  scale_y_continuous(labels = percent_format()) +
+  labs(
+    title = "Urban CPI inflation, year-on-year",
+    x = NULL, y = "Inflation rate",
+    caption = "Source: Pakistan Bureau of Statistics, urban CPI."
+  ) +
+  theme_minimal()
+```
+
+## Which groups drove it?
+
+Comparing groups is where the interesting policy content is. Take the most
+recent twelve months on the current base:
+
+```{r}
+latest <- inflation |>
+  filter(base_year == "2015-16", !is.na(yoy)) |>
+  filter(date == max(date)) |>
+  select(description, yoy) |>
+  arrange(desc(yoy))
+
+latest |> head(12)
+```
+
+```{r}
+#| fig-height: 5
+latest |>
+  filter(description != "General") |>
+  slice_max(abs(yoy), n = 12) |>
+  ggplot(aes(x = yoy / 100, y = fct_reorder(description, yoy))) +
+  geom_col(aes(fill = yoy > 0)) +
+  geom_vline(xintercept = 0, colour = "grey40") +
+  scale_fill_manual(values = c("TRUE" = "#b3541e", "FALSE" = "#0f2440"),
+                    guide = "none") +
+  scale_x_continuous(labels = percent_format()) +
+  labs(x = "Year-on-year change", y = NULL,
+       title = "Inflation by commodity group, latest month") +
+  theme_minimal()
+```
+
+## Food versus non-food
+
+A standard policy cut, because food inflation hits poorer households hardest:
+
+```{r}
+#| fig-height: 4
+inflation |>
+  filter(
+    base_year == "2015-16",
+    str_detect(description, regex("^General|^Food", ignore_case = TRUE)),
+    !is.na(yoy)
+  ) |>
+  ggplot(aes(x = date, y = yoy / 100, colour = description)) +
+  geom_hline(yintercept = 0, colour = "grey70") +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c("#0f2440", "#c9a227")) +
+  scale_y_continuous(labels = percent_format()) +
+  labs(x = NULL, y = "Year-on-year inflation", colour = NULL,
+       title = "Food inflation is more volatile than headline") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+`str_detect()` with a regular expression is how you filter on text patterns.
+`^Food` means "starts with Food"; `regex(..., ignore_case = TRUE)` makes it
+case-insensitive, which protects you against inconsistent capitalisation in the
+source.
+
+## Fiscal years
+
+Pakistan's fiscal year runs July to June. FY2024-25 means July 2024 to June
+2025. Almost every official publication reports on this basis, so you need to
+be able to construct it:
+
+```{r}
+cpi_fy <- cpi |>
+  mutate(
+    cal_year  = year(date),
+    cal_month = month(date),
+    fy_start  = if_else(cal_month >= 7, cal_year, cal_year - 1L),
+    fy_label  = paste0(fy_start, "-", fy_start + 1)
+  )
+
+cpi_fy |> select(date, cal_year, cal_month, fy_label) |> head(8)
+```
+
+The logic: if the month is July or later, the fiscal year started this calendar
+year; otherwise it started last year.
+
+Annual averages by fiscal year:
+
+```{r}
+cpi_fy |>
+  filter(description == "General") |>
+  summarise(
+    fy_avg   = mean(index_value),
+    n_months = n(),
+    .by = c(fy_label, base_year)
+  ) |>
+  arrange(fy_label) |>
+  head(10)
+```
+
+::: {.callout-note}
+## Check `n_months`
+A complete fiscal year has twelve months. Any row showing fewer is a partial
+year — usually the first or last in the file — and its average is not
+comparable to the others. This is exactly the kind of thing an audit column
+catches and a bare `mean()` hides.
+:::
+
+There is a pre-computed annual file for comparison:
+
+```{r}
+annual <- read_csv(here("data/cpi_urban_groupwise_tidy_annual.csv"))
+annual |> filter(description == "General") |> head(6)
+```
+
+Cross-checking your own computation against a published aggregate is always
+worth doing. If they disagree, you have learned something about how the
+official figure is constructed.
+
+## Cumulative change
+
+How much has the price level risen since a chosen starting point?
+
+```{r}
+#| fig-height: 4
+cpi |>
+  filter(base_year == "2015-16",
+         description %in% c("General", "Food & Non-alcoholic Bev.",
+                            "Transport", "Education")) |>
+  arrange(description, date) |>
+  mutate(indexed = 100 * index_value / first(index_value), .by = description) |>
+  ggplot(aes(x = date, y = indexed, colour = description)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(
+    x = NULL, y = "Index (first month = 100)", colour = NULL,
+    title = "Cumulative price change since the base rebasing"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+Rebasing every series to 100 at a common starting point is the standard way to
+compare things measured on different scales. `first()` inside a grouped
+`mutate()` does it in one line.
+
+::: {.yourturn}
+**Your turn**
+
+1. Compute month-on-month inflation using `lag(index_value, 1)`. Why is it much
+   noisier than the year-on-year measure?
+2. Which commodity group has the highest standard deviation of year-on-year
+   inflation on the 2015-16 base? What does that volatility mean for a household
+   budgeting around it?
+3. Build a fiscal-year table of average General inflation, filtering out any
+   incomplete years.
+4. Compare your fiscal-year averages against
+   `cpi_urban_groupwise_tidy_annual.csv`. Do they match? Investigate any
+   difference.
+5. Read `data/pbs_cpi_raw.csv`, which has separate urban, rural and wholesale
+   series. Plot urban against rural inflation. Which is consistently higher,
+   and can you suggest why?
+:::

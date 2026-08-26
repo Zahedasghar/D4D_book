@@ -1,0 +1,226 @@
+# Datasets Used in This Book {#sec-datasets .unnumbered}
+
+Every dataset referenced in the book lives in the `data/` folder of the
+companion repository. This appendix documents each one — what it is, where it
+came from, and what to watch out for.
+
+```{r}
+#| include: false
+library(tidyverse)
+library(here)
+```
+
+## `Alifailan.csv`
+
+**District school infrastructure rankings, 2016.**
+
+Source: Alif Ailaan district education rankings.
+146 rows, one per district.
+
+| Column | Meaning |
+|---|---|
+| `Rank 2016` | Overall infrastructure rank |
+| `District`, `Province` | Identifiers |
+| `infrastructure score` | Composite score, 0-100 |
+| `Electricity` | % of schools with electricity |
+| `Drinking water` | % with drinking water |
+| `Toilet` | % with a functional toilet |
+| `Boundary wall` | % with a boundary wall |
+| `Building condition satisfactory` | % rated satisfactory |
+
+**Watch out for:** column names contain spaces — run `clean_names()`. Province
+labels use `"Khyber Pakhtunkhwa"` and `"Gilgit Baltistan"` in full, which do not
+match the abbreviations used in the MPI files.
+
+## `pakistan_mpi_district_2019_20.csv`
+
+**Multidimensional Poverty Index by district, 2019-20.**
+
+Source: National MPI report. 126 districts.
+
+| Column | Meaning |
+|---|---|
+| `province`, `district` | Identifiers |
+| `mpi`, `mpi_lo`, `mpi_hi` | MPI with 95% confidence bounds |
+| `h_incidence`, `h_lo`, `h_hi` | Headcount ratio (%) with bounds |
+| `a_intensity`, `a_lo`, `a_hi` | Intensity of deprivation (%) with bounds |
+| `pop_share` | District share of national population |
+| `n_poor_thousands` | Number of poor people, thousands |
+
+**Watch out for:** provinces are abbreviated (`"KP"`, not
+`"Khyber Pakhtunkhwa"`). MPI ≈ (H/100) × (A/100) — verify this identity before
+using the file.
+
+## `pakistan_district_mpi_2015.csv`
+
+**MPI by district, 2015.** 115 districts.
+
+| Column | Meaning |
+|---|---|
+| `source_year`, `province`, `district` | Identifiers |
+| `MPI`, `headcount_pct`, `intensity_pct` | Core measures |
+| `education_contribution_pct` and similar | Dimension contributions |
+| `MPI_rank` | National rank |
+
+**Watch out for:** provinces are UPPERCASE. Column names are capitalised
+differently from the 2019-20 file. Several districts were split or renamed
+between the two rounds — see @sec-poverty.
+
+## `cpi_urban_groupwise_tidy_monthly.csv`
+
+**Urban CPI by commodity group, monthly.** ~13,800 rows.
+
+| Column | Meaning |
+|---|---|
+| `date` | First of the month |
+| `fiscal_year` | e.g. `"2015-2016"` |
+| `base_year` | `"2007-08"` or `"2015-16"` |
+| `group_code`, `cmdty_code` | PBS codes |
+| `description` | Commodity group name |
+| `index_value` | The index |
+
+**Watch out for:** the base-year change means index levels reset. Commodity
+codes were reassigned at the same time — join on `description`, never on
+`cmdty_code`.
+
+## `cpi_urban_groupwise_tidy_annual.csv`
+
+The same series aggregated to fiscal-year averages, with `fy_avg_index` in
+place of `index_value`. Useful for cross-checking your own aggregation.
+
+## `pbs_cpi_raw.csv`
+
+**Headline price indices and inflation rates, annual.** 109 rows.
+
+Contains national, urban, rural and wholesale indices on both the old and new
+bases, with the corresponding inflation rates.
+
+**Watch out for:** the `month` column is `NA` for annual rows. The `_oldbase_`
+columns are on the 2007-08 base and are not comparable in level to the others.
+
+## `wfp_food_prices_pak.csv`
+
+**Retail and wholesale food prices by market, 2004 onwards.** ~13,200 rows.
+
+| Column | Meaning |
+|---|---|
+| `date` | Observation date, mid-month |
+| `admin1`, `admin2`, `market`, `market_id` | Location |
+| `latitude`, `longitude` | Market coordinates |
+| `category`, `commodity`, `commodity_id` | What was priced |
+| `unit` | KG, L, unit, and others |
+| `priceflag` | `"actual"`, `"aggregate"`, `"forecast"` |
+| `pricetype` | `"Retail"` or `"Wholesale"` |
+| `currency`, `price`, `usdprice` | The price |
+
+**Watch out for:** **units are not consistent across commodities**. Always
+filter to one unit before aggregating. Also filter `priceflag == "actual"`
+unless you specifically want modelled values. Provinces are UPPERCASE.
+
+## `wfp_markets_pak.csv`
+
+**Market reference table.** 78 markets with `market_id`, `market`, `admin1`,
+`admin2`, `latitude`, `longitude`. Joins to the price file on `market_id`.
+
+## `District level Data.xlsx`
+
+**District-level health, nutrition and ICT indicators**, largely from MICS.
+
+Around 30 columns covering stunting, wasting, breastfeeding, electricity
+access, telephone and internet access, women's mobile ownership and ICT skills,
+neonatal and infant mortality, antenatal care, skilled birth attendance, and
+immunisation coverage.
+
+**Watch out for:** several column headers contain embedded line breaks
+(`"WASTING\n(MICS)"`). `clean_names()` handles this. Missingness varies
+considerably by indicator.
+
+## `Dist names.xlsx`
+
+**A district name crosswalk.** Two columns: `Dist_shp` (names as they appear in
+the shapefile, uppercase) and `Dist_mics` (names as they appear in MICS data).
+
+This is exactly the kind of lookup table @sec-joins argues you should build.
+Note that the two columns are *not* aligned row-by-row — they are two separate
+lists of names, and reconciling them is the exercise.
+
+## `dirty_data.xlsx`
+
+**A deliberately messy spreadsheet** used in @sec-cleaning. Teacher records with
+a note row above the header, blank rows and columns, a "do not edit!" column,
+two identically named columns, Excel serial dates, and duplicate records.
+
+## `wide_data.xlsx`
+
+**A monthly series in wide format**, 2005 onwards. One `year` column and twelve
+month columns. Used in @sec-tidy to demonstrate `pivot_longer()`.
+
+## `car-prices.xlsx`
+
+**Pakistani car model prices.** Two columns: `Cars` and `Prices`.
+
+**Watch out for:** prices are stored as text (`"PKR 1,976,000"`), and rows
+naming a manufacturer with no price are interleaved as category headers.
+
+## `defense.xlsx`
+
+**Defence spending as a share of the economy, by country.** Columns: `rank`,
+`countries` (a flag emoji), `country`, `% defense of economy`.
+
+**Watch out for:** many country names have a trailing colon (`"Ukraine:"`),
+which will break any join.
+
+## `shape_file/`
+
+**Administrative boundary shapefiles.**
+
+- `District_Boundary.shp` — 161 polygons, fields `PROVINCE`, `DISTRICT`,
+  `ADMIN_UNIT`
+- `Provincial_Boundary.shp` — 8 polygons
+- `National_Boundary.shp` — national outline
+- `Tehsil_Boundary.shp` — tehsil level
+
+**Watch out for:** names are UPPERCASE. The province field includes
+`"AZAD KASHMIR"` and `"INDIAN OCCUPIED KASHMIR"` following the convention of
+the publishing agency; see @sec-maps on handling disputed-territory labelling
+and disclaimers. Every shapefile needs its companion `.dbf`, `.shx` and `.prj`
+files present in the same folder.
+
+## Loading everything at once
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(sf)
+library(here)
+
+alif      <- read_csv(here("data/Alifailan.csv")) |> clean_names()
+mpi_new   <- read_csv(here("data/pakistan_mpi_district_2019_20.csv"))
+mpi_old   <- read_csv(here("data/pakistan_district_mpi_2015.csv"))
+cpi       <- read_csv(here("data/cpi_urban_groupwise_tidy_monthly.csv"))
+cpi_fy    <- read_csv(here("data/cpi_urban_groupwise_tidy_annual.csv"))
+prices    <- read_csv(here("data/wfp_food_prices_pak.csv"))
+markets   <- read_csv(here("data/wfp_markets_pak.csv"))
+
+districts <- read_excel(here("data/District level Data.xlsx")) |> clean_names()
+dirty     <- read_excel(here("data/dirty_data.xlsx"), skip = 1) |> clean_names()
+wide      <- read_excel(here("data/wide_data.xlsx")) |> clean_names()
+cars      <- read_excel(here("data/car-prices.xlsx")) |> clean_names()
+
+districts_sf <- st_read(here("data/shape_file/District_Boundary.shp"), quiet = TRUE)
+```
+
+## Larger datasets not included
+
+Some sources used in the d4d workshops are too large to distribute here:
+
+- **PDHS Children's Recode** (`PKKR71FL.DTA`, ~93 MB) — register at
+  [dhsprogram.com](https://dhsprogram.com) to download.
+- **HIES 2024-25 microdata** — request from PBS.
+- **MICS provincial files** — available from
+  [mics.unicef.org](https://mics.unicef.org).
+
+Keep these in `data/raw/` and add them to `.gitignore`. Committing a 93 MB
+`.dta` file to git is a mistake that is painful to undo.

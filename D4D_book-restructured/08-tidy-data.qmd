@@ -1,0 +1,285 @@
+# Tidy Data and Reshaping {#sec-tidy}
+
+Two datasets can contain identical information and be shaped completely
+differently. One shape makes analysis easy; the other makes it painful. This
+chapter explains which is which, and how to move between them.
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(here)
+```
+
+## The three rules
+
+Data is **tidy** when:
+
+1. Each **variable** is a column.
+2. Each **observation** is a row.
+3. Each **type of observational unit** is a table.
+
+That sounds abstract until you see the alternative.
+
+## Wide data
+
+Open `wide_data.xlsx`:
+
+```{r}
+wide <- read_excel(here("data/wide_data.xlsx")) |> clean_names()
+wide |> head(4)
+```
+
+Thirteen columns: a year, then one per month. This is a perfectly reasonable
+way to *display* a monthly series to a human. It is a bad way to *compute* with
+one.
+
+Ask a simple question: what was the highest value in the whole series? In this
+shape you have to reach across twelve columns:
+
+```{r}
+#| eval: false
+max(c(wide$jan, wide$feb, wide$mar, wide$apr, wide$may, wide$jun,
+      wide$jul, wide$aug, wide$sep, wide$oct, wide$nov, wide$dec),
+    na.rm = TRUE)
+```
+
+And to plot it over time you would need twelve separate `geom_line()` calls, or
+some manual reassembly. The problem is that **month is a variable, but it is
+stored in the column names**. The values in the header row are data.
+
+## `pivot_longer()`
+
+```{r}
+long <- wide |>
+  pivot_longer(
+    cols      = -year,
+    names_to  = "month",
+    values_to = "value"
+  )
+
+long |> head(6)
+nrow(long)
+```
+
+Three arguments do the work:
+
+- `cols` — which columns to gather. `-year` means "everything except year".
+- `names_to` — the name of the new column that will hold the old column names.
+- `values_to` — the name of the new column that will hold the values.
+
+Now every question is easy:
+
+```{r}
+long |> slice_max(value, n = 3)
+```
+
+```{r}
+long |> summarise(mean_value = mean(value, na.rm = TRUE), .by = year) |> head(4)
+```
+
+### Making the months usable
+
+Month is currently text in the wrong order — R would sort it alphabetically,
+putting April first. Convert it to an ordered factor:
+
+```{r}
+month_levels <- c("jan","feb","mar","apr","may","jun",
+                  "jul","aug","sep","oct","nov","dec")
+
+long <- long |>
+  mutate(month = factor(month, levels = month_levels))
+
+levels(long$month)
+```
+
+Better still, build a real date, which lets you use every date function in R:
+
+```{r}
+long <- long |>
+  mutate(
+    month_num = match(as.character(month), month_levels),
+    date      = as.Date(sprintf("%d-%02d-01", year, month_num))
+  )
+
+long |> select(year, month, date, value) |> head(4)
+```
+
+Now plotting is one line:
+
+```{r}
+#| fig-height: 4
+long |>
+  ggplot(aes(x = date, y = value)) +
+  geom_line(colour = "#0f2440", linewidth = 0.7) +
+  labs(x = NULL, y = "Index value", title = "Monthly series, 2005 onwards") +
+  theme_minimal()
+```
+
+## `pivot_wider()`
+
+The reverse operation. It is what you want for **presentation**, and for the
+handful of computations that genuinely need a matrix layout.
+
+```{r}
+long |>
+  select(year, month, value) |>
+  pivot_wider(names_from = month, values_from = value) |>
+  head(3)
+```
+
+A more useful example — provincial summary as a display table:
+
+```{r}
+alif <- read_csv(here("data/Alifailan.csv")) |> clean_names()
+
+alif |>
+  mutate(band = if_else(infrastructure_score >= 80, "Adequate", "Deficient")) |>
+  count(province, band) |>
+  pivot_wider(names_from = band, values_from = n, values_fill = 0)
+```
+
+`values_fill = 0` matters: where a combination does not occur, you get `NA` by
+default, but for counts the honest value is zero.
+
+::: {.callout-tip}
+## Rule of thumb
+Compute long, present wide. Do all your grouping, summarising and plotting in
+long format, then pivot wider only as the final step before showing a table to
+a human.
+:::
+
+## More selective pivoting
+
+Real data often has some ID columns and some measure columns. Select the
+measures explicitly:
+
+```{r}
+alif_long <- alif |>
+  pivot_longer(
+    cols      = c(electricity, drinking_water, toilet, boundary_wall),
+    names_to  = "facility",
+    values_to = "pct_schools"
+  )
+
+alif_long |> select(district, province, facility, pct_schools) |> head(6)
+```
+
+This shape is exactly what `ggplot2` wants for a faceted or grouped chart:
+
+```{r}
+#| fig-height: 4.5
+alif_long |>
+  summarise(mean_pct = mean(pct_schools, na.rm = TRUE),
+            .by = c(province, facility)) |>
+  ggplot(aes(x = mean_pct, y = fct_reorder(province, mean_pct))) +
+  geom_col(fill = "#0f2440") +
+  facet_wrap(~ facility) +
+  labs(x = "Mean % of schools", y = NULL) +
+  theme_minimal()
+```
+
+Producing that from wide data would be genuinely awkward. From long data it is
+one pivot and one plot.
+
+## Splitting and combining columns
+
+Sometimes one column holds two variables. The CPI data has a `fiscal_year`
+column like `"2015-2016"`:
+
+```{r}
+cpi <- read_csv(here("data/cpi_urban_groupwise_tidy_annual.csv"))
+cpi |> select(fiscal_year, description, fy_avg_index) |> head(3)
+```
+
+Split it:
+
+```{r}
+cpi |>
+  separate_wider_delim(
+    fiscal_year,
+    delim = "-",
+    names = c("fy_start", "fy_end")
+  ) |>
+  select(fy_start, fy_end, description) |>
+  head(3)
+```
+
+And the reverse:
+
+```{r}
+cpi |>
+  separate_wider_delim(fiscal_year, delim = "-", names = c("fy_start", "fy_end")) |>
+  unite("fy_label", fy_start, fy_end, sep = "/") |>
+  select(fy_label, description) |>
+  head(3)
+```
+
+::: {.callout-note}
+## Older function names
+You may meet `separate()` and `gather()`/`spread()` in existing code. They are
+superseded — still functional, but no longer developed. The current names are
+`separate_wider_delim()` and `pivot_longer()`/`pivot_wider()`. If you are
+maintaining old code there is no urgency to change it, but write new code with
+the new names.
+:::
+
+## Handling missing values in a pivot
+
+When you pivot longer, cells that were empty become explicit `NA` rows. You
+often want them gone:
+
+```{r}
+#| eval: false
+pivot_longer(cols = -year, names_to = "month", values_to = "value",
+             values_drop_na = TRUE)
+```
+
+Be deliberate about this. Dropping missing rows changes your denominators. If
+you compute `mean()` on the result, you are averaging only the months that
+reported — which is fine if you know that is what you are doing, and misleading
+if you do not.
+
+## Nested column names
+
+Sometimes column names encode two things at once — `pop_2020`, `pop_2021`,
+`gdp_2020`, `gdp_2021`. Split them in the pivot:
+
+```{r}
+demo <- tibble(
+  district  = c("Lahore", "Karachi"),
+  pop_2020  = c(12.6, 19.8),
+  pop_2021  = c(12.9, 20.1),
+  gdp_2020  = c(45.2, 78.1),
+  gdp_2021  = c(47.8, 80.4)
+)
+
+demo |>
+  pivot_longer(
+    cols          = -district,
+    names_to      = c("measure", "year"),
+    names_sep     = "_",
+    values_to     = "value"
+  )
+```
+
+`names_to` takes a vector of two names, and `names_sep` says where to split.
+This is a common shape in World Bank and PBS exports and the one-step solution
+saves a lot of manual work.
+
+::: {.yourturn}
+**Your turn**
+
+1. Pivot `wide_data.xlsx` to long. What was the lowest value recorded, and in
+   which year and month?
+2. From the long version, compute the annual mean for each year and plot it as
+   a line.
+3. Take `alif` and pivot all six facility columns longer. Which single facility
+   has the lowest national mean?
+4. From that long version, produce a wide table with provinces as rows and
+   facilities as columns, showing the provincial mean of each. Round to one
+   decimal.
+5. Read `cpi_urban_groupwise_tidy_monthly.csv`. It is already long. Pivot it
+   wider so each `description` is a column and each `date` is a row. How many
+   columns do you get, and why might this shape be a bad idea to work with?
+:::

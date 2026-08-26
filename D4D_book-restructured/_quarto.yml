@@ -1,0 +1,97 @@
+project:
+  type: book
+  output-dir: docs
+  execute-dir: project
+
+book:
+  title: "Data Analysis with R"
+  subtitle: "A Practical Introduction Using Pakistani Data"
+  author: "Zahid Asghar"
+  date: today
+  date-format: "MMMM YYYY"
+  favicon: images/d4d-logo.png
+  search: true
+  page-navigation: true
+  reader-mode: true
+
+  repo-url: https://github.com/Zahedasghar/D4D_book
+  repo-actions: [edit, issue]
+
+  sidebar:
+    style: docked
+    background: light
+
+  page-footer:
+    left: "Data for Development (d4d)"
+    right: "Built with [Quarto](https://quarto.org)"
+
+  chapters:
+    - index.qmd
+
+    - part: "Part I — Getting Started"
+      chapters:
+        - 01-why-r.qmd
+        - 02-installing.qmd
+        - 03-r-basics.qmd
+        - 04-projects-and-paths.qmd
+
+    - part: "Part II — Getting Data In"
+      chapters:
+        - 05-importing-data.qmd
+        - 06-cleaning-messy-data.qmd
+
+    - part: "Part III — Wrangling"
+      chapters:
+        - 07-dplyr-verbs.qmd
+        - 08-tidy-data.qmd
+        - 09-joining-data.qmd
+
+    - part: "Part IV — Exploring and Presenting"
+      chapters:
+        - 10-eda.qmd
+        - 11-ggplot2.qmd
+        - 12-tables.qmd
+
+    - part: "Part V — Pakistani Data in Practice"
+      chapters:
+        - 13-cpi-inflation.qmd
+        - 14-food-prices.qmd
+        - 15-district-poverty.qmd
+        - 16-maps.qmd
+
+    - part: "Part VI — Sharing Your Work"
+      chapters:
+        - 17-quarto-reports.qmd
+        - 18-where-next.qmd
+
+  appendices:
+    - appendix-datasets.qmd
+    - appendix-troubleshooting.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    theme:
+      light: [cosmo, custom.scss]
+    code-link: true
+    code-copy: true
+    code-overflow: wrap
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    fig-width: 8
+    fig-height: 5
+    fig-align: center
+    df-print: paged
+
+execute:
+  echo: true
+  warning: false
+  message: false
+  freeze: auto
+
+knitr:
+  opts_chunk:
+    comment: "#>"
+    collapse: true

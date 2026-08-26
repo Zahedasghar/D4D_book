@@ -1,0 +1,335 @@
+# Importing Data {#sec-importing}
+
+Pakistani data arrives in four formats, and you will meet all of them:
+
+| Format | Where it comes from | Package |
+|---|---|---|
+| `.csv` | HDX, World Bank, OWID, exported tables | `readr` |
+| `.xlsx` | PBS, provincial bureaus, most ministries | `readxl` |
+| `.dta` | HIES, PSLM, LFS microdata (Stata) | `haven` |
+| `.sav` | MICS, some PDHS extracts (SPSS) | `haven` |
+
+This chapter reads each one, and — more importantly — teaches you to check what
+you got rather than assuming it is fine.
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(haven)
+library(janitor)
+library(here)
+```
+
+## CSV files
+
+The simplest case:
+
+```{r}
+alif <- read_csv(here("data/Alifailan.csv"))
+```
+
+`read_csv()` prints a message telling you how it guessed each column type. Read
+it. It is the first line of defence against a numeric column being silently
+read as text.
+
+```{r}
+glimpse(alif)
+```
+
+This is the Alif Ailaan district education ranking. Note the column names:
+`Rank 2016`, `infrastructure score`, `Drinking water`. Spaces and inconsistent
+capitalisation make these painful to type, and you would have to write
+`` `Drinking water` `` with backticks every time.
+
+Fix it immediately:
+
+```{r}
+alif <- alif |> clean_names()
+names(alif)
+```
+
+`clean_names()` from janitor lowercases everything, replaces spaces with
+underscores, and strips characters that cause trouble. Make this the second
+line of every import you ever write.
+
+### Common CSV problems
+
+**The file uses semicolons.** Common in exports from software configured for
+European locales.
+
+```{r}
+#| eval: false
+read_csv2("file.csv")            # semicolon separator, comma decimal
+read_delim("file.csv", delim = "|")   # anything else
+```
+
+**There are junk rows above the header.**
+
+```{r}
+#| eval: false
+read_csv(here("data/file.csv"), skip = 3)
+```
+
+**Missing values are coded oddly.** Statistical agencies use all sorts of
+sentinels:
+
+```{r}
+#| eval: false
+read_csv(here("data/file.csv"), na = c("", "NA", "-", "..", "N/A", "999"))
+```
+
+That last one matters. If `999` means "not reported" and you do not declare it,
+your mean will be spectacularly wrong and nothing will warn you.
+
+**A column is being guessed wrong.** `read_csv()` looks at the first 1000 rows.
+If a district code is numeric for 1000 rows and then hits `03-A`, it breaks.
+Force the type:
+
+```{r}
+#| eval: false
+read_csv(here("data/file.csv"),
+         col_types = cols(district_code = col_character()))
+```
+
+## Excel files
+
+```{r}
+#| message: false
+districts <- read_excel(here("data/District level Data.xlsx"))
+dim(districts)
+```
+
+Before reading anything, see what sheets exist:
+
+```{r}
+excel_sheets(here("data/District level Data.xlsx"))
+```
+
+Then read the one you want by name or number:
+
+```{r}
+#| eval: false
+read_excel(here("data/file.xlsx"), sheet = "Table 3")
+read_excel(here("data/file.xlsx"), sheet = 2)
+```
+
+Look at what we actually got:
+
+```{r}
+names(districts) |> head(8)
+```
+
+Some of these column names contain literal line breaks — `"WASTING\n(MICS)"` —
+because someone formatted the header cell to wrap. This is exactly what
+`clean_names()` handles:
+
+```{r}
+districts <- districts |> clean_names()
+names(districts) |> head(8)
+```
+
+### Reading part of a sheet
+
+Excel files often have a title, a blank row, then the table, then footnotes.
+`readxl` gives you three tools:
+
+```{r}
+#| eval: false
+# Skip rows above the table
+read_excel(path, skip = 4)
+
+# Read only the first N rows of data
+read_excel(path, n_max = 30)
+
+# Read an exact cell range
+read_excel(path, range = "B5:H42")
+
+# Range on a named sheet
+read_excel(path, range = "Table1!A3:F50")
+```
+
+`range =` is the precise tool when the layout is stable. `skip =` plus
+`n_max =` is more forgiving when the table might grow.
+
+::: {.callout-warning}
+## Excel dates arrive as numbers
+Excel stores dates as days since 1899-12-30. When a date column comes in as
+`39690` rather than a date, convert it:
+
+```r
+library(janitor)
+df |> mutate(hire_date = excel_numeric_to_date(hire_date))
+```
+
+You will see this in action in @sec-cleaning.
+:::
+
+## Stata files
+
+Stata `.dta` is the format of Pakistani survey microdata — HIES, PSLM, the
+Labour Force Survey.
+
+```{r}
+#| eval: false
+library(haven)
+
+hies <- read_dta(here("data/raw/sec_1b_emp_income.dta"))
+glimpse(hies)
+```
+
+Stata files carry two things a CSV cannot: **value labels** and **variable
+labels**. Both are preserved by `haven`, but they change how the data behaves,
+which surprises people.
+
+A labelled column has class `haven_labelled`:
+
+```{r}
+#| eval: false
+class(hies$province)
+#> [1] "haven_labelled" "vctrs_vctr" "double"
+```
+
+Underneath it is a number (1, 2, 3, 4) with a lookup table attached (Punjab,
+Sindh, KP, Balochistan). This means string comparisons silently fail:
+
+```{r}
+#| eval: false
+# Returns zero rows even though Punjab is obviously present
+hies |> filter(province == "Punjab")
+```
+
+The filter compares the *underlying numbers* against the text `"Punjab"`, finds
+no match, and returns nothing. No error, no warning — just an empty result,
+which is far more dangerous than a crash.
+
+Convert before comparing:
+
+```{r}
+#| eval: false
+hies <- hies |>
+  mutate(across(where(is.labelled), ~ as.character(as_factor(.x))))
+```
+
+`as_factor()` swaps in the labels; `as.character()` turns the factor into plain
+text. After this, `filter(province == "Punjab")` behaves as you expect.
+
+::: {.callout-tip}
+## Inspect the labels first
+Before converting, see what the codes mean:
+
+```r
+attr(hies$province, "labels")
+count(hies, province)
+```
+
+Sometimes the labels are missing for some values — a province coded `5` with no
+label attached. Islamabad is a recurring offender in PBS files. Finding this
+before you convert saves an afternoon.
+:::
+
+Variable labels — the long descriptions — are worth keeping for documentation:
+
+```{r}
+#| eval: false
+# See all variable labels at once
+map_chr(hies, ~ attr(.x, "label") %||% NA_character_) |>
+  enframe(name = "variable", value = "description")
+```
+
+## SPSS files
+
+Nearly identical, different function:
+
+```{r}
+#| eval: false
+mics <- read_sav(here("data/Birth.sav"))
+```
+
+Everything said about labelled columns applies equally. Same conversion, same
+trap.
+
+## Always audit after import
+
+Reading a file is not the same as understanding it. Run these four checks every
+single time.
+
+**1. Dimensions — is it the size you expected?**
+
+```{r}
+dim(alif)
+```
+
+146 districts. If the source document says 147, one row is missing and you want
+to know now, not after you have built five charts.
+
+**2. Structure — are the types right?**
+
+```{r}
+glimpse(districts)
+```
+
+Scan for numeric columns that came in as `<chr>`. That means something in the
+column is not a number — a footnote marker, a dash, a "n.a.".
+
+**3. Missingness — where are the holes?**
+
+```{r}
+districts |>
+  summarise(across(everything(), ~ sum(is.na(.x)))) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "n_missing") |>
+  filter(n_missing > 0) |>
+  arrange(desc(n_missing))
+```
+
+**4. Categories — are the labels consistent?**
+
+```{r}
+alif |> count(province, sort = TRUE)
+```
+
+This one catches a lot. `"Punjab"` and `"punjab"` and `"PUNJAB"` are three
+different values to R. So are `"KP"` and `"Khyber Pakhtunkhwa"`. Whenever you
+plan to join or group by a column, count it first.
+
+::: {.callout-note}
+## The audit is the work
+It is tempting to treat these checks as a formality before the real analysis.
+They are the real analysis. Almost every wrong number in published applied work
+traces back to something an audit like this would have caught in ten seconds —
+a duplicated row, an unlabelled category, a "999" treated as a value.
+:::
+
+## Writing data out
+
+```{r}
+#| eval: false
+# CSV — universal, but loses column types
+write_csv(alif, here("data/processed/alif_clean.csv"))
+
+# RDS — preserves everything exactly, R-only
+saveRDS(alif, here("data/processed/alif_clean.rds"))
+
+# Excel — when a colleague insists
+writexl::write_xlsx(alif, here("output/alif_clean.xlsx"))
+```
+
+Use `.rds` for anything that stays inside your own pipeline: it round-trips
+factors, dates and labels perfectly. Use `.csv` when handing data to someone
+else, because everything can read it.
+
+::: {.yourturn}
+**Your turn**
+
+1. Read `data/Alifailan.csv` and clean the names. How many districts are in
+   each province?
+2. Read `data/District level Data.xlsx`. How many columns does it have? Which
+   three have the most missing values?
+3. `data/car-prices.xlsx` has only two columns. Read it and run `glimpse()`.
+   Why is `Prices` a character column rather than numeric? (You will fix this
+   in the next chapter.)
+4. Read `data/defense.xlsx` and count the rows. Look at the `country` column
+   with `head(df$country, 10)` — do you notice anything that would break a
+   join?
+5. Write the cleaned Alif Ailaan data to `data/processed/` as both `.csv` and
+   `.rds`. Compare the file sizes.
+:::

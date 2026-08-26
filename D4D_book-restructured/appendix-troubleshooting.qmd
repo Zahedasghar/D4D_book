@@ -1,0 +1,316 @@
+# Troubleshooting {#sec-troubleshooting .unnumbered}
+
+Errors sorted by the message R gives you.
+
+## Object and function errors
+
+### `object 'x' not found`
+
+The object does not exist in your environment. Usually one of:
+
+- A typo. `alif` versus `Alif` — case matters.
+- You never ran the line that created it. Scroll up and run it.
+- You restarted R. Run the script from the top.
+
+```{r}
+#| eval: false
+ls()   # what actually exists right now
+```
+
+### `could not find function "clean_names"`
+
+The package is not loaded. `library(janitor)`.
+
+If that errors too, it is not installed: `install.packages("janitor")`.
+
+### `there is no package called 'janitor'`
+
+Not installed. Install it. If installation fails on Windows, you may need
+Rtools; on Linux you may be missing system libraries, and the error message
+usually names them.
+
+## Data reading errors
+
+### `cannot open file 'data/file.csv': No such file or directory`
+
+R is not looking where you think. Diagnose:
+
+```{r}
+#| eval: false
+getwd()                        # where am I?
+list.files("data")             # what is actually there?
+here::here()                   # where does here() think the root is?
+```
+
+Common causes: you opened the `.R` file directly instead of the `.Rproj`; the
+filename has different capitalisation; the extension is `.CSV` not `.csv`.
+
+Use `here()` and open via the `.Rproj`.
+
+### `unknown input format` from `readRDS()`
+
+You are reading a `.RData` file with the wrong function.
+
+```{r}
+#| eval: false
+readRDS("data/pkir.RData")   # error
+load("data/pkir.RData")      # correct
+```
+
+`.rds` → `readRDS()`, and you assign the result. `.RData` → `load()`, and the
+objects appear with their original names.
+
+### `Error: `path` does not exist` when reading a shapefile
+
+A shapefile is a *set* of files. `.shp` alone is not enough — `.dbf`, `.shx`
+and `.prj` must sit beside it in the same folder.
+
+### Excel: "Error in read_excel: could not find sheet"
+
+```{r}
+#| eval: false
+excel_sheets("data/file.xlsx")   # list them first
+```
+
+Sheet names are case-sensitive and often have trailing spaces.
+
+## Type and coercion errors
+
+### `argument is not numeric or logical`
+
+You are doing arithmetic on text.
+
+```{r}
+#| eval: false
+glimpse(df)   # find the <chr> column that should be <dbl>
+```
+
+Usually caused by a footnote marker, a currency symbol, or a "n.a." somewhere
+in the column. See @sec-cleaning.
+
+### `NAs introduced by coercion`
+
+A warning, not an error. `as.numeric()` met something that is not a number and
+returned `NA`. Find out what:
+
+```{r}
+#| eval: false
+df |> filter(is.na(as.numeric(price)), !is.na(price)) |> distinct(price)
+```
+
+That shows you exactly which values failed.
+
+### A filter on a Stata file returns zero rows
+
+The column is `haven_labelled` — numeric underneath with labels attached — so
+comparing it to text never matches.
+
+```{r}
+#| eval: false
+class(df$province)   # "haven_labelled" confirms it
+
+df <- df |> mutate(across(where(haven::is.labelled),
+                          ~ as.character(haven::as_factor(.x))))
+```
+
+See @sec-importing.
+
+### `invalid 'type' (character) of argument` from `sum()` or `mean()`
+
+Same cause: the column is text. Convert it first.
+
+## Join problems
+
+### The join produced more rows than I started with
+
+The right-hand table has duplicate keys.
+
+```{r}
+#| eval: false
+y |> count(key) |> filter(n > 1)
+```
+
+Deduplicate, aggregate first, or add a second key column. Assert your
+expectation to fail loudly:
+
+```{r}
+#| eval: false
+left_join(x, y, by = join_by(key), relationship = "one-to-one")
+```
+
+### All the joined columns are NA
+
+The keys do not match. Almost always whitespace, case, or spelling.
+
+```{r}
+#| eval: false
+x |> anti_join(y, by = join_by(key)) |> distinct(key)
+y |> anti_join(x, by = join_by(key)) |> distinct(key)
+```
+
+Read both lists. Normalise with `str_squish()` and `str_to_title()`, then apply
+an explicit lookup for the remainder. See @sec-joins.
+
+### `Error: Join columns must be present in data`
+
+The column name is wrong. Check `names()` on both sides — after `clean_names()`
+the name may not be what you expect.
+
+## dplyr behaviour
+
+### `summarise()` returns one row when I expected groups
+
+You forgot the grouping.
+
+```{r}
+#| eval: false
+summarise(df, mean(x), .by = province)
+```
+
+### A `mutate()` after `group_by()` behaves strangely
+
+The grouping is still active. Either `ungroup()`, or use `.by =` instead of
+`group_by()`, which applies only to the one call.
+
+### `filter()` removed rows I wanted to keep
+
+`NA` fails every comparison. `NA > 5` is `NA`, not `TRUE`, so those rows are
+dropped.
+
+```{r}
+#| eval: false
+filter(df, is.na(x) | x > 5)
+```
+
+### `sum()` returns 0 when everything is missing
+
+`rowSums(..., na.rm = TRUE)` on an all-missing row gives `0`, which looks like a
+real value. Track the count of non-missing values separately. See @sec-dplyr.
+
+## ggplot2
+
+### Nothing appears, or `geom_*` requires the following missing aesthetics`
+
+You have not mapped `x` or `y`, or you used `|>` where you needed `+`.
+
+```{r}
+#| eval: false
+ggplot(df, aes(x = a, y = b)) + geom_point()   # + between layers
+```
+
+### Everything is one colour and the legend says "steelblue"
+
+The colour was put inside `aes()`.
+
+```{r}
+#| eval: false
+geom_point(colour = "steelblue")        # correct
+geom_point(aes(colour = "steelblue"))   # wrong
+```
+
+### Bars are in alphabetical order
+
+```{r}
+#| eval: false
+aes(y = fct_reorder(province, value))
+```
+
+### `Removed N rows containing missing values`
+
+A warning telling you `N` observations could not be plotted. That is often
+fine, but check `N` is what you expect — a large number means something went
+wrong upstream.
+
+### Text is unreadable when saved
+
+Set the physical size rather than the font size:
+
+```{r}
+#| eval: false
+ggsave("plot.png", width = 8, height = 5, dpi = 300, bg = "white")
+```
+
+A larger figure makes text relatively smaller, and vice versa.
+
+## Spatial
+
+### `geom_sf()` says the data is not an sf object
+
+The `sf` class was lost, usually by putting the data frame first in a join.
+
+```{r}
+#| eval: false
+left_join(sf_object, df, by = join_by(key))   # correct
+left_join(df, sf_object, by = join_by(key))   # loses sf class
+```
+
+### Points appear in the wrong place, or in the ocean
+
+Longitude and latitude are reversed.
+
+```{r}
+#| eval: false
+st_as_sf(coords = c("longitude", "latitude"), crs = 4326)   # x then y
+```
+
+### `st_crs` mismatch when combining layers
+
+```{r}
+#| eval: false
+layer2 <- st_transform(layer2, st_crs(layer1))
+```
+
+### Areas or distances come out as tiny numbers
+
+You are working in degrees. Transform to a projected CRS in metres first —
+32642 (UTM 42N) or 32643 (UTM 43N) for Pakistan.
+
+## Quarto
+
+### The document renders but a chunk fails
+
+Render runs in a **fresh session**. An object created interactively is not
+available. Every document must create everything it needs.
+
+Restart R and run the whole document top to bottom in the console to find the
+missing step.
+
+### `Error: LaTeX not found` when rendering to PDF
+
+```{r}
+#| eval: false
+install.packages("tinytex")
+tinytex::install_tinytex()
+```
+
+### GitHub Pages shows 404 after publishing
+
+The rendered files are not where Pages is looking. Either set
+`output-dir: docs` in `_quarto.yml` and configure Pages to serve from the
+`main` branch `/docs` folder, or set `output-dir: .` and publish to a
+`gh-pages` branch. See @sec-quarto-reports.
+
+Check that a `.nojekyll` file exists in the served folder — without it, GitHub
+runs Jekyll, which ignores folders beginning with an underscore and breaks the
+site's CSS.
+
+### Changes to my data are not showing up
+
+A cached or frozen chunk. Delete the `_freeze/` folder and re-render.
+
+## General strategy
+
+When you are stuck:
+
+1. **Read the error properly.** It usually names the object or function at
+   fault. Look at that specific thing.
+2. **Isolate.** Run the pipeline one step at a time and print after each. The
+   step where the output stops looking right is your bug.
+3. **Check your assumptions.** `dim()`, `names()`, `class()`, `count()`. Most
+   bugs are the data not being what you thought.
+4. **Restart R and re-run.** A surprising share of problems are stale objects.
+5. **Search the exact message.** Paste it into a search engine, minus your own
+   variable names.
+6. **Make a small reproducible example.** Cut it down to the smallest code that
+   still fails. This usually reveals the answer before you have to ask anyone —
+   and if it does not, it is exactly what you need to post when asking for help.

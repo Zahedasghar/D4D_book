@@ -1,0 +1,328 @@
+# Case Study: Food Prices {#sec-food-prices}
+
+The World Food Programme monitors retail prices in markets across Pakistan and
+publishes the results on the Humanitarian Data Exchange. It is one of the
+richest openly available Pakistani datasets: twenty years, dozens of
+commodities, markets in every province, with coordinates.
+
+This chapter uses it to practise the full cycle — audit, filter, aggregate,
+compare, visualise.
+
+```{r}
+library(tidyverse)
+library(scales)
+library(here)
+
+prices  <- read_csv(here("data/wfp_food_prices_pak.csv"))
+markets <- read_csv(here("data/wfp_markets_pak.csv"))
+
+glimpse(prices)
+```
+
+## Audit first
+
+```{r}
+prices |> summarise(
+  rows       = n(),
+  from       = min(date),
+  to         = max(date),
+  markets    = n_distinct(market),
+  commodities = n_distinct(commodity)
+)
+```
+
+```{r}
+prices |> count(admin1, sort = TRUE)
+```
+
+```{r}
+prices |> count(commodity, sort = TRUE) |> head(15)
+```
+
+```{r}
+prices |> count(unit, sort = TRUE)
+```
+
+That last one is the critical check.
+
+::: {.callout-warning}
+## Never average across different units
+The file contains prices per KG, per litre, per unit, per dozen, and per
+90 KG sack. Averaging them produces a number with no meaning whatsoever, and
+nothing in R will stop you.
+
+Always filter to a single unit before aggregating, or convert explicitly to a
+common basis and document the conversion.
+:::
+
+```{r}
+prices |> count(commodity, unit, sort = TRUE) |> head(12)
+```
+
+Note that the same commodity can appear with more than one unit across the
+series. Check per commodity, not just overall.
+
+```{r}
+prices |> count(pricetype, priceflag)
+```
+
+`priceflag` distinguishes actual observations from aggregated or forecast
+values. For most analysis you want `"actual"` only.
+
+## A clean working subset
+
+```{r}
+wheat <- prices |>
+  filter(
+    commodity == "Wheat flour",
+    unit      == "KG",
+    priceflag == "actual",
+    pricetype == "Retail"
+  ) |>
+  select(date, admin1, admin2, market, price, usdprice)
+
+wheat |> summarise(
+  n = n(),
+  markets = n_distinct(market),
+  from = min(date), to = max(date)
+)
+```
+
+Every filter is deliberate and every one is documented by being visible in the
+code. That is the whole argument for scripts over spreadsheets in one example.
+
+## The national series
+
+```{r}
+#| fig-height: 4
+wheat_national <- wheat |>
+  summarise(
+    mean_price   = mean(price, na.rm = TRUE),
+    median_price = median(price, na.rm = TRUE),
+    n_markets    = n_distinct(market),
+    .by = date
+  ) |>
+  arrange(date)
+
+wheat_national |>
+  ggplot(aes(x = date, y = median_price)) +
+  geom_line(colour = "#0f2440", linewidth = 0.8) +
+  scale_y_continuous(labels = label_currency(prefix = "PKR ")) +
+  labs(
+    title = "Retail wheat flour price, national median",
+    x = NULL, y = "PKR per kg",
+    caption = "Source: WFP price monitoring via HDX."
+  ) +
+  theme_minimal()
+```
+
+Keeping `n_markets` in the summary is not decoration. If early years rest on
+three markets and recent years on thirty, the series is not measuring the same
+thing throughout:
+
+```{r}
+#| fig-height: 3
+wheat_national |>
+  ggplot(aes(x = date, y = n_markets)) +
+  geom_area(fill = "#c9a227", alpha = 0.7) +
+  labs(title = "Number of reporting markets", x = NULL, y = NULL) +
+  theme_minimal()
+```
+
+::: {.callout-note}
+## Composition change is a silent bias
+If the markets entering the sample over time are systematically cheaper or more
+expensive than the existing ones, the national average moves even when no
+individual price changes. Anyone presenting a long price series should check
+this, and almost nobody does.
+:::
+
+## Provincial comparison
+
+```{r}
+#| fig-height: 4.5
+wheat |>
+  filter(date >= as.Date("2015-01-01")) |>
+  summarise(median_price = median(price, na.rm = TRUE),
+            .by = c(date, admin1)) |>
+  ggplot(aes(x = date, y = median_price, colour = admin1)) +
+  geom_line(linewidth = 0.7) +
+  scale_colour_brewer(palette = "Dark2") +
+  scale_y_continuous(labels = label_currency(prefix = "PKR ")) +
+  labs(title = "Wheat flour prices by province",
+       x = NULL, y = "PKR per kg", colour = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Price dispersion across markets
+
+Well-integrated markets should show similar prices. Wide dispersion suggests
+transport bottlenecks, local shortages, or administrative barriers to movement.
+
+```{r}
+#| fig-height: 4
+wheat |>
+  filter(date >= as.Date("2018-01-01")) |>
+  summarise(
+    p10    = quantile(price, 0.10, na.rm = TRUE),
+    median = median(price, na.rm = TRUE),
+    p90    = quantile(price, 0.90, na.rm = TRUE),
+    .by = date
+  ) |>
+  ggplot(aes(x = date)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "#0f2440", alpha = 0.18) +
+  geom_line(aes(y = median), colour = "#0f2440", linewidth = 0.9) +
+  scale_y_continuous(labels = label_currency(prefix = "PKR ")) +
+  labs(
+    title = "Wheat flour: median and 10th-90th percentile across markets",
+    subtitle = "A widening band means prices are diverging between markets",
+    x = NULL, y = "PKR per kg"
+  ) +
+  theme_minimal()
+```
+
+A ribbon plot like this conveys far more than a single average line, and costs
+one extra `geom_`.
+
+## Comparing commodities
+
+Different commodities have wildly different price levels, so index them to a
+common starting point:
+
+```{r}
+#| fig-height: 4.5
+staples <- prices |>
+  filter(
+    commodity %in% c("Wheat flour", "Rice (basmati, broken)", "Sugar",
+                     "Oil (cooking)", "Milk (pasteurized)"),
+    unit %in% c("KG", "L"),
+    priceflag == "actual",
+    date >= as.Date("2015-01-01")
+  ) |>
+  summarise(price = median(price, na.rm = TRUE), .by = c(date, commodity)) |>
+  arrange(commodity, date) |>
+  mutate(indexed = 100 * price / first(price), .by = commodity)
+
+staples |>
+  ggplot(aes(x = date, y = indexed, colour = commodity)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(
+    title = "Staple food prices, indexed to January 2015 = 100",
+    x = NULL, y = "Index", colour = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Seasonality
+
+Agricultural prices follow the harvest calendar:
+
+```{r}
+#| fig-height: 4
+wheat |>
+  mutate(
+    month = month(date, label = TRUE),
+    year  = year(date)
+  ) |>
+  filter(year >= 2015) |>
+  summarise(median_price = median(price, na.rm = TRUE), .by = c(year, month)) |>
+  mutate(rel = 100 * median_price / mean(median_price), .by = year) |>
+  summarise(mean_rel = mean(rel), .by = month) |>
+  ggplot(aes(x = month, y = mean_rel - 100)) +
+  geom_col(aes(fill = mean_rel > 100)) +
+  geom_hline(yintercept = 0, colour = "grey40") +
+  scale_fill_manual(values = c("TRUE" = "#b3541e", "FALSE" = "#0f2440"),
+                    guide = "none") +
+  labs(
+    title = "Seasonal pattern in wheat flour prices",
+    subtitle = "Average deviation from the annual mean, 2015 onwards",
+    x = NULL, y = "% above/below annual mean"
+  ) +
+  theme_minimal()
+```
+
+The method here is worth understanding: express each month relative to its own
+year's average, so the long-run upward trend cancels out and only the
+within-year pattern remains.
+
+## Joining market coordinates
+
+```{r}
+glimpse(markets)
+```
+
+Audit before joining, as always:
+
+```{r}
+prices |> anti_join(markets, by = join_by(market_id)) |> nrow()
+markets |> anti_join(prices, by = join_by(market_id)) |> nrow()
+```
+
+```{r}
+market_prices <- wheat |>
+  filter(date >= as.Date("2023-01-01")) |>
+  summarise(median_price = median(price, na.rm = TRUE),
+            n_obs = n(),
+            .by = market) |>
+  left_join(markets |> select(market, latitude, longitude, admin1),
+            by = join_by(market))
+
+market_prices |> arrange(desc(median_price)) |> head(10)
+```
+
+That table already answers a question — which markets are most expensive — and
+with the coordinates attached it becomes a map, which is @sec-maps.
+
+## Real prices
+
+Nominal prices rising 40% in a period when the general price level rose 45%
+means food got relatively *cheaper*. Deflating by CPI shows this:
+
+```{r}
+#| fig-height: 4
+cpi_general <- read_csv(here("data/cpi_urban_groupwise_tidy_monthly.csv")) |>
+  filter(description == "General", base_year == "2015-16") |>
+  select(date, cpi = index_value)
+
+wheat_real <- wheat_national |>
+  inner_join(cpi_general, by = join_by(date)) |>
+  mutate(real_price = 100 * median_price / cpi)
+
+wheat_real |>
+  select(date, median_price, real_price) |>
+  pivot_longer(-date, names_to = "series", values_to = "value") |>
+  mutate(series = if_else(series == "median_price",
+                          "Nominal", "Real (deflated by CPI)")) |>
+  ggplot(aes(x = date, y = value, colour = series)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("#c9a227", "#0f2440")) +
+  labs(
+    title = "Wheat flour: nominal versus real price",
+    x = NULL, y = "PKR per kg (real series rebased)", colour = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+Note the use of `inner_join()` here rather than `left_join()`. We only want
+months where both a price and a CPI value exist, and `inner_join()` states that
+intention explicitly.
+
+::: {.yourturn}
+**Your turn**
+
+1. Repeat the analysis for `"Rice (basmati, broken)"`. Check the units first —
+   are they consistent across the whole series?
+2. Which market has the longest continuous run of observations? (Hint: count
+   distinct dates per market.)
+3. Compute the coefficient of variation of price across markets for each month.
+   Has market integration improved or worsened over time?
+4. Find the largest single month-on-month price jump in the national wheat
+   series. What was happening in Pakistan at that time?
+5. Compare the `price` (PKR) and `usdprice` columns for wheat since 2020. What
+   does the divergence tell you, and which is the more useful series for a
+   domestic policy question?
+:::

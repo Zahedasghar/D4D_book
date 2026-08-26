@@ -1,0 +1,392 @@
+# The Wrangling Verbs {#sec-dplyr}
+
+Almost everything you do to a dataset is one of six operations. `dplyr` gives
+each one a verb, and they compose with the pipe into anything you need.
+
+| Verb | Question it answers |
+|---|---|
+| `filter()` | Which rows do I want? |
+| `select()` | Which columns do I want? |
+| `arrange()` | What order should rows be in? |
+| `mutate()` | What new column do I need? |
+| `summarise()` | How do I collapse many rows into one? |
+| `count()` | How many of each? |
+
+This chapter uses the Alif Ailaan district education data throughout.
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(here)
+
+alif <- read_csv(here("data/Alifailan.csv")) |> clean_names()
+glimpse(alif)
+```
+
+Each row is a district. The columns are an overall infrastructure score and its
+components — the percentage of schools with electricity, drinking water,
+toilets, a boundary wall, and a satisfactory building.
+
+## `filter()` — choosing rows
+
+```{r}
+alif |> filter(province == "Balochistan")
+```
+
+Multiple conditions, comma-separated, are combined with AND:
+
+```{r}
+alif |>
+  filter(province == "Punjab", infrastructure_score < 80) |>
+  select(district, infrastructure_score)
+```
+
+For OR, use `|`:
+
+```{r}
+alif |>
+  filter(infrastructure_score > 95 | infrastructure_score < 40) |>
+  select(district, province, infrastructure_score)
+```
+
+`%in%` for membership:
+
+```{r}
+alif |>
+  filter(province %in% c("AJK", "Gilgit Baltistan")) |>
+  count(province)
+```
+
+`between()` for ranges:
+
+```{r}
+alif |>
+  filter(between(infrastructure_score, 70, 75)) |>
+  select(district, infrastructure_score) |>
+  head()
+```
+
+::: {.callout-warning}
+## `filter()` drops missing values
+If `infrastructure_score` is `NA` for a district, `filter(score > 50)` excludes
+it — `NA > 50` is `NA`, which is not `TRUE`. That is usually right, but it is
+silent. To keep them:
+
+```r
+filter(is.na(infrastructure_score) | infrastructure_score > 50)
+```
+
+Always know how many rows a filter removed. `nrow()` before and after.
+:::
+
+## `select()` — choosing columns
+
+```{r}
+alif |> select(district, province, infrastructure_score) |> head(3)
+```
+
+Drop with `-`:
+
+```{r}
+alif |> select(-rank_2016) |> names()
+```
+
+Helper functions make this much more powerful:
+
+```{r}
+alif |> select(district, starts_with("d")) |> names()
+alif |> select(district, where(is.numeric)) |> names() |> head(4)
+```
+
+The full set: `starts_with()`, `ends_with()`, `contains()`, `matches()` for
+regex, `where()` for a type test, and `everything()` for the rest.
+
+Rename while selecting — new name on the left:
+
+```{r}
+alif |>
+  select(district, score = infrastructure_score, water = drinking_water) |>
+  head(3)
+```
+
+Use `rename()` when you want to keep all the columns:
+
+```{r}
+alif |> rename(score = infrastructure_score) |> names() |> head(4)
+```
+
+Reorder by putting a column first and sweeping the rest along:
+
+```{r}
+alif |> select(province, district, everything()) |> names() |> head(4)
+```
+
+## `arrange()` — sorting
+
+```{r}
+alif |>
+  arrange(infrastructure_score) |>
+  select(district, province, infrastructure_score) |>
+  head(5)
+```
+
+Descending with `desc()`:
+
+```{r}
+alif |>
+  arrange(desc(infrastructure_score)) |>
+  select(district, province, infrastructure_score) |>
+  head(5)
+```
+
+Sort by several columns — the second breaks ties in the first:
+
+```{r}
+alif |>
+  arrange(province, desc(infrastructure_score)) |>
+  select(province, district, infrastructure_score) |>
+  head(6)
+```
+
+Missing values always sort to the bottom regardless of direction.
+
+## `mutate()` — creating columns
+
+```{r}
+alif |>
+  mutate(basic_facilities = (electricity + drinking_water + toilet) / 3) |>
+  select(district, electricity, drinking_water, toilet, basic_facilities) |>
+  head(4)
+```
+
+New columns go at the end. Reference columns you just made in the same
+`mutate()`:
+
+```{r}
+alif |>
+  mutate(
+    basic = (electricity + drinking_water + toilet) / 3,
+    gap   = infrastructure_score - basic
+  ) |>
+  select(district, basic, gap) |>
+  head(4)
+```
+
+Conditional columns with `if_else()` for two outcomes:
+
+```{r}
+alif |>
+  mutate(status = if_else(infrastructure_score >= 80, "Adequate", "Deficient")) |>
+  count(status)
+```
+
+And `case_when()` for more:
+
+```{r}
+alif |>
+  mutate(
+    band = case_when(
+      infrastructure_score >= 90 ~ "Very high",
+      infrastructure_score >= 75 ~ "High",
+      infrastructure_score >= 60 ~ "Medium",
+      .default = "Low"
+    )
+  ) |>
+  count(band)
+```
+
+`case_when()` evaluates top to bottom and stops at the first match, so order
+matters. Put the most restrictive condition first.
+
+### `across()` — the same operation on many columns
+
+Rounding one column at a time is tedious. Do them all:
+
+```{r}
+alif |>
+  mutate(across(where(is.numeric), ~ round(.x, 1))) |>
+  head(3)
+```
+
+The `~ round(.x, 1)` is a shorthand function where `.x` stands for each column
+in turn. Select which columns to hit:
+
+```{r}
+alif |>
+  mutate(across(c(electricity, drinking_water, toilet), ~ .x / 100)) |>
+  select(district, electricity, drinking_water, toilet) |>
+  head(3)
+```
+
+::: {.callout-warning}
+## `rowSums(na.rm = TRUE)` turns all-missing rows into zero
+A tempting way to build an index:
+
+```r
+mutate(total = rowSums(across(c(a, b, c)), na.rm = TRUE))
+```
+
+If a district is missing *every* component, this gives `0`, not `NA` — and zero
+looks like a real, very bad score. Always track missingness alongside:
+
+```r
+mutate(
+  n_reported = rowSums(!is.na(across(c(a, b, c)))),
+  total      = if_else(n_reported == 0, NA_real_,
+                       rowSums(across(c(a, b, c)), na.rm = TRUE))
+)
+```
+:::
+
+## `summarise()` — collapsing rows
+
+On its own, `summarise()` reduces the whole table to one row:
+
+```{r}
+alif |>
+  summarise(
+    n           = n(),
+    mean_score  = mean(infrastructure_score, na.rm = TRUE),
+    median_score = median(infrastructure_score, na.rm = TRUE),
+    worst       = min(infrastructure_score, na.rm = TRUE),
+    best        = max(infrastructure_score, na.rm = TRUE)
+  )
+```
+
+It becomes powerful with grouping. Use the `.by` argument:
+
+```{r}
+alif |>
+  summarise(
+    n_districts = n(),
+    mean_score  = mean(infrastructure_score, na.rm = TRUE),
+    .by = province
+  ) |>
+  arrange(desc(mean_score))
+```
+
+::: {.callout-note}
+## `.by` versus `group_by()`
+You will see older code written as:
+
+```r
+alif |>
+  group_by(province) |>
+  summarise(mean_score = mean(infrastructure_score)) |>
+  ungroup()
+```
+
+That works, but grouping persists until you remove it, and forgetting
+`ungroup()` causes bugs that are genuinely hard to spot — a later `mutate()`
+silently operating within groups. The `.by` argument applies grouping to that
+one call and no further, which removes the whole class of problem. This book
+uses `.by` throughout.
+:::
+
+Group by several columns:
+
+```{r}
+alif |>
+  mutate(band = if_else(infrastructure_score >= 80, "Adequate", "Deficient")) |>
+  summarise(n = n(), .by = c(province, band)) |>
+  arrange(province, band) |>
+  head(8)
+```
+
+### Useful summary functions
+
+| Function | Returns |
+|---|---|
+| `n()` | number of rows in the group |
+| `n_distinct(x)` | number of unique values |
+| `mean()`, `median()` | central tendency |
+| `sd()`, `IQR()` | spread |
+| `min()`, `max()`, `range()` | extremes |
+| `quantile(x, 0.25)` | any percentile |
+| `sum(is.na(x))` | count of missing |
+| `first()`, `last()` | edge values in current order |
+
+## `count()` — the shortcut you use most
+
+```{r}
+alif |> count(province)
+```
+
+`count(x)` is exactly `summarise(n = n(), .by = x)` but shorter. Sort as you go:
+
+```{r}
+alif |> count(province, sort = TRUE)
+```
+
+Count combinations:
+
+```{r}
+alif |>
+  mutate(has_power = electricity > 90) |>
+  count(province, has_power) |>
+  head(6)
+```
+
+Use `count()` constantly. It is the fastest way to find out whether a categorical
+column is as clean as you assumed — before you join on it, group by it, or plot
+it.
+
+## Putting it together
+
+A full question: *within each province, which district has the widest gap
+between electricity provision and drinking water provision?*
+
+```{r}
+alif |>
+  mutate(gap = electricity - drinking_water) |>
+  slice_max(gap, n = 1, by = province) |>
+  select(province, district, electricity, drinking_water, gap) |>
+  arrange(desc(gap))
+```
+
+`slice_max()` with `by =` takes the top row within each group. Its relatives
+are worth knowing:
+
+```{r}
+#| eval: false
+slice_max(df, col, n = 5)      # top 5
+slice_min(df, col, n = 5)      # bottom 5
+slice_head(df, n = 3)          # first 3 as currently ordered
+slice_sample(df, n = 10)       # 10 at random
+```
+
+Another: *rank provinces by the share of districts scoring below 70.*
+
+```{r}
+alif |>
+  summarise(
+    n_districts = n(),
+    n_weak      = sum(infrastructure_score < 70, na.rm = TRUE),
+    pct_weak    = 100 * n_weak / n_districts,
+    .by = province
+  ) |>
+  arrange(desc(pct_weak))
+```
+
+Note the trick in `n_weak`: a logical vector summed gives the count of `TRUE`
+values, because `TRUE` counts as 1. `sum(condition)` is the idiomatic way to
+count matches.
+
+::: {.yourturn}
+**Your turn**
+
+Using `alif` throughout:
+
+1. Which five districts have the lowest `toilet` coverage? Show district,
+   province and the value.
+2. How many districts in each province have `electricity` above 90%?
+3. Create a column `weakest_component` that names whichever of `electricity`,
+   `drinking_water` or `toilet` is lowest for each district. (Hint: `case_when()`
+   comparing the three with `pmin()`.)
+4. Compute, for each province, the mean of every numeric column at once using
+   `summarise(across(...))`.
+5. Find the district whose `infrastructure_score` is furthest from its
+   province's mean. You will need to compute the provincial mean and join it
+   back — or use `mutate()` with `.by`, which computes within groups without
+   collapsing.
+:::

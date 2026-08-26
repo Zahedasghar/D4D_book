@@ -1,0 +1,99 @@
+# Preface {.unnumbered}
+
+This is a book about doing data analysis in R, written for people who work with
+Pakistani data.
+
+Most introductions to R teach you with penguins, cars, and flights out of New
+York. Those are fine datasets. But if you are a student at a Pakistani
+university, an analyst at a provincial Planning & Development department, or a
+researcher at a think tank in Islamabad, you eventually have to close the
+textbook and open a real PBS spreadsheet — and that is where the trouble starts.
+The column names have line breaks in them. The district is spelled
+"Kachhi/Bolan" in one file and "Kachhi" in another. The prices are stored as
+`"PKR 1,976,000"`. Nobody warned you about any of this.
+
+This book uses those files from the beginning.
+
+## What you will learn
+
+By the end you will be able to take a messy `.xlsx` file off the PBS website,
+read it into R, clean it, reshape it, join it to a second source, explore it,
+plot it, map it, and publish the whole analysis as a document that someone else
+can reproduce. That is the entire pipeline, and it is genuinely all you need for
+a very large share of applied policy work.
+
+The book is organised as six parts:
+
+| Part | What it covers |
+|------|----------------|
+| I | Installing R, choosing between RStudio and Positron, the language basics, projects and file paths |
+| II | Reading in CSV, Excel, Stata and SPSS files; cleaning the mess that comes with them |
+| III | The core wrangling verbs, tidy data and reshaping, and joining datasets safely |
+| IV | Exploratory analysis, `ggplot2` graphics, and publication-quality tables |
+| V | Four worked case studies: CPI inflation, food prices, district poverty, and mapping |
+| VI | Turning your analysis into a report, and where to go next |
+
+## Who this is for
+
+You need no programming experience. If you have used Excel or SPSS and can find
+your way around a folder on your computer, you have enough. Some background in
+economics, statistics or the social sciences will help you appreciate the
+examples, but it is not required to follow the code.
+
+If you already know some R, Parts I–III will be quick revision and you can
+spend your time in Parts IV and V.
+
+## How to read it
+
+Read with R open beside you. Every chapter is built around code you should
+actually run. The datasets used throughout live in the `data/` folder of the
+companion repository, so nothing depends on a website being up on the day you
+read this.
+
+Chapters follow a consistent shape: a short explanation of the idea, code that
+demonstrates it on a real Pakistani dataset, and a boxed exercise at the end.
+Do the exercises. Reading code and writing code are different skills, and only
+one of them is the one you need.
+
+::: {.callout-tip}
+## A note on style
+The code in this book uses the modern tidyverse — the native pipe `|>`,
+`.by =` for grouping, `join_by()` for joins. If you have learned R from older
+material you may see `%>%` and `group_by()`. Both work; this book is
+consistent about the newer forms so that what you learn here matches what you
+will find in current documentation.
+:::
+
+## Getting the materials
+
+Everything is in the companion repository:
+
+```bash
+git clone https://github.com/Zahedasghar/D4D_book.git
+cd D4D_book
+```
+
+Open `D4D_book.Rproj` in RStudio or Positron and you are ready.
+
+## A word on the data
+
+The datasets in this book are real. They come from the Pakistan Bureau of
+Statistics, the Pakistan Demographic and Health Survey, the Alif Ailaan
+education rankings, the World Food Programme's price monitoring, and the
+national MPI reports. They carry all the imperfections real data carries, and
+this book treats those imperfections as the subject matter rather than
+something to be quietly hidden. Appendix A documents each one — its source,
+its shape, and its known quirks.
+
+## Acknowledgements
+
+This book grew out of the **Data for Development (d4d)** training programme
+delivered with the Sustainable Development Policy Institute (SDPI) and partner
+institutions. It owes a great deal to the workshop participants who found the
+rough edges by walking into them.
+
+::: {.callout-note}
+## Feedback
+Corrections and suggestions are welcome as issues on the
+[GitHub repository](https://github.com/Zahedasghar/D4D_book/issues).
+:::

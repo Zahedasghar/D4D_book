@@ -1,0 +1,368 @@
+# Case Study: District Poverty {#sec-poverty}
+
+The Multidimensional Poverty Index measures deprivation across education,
+health and living standards rather than income alone. Pakistan publishes
+district-level MPI estimates, and comparing them over time is one of the most
+useful things you can do with open Pakistani data.
+
+This chapter joins the 2015 and 2019-20 MPI files, which is a harder join than
+it looks.
+
+```{r}
+library(tidyverse)
+library(scales)
+library(here)
+
+mpi_new <- read_csv(here("data/pakistan_mpi_district_2019_20.csv"))
+mpi_old <- read_csv(here("data/pakistan_district_mpi_2015.csv"))
+
+glimpse(mpi_new)
+```
+
+```{r}
+glimpse(mpi_old)
+```
+
+## Understanding the measure
+
+Three numbers matter, and they are related by an identity:
+
+- **H** (`h_incidence`) — the *headcount*: the percentage of people who are
+  multidimensionally poor.
+- **A** (`a_intensity`) — the *intensity*: among the poor, the average share of
+  indicators in which they are deprived.
+- **MPI** = H × A, expressed as a proportion.
+
+Verify it in the data:
+
+```{r}
+mpi_new |>
+  mutate(
+    mpi_check = (h_incidence / 100) * (a_intensity / 100),
+    diff      = abs(mpi - mpi_check)
+  ) |>
+  summarise(max_diff = max(diff, na.rm = TRUE), mean_diff = mean(diff, na.rm = TRUE))
+```
+
+A tiny difference is rounding. A large one means you have misunderstood the
+columns. Running the identity check before analysing is exactly the kind of
+audit that separates careful work from confident wrong work.
+
+::: {.callout-note}
+## Why H and A both matter
+Two districts can share an MPI of 0.20 while being very different places. One
+might have 40% of people poor at moderate intensity; another 30% poor at severe
+intensity. The policy response differs — broad coverage in the first case,
+targeted intensive support in the second. Always report H and A alongside MPI.
+:::
+
+## Exploring the current picture
+
+```{r}
+mpi_new |>
+  summarise(
+    districts = n(),
+    mean_mpi  = mean(mpi, na.rm = TRUE),
+    mean_h    = mean(h_incidence, na.rm = TRUE),
+    mean_a    = mean(a_intensity, na.rm = TRUE),
+    .by = province
+  ) |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  arrange(desc(mean_mpi))
+```
+
+```{r}
+#| fig-height: 4
+mpi_new |>
+  ggplot(aes(x = mpi, y = fct_reorder(province, mpi))) +
+  geom_boxplot(outlier.shape = NA, fill = "grey92") +
+  geom_jitter(height = 0.18, alpha = 0.6, colour = "#0f2440") +
+  labs(
+    title = "District poverty varies more within provinces than between them",
+    x = "MPI", y = NULL,
+    caption = "Source: National MPI report, 2019-20."
+  ) +
+  theme_minimal()
+```
+
+The within-province spread is a genuinely important finding for policy
+targeting — a provincial average conceals districts at both extremes.
+
+```{r}
+mpi_new |>
+  slice_max(mpi, n = 10) |>
+  select(district, province, mpi, h_incidence, a_intensity) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+```{r}
+mpi_new |>
+  slice_min(mpi, n = 10) |>
+  select(district, province, mpi, h_incidence, a_intensity) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+## Uncertainty
+
+The MPI file includes confidence bounds, which most published charts quietly
+drop:
+
+```{r}
+#| fig-height: 5
+mpi_new |>
+  slice_max(mpi, n = 20) |>
+  ggplot(aes(x = mpi, y = fct_reorder(district, mpi))) +
+  geom_errorbarh(aes(xmin = mpi_lo, xmax = mpi_hi),
+                 height = 0.3, colour = "grey60") +
+  geom_point(colour = "#0f2440", size = 2) +
+  labs(
+    title = "The 20 poorest districts, with confidence intervals",
+    subtitle = "Overlapping intervals mean the ranking between those districts is uncertain",
+    x = "MPI", y = NULL
+  ) +
+  theme_minimal()
+```
+
+::: {.callout-warning}
+## Rankings imply precision that survey data rarely supports
+"District X is the 7th poorest in Pakistan" is a much stronger claim than the
+data supports if districts 5 through 12 have overlapping confidence intervals.
+When you present a league table, present the intervals with it, or say plainly
+that fine-grained rank differences are not meaningful.
+:::
+
+How wide are the intervals?
+
+```{r}
+mpi_new |>
+  mutate(ci_width = mpi_hi - mpi_lo) |>
+  slice_max(ci_width, n = 8) |>
+  select(district, province, mpi, mpi_lo, mpi_hi, ci_width, pop_share) |>
+  mutate(across(where(is.numeric), ~ round(.x, 4)))
+```
+
+Districts with small populations get small survey samples and therefore wide
+intervals. The relationship is worth plotting:
+
+```{r}
+#| fig-height: 3.5
+mpi_new |>
+  mutate(ci_width = mpi_hi - mpi_lo) |>
+  ggplot(aes(x = pop_share, y = ci_width)) +
+  geom_point(alpha = 0.6, colour = "#0f2440") +
+  geom_smooth(method = "loess", se = FALSE, colour = "#c9a227") +
+  scale_x_log10() +
+  labs(x = "Population share (log scale)", y = "Width of 95% CI") +
+  theme_minimal()
+```
+
+## Joining the two rounds
+
+Now the hard part. The 2015 file uses uppercase provinces and different
+district spellings.
+
+```{r}
+mpi_old |> count(province)
+mpi_new |> count(province)
+```
+
+Normalise both sides:
+
+```{r}
+normalise <- function(x) x |> str_squish() |> str_to_title()
+
+old <- mpi_old |>
+  mutate(
+    district_key = normalise(district),
+    province_key = normalise(province)
+  ) |>
+  select(district_key, province_key,
+         mpi_2015 = MPI, h_2015 = headcount_pct, a_2015 = intensity_pct)
+
+new <- mpi_new |>
+  mutate(
+    district_key = normalise(district),
+    province_key = normalise(province)
+  ) |>
+  select(district_key, province_key,
+         mpi_2019 = mpi, h_2019 = h_incidence, a_2019 = a_intensity)
+```
+
+Audit in both directions **before** joining:
+
+```{r}
+unmatched_old <- old |> anti_join(new, by = join_by(district_key))
+unmatched_new <- new |> anti_join(old, by = join_by(district_key))
+
+cat("In 2015 only:", nrow(unmatched_old), "\n")
+cat("In 2019 only:", nrow(unmatched_new), "\n")
+```
+
+```{r}
+unmatched_old |> pull(district_key)
+```
+
+```{r}
+unmatched_new |> pull(district_key)
+```
+
+Read these two lists side by side. Some pairs are obviously the same place with
+different spellings; others are genuine new districts created by administrative
+splits between the two rounds.
+
+```{r}
+fixes <- c(
+  "Kachhi/Bolan"        = "Kachhi",
+  "Kech/Turbat"         = "Kech",
+  "Nowshehra"           = "Nowshera",
+  "Shaheed Benazirabad" = "Nawabshah",
+  "Qambar Shahdad Kot"  = "Kamber Shahdad Kot",
+  "Tando Muhammad Khan" = "Tando Mohammad Khan",
+  "Sheikhupura"         = "Shaikhupura"
+)
+
+apply_fixes <- function(x) coalesce(unname(fixes[x]), x)
+
+old <- old |> mutate(district_key = apply_fixes(district_key))
+new <- new |> mutate(district_key = apply_fixes(district_key))
+
+cat("Still unmatched (2015):", nrow(anti_join(old, new, by = join_by(district_key))), "\n")
+cat("Still unmatched (2019):", nrow(anti_join(new, old, by = join_by(district_key))), "\n")
+```
+
+::: {.callout-warning}
+## Do not force a perfect match
+Districts genuinely split and merge. Between 2015 and 2019-20 several new
+districts were carved out of existing ones. Forcing these into a match creates
+a false comparison — you would be comparing a whole district in 2015 against
+part of it in 2019.
+
+Leave them unmatched, exclude them from the change analysis, and say in your
+write-up how many districts that affects and why.
+:::
+
+```{r}
+change <- inner_join(old, new, by = join_by(district_key))
+
+cat("Districts matched in both rounds:", nrow(change), "\n")
+cat("Districts in 2019 file          :", nrow(new), "\n")
+cat("Coverage                        :",
+    round(100 * nrow(change) / nrow(new), 1), "%\n")
+```
+
+Printing the coverage is not optional. It is the caveat your reader needs.
+
+## Measuring change
+
+```{r}
+change <- change |>
+  mutate(
+    mpi_change     = mpi_2019 - mpi_2015,
+    mpi_pct_change = 100 * (mpi_2019 - mpi_2015) / mpi_2015,
+    h_change       = h_2019 - h_2015,
+    improved       = mpi_change < 0
+  )
+
+change |> count(improved)
+```
+
+```{r}
+change |>
+  slice_min(mpi_change, n = 10) |>
+  select(district_key, province_key.y, mpi_2015, mpi_2019, mpi_change) |>
+  mutate(across(where(is.numeric), ~ round(.x, 3)))
+```
+
+```{r}
+change |>
+  slice_max(mpi_change, n = 10) |>
+  select(district_key, province_key.y, mpi_2015, mpi_2019, mpi_change) |>
+  mutate(across(where(is.numeric), ~ round(.x, 3)))
+```
+
+## Convergence
+
+Did poorer districts catch up? Plot the starting level against the change — a
+downward slope means convergence:
+
+```{r}
+#| fig-height: 4.5
+change |>
+  ggplot(aes(x = mpi_2015, y = mpi_change)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_point(aes(colour = province_key.y), alpha = 0.75, size = 2) +
+  geom_smooth(method = "lm", se = TRUE, colour = "#0f2440") +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(
+    title = "Poorer districts reduced poverty faster",
+    subtitle = "Negative values mean MPI fell between 2015 and 2019-20",
+    x = "MPI in 2015", y = "Change in MPI", colour = NULL,
+    caption = "Districts matched across both rounds only."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+convergence <- lm(mpi_change ~ mpi_2015, data = change)
+summary(convergence)$coefficients |> round(4)
+```
+
+A negative, significant coefficient on `mpi_2015` is the standard test for
+*beta-convergence*: districts starting poorer improved more.
+
+::: {.callout-warning}
+## Regression to the mean
+Some apparent convergence is a statistical artefact. If 2015 MPI is measured
+with error, districts that happened to be overestimated in 2015 will appear to
+improve regardless of what actually changed. This is a genuine methodological
+problem, not a quibble — treat the coefficient as suggestive, not decisive.
+:::
+
+## A slope chart
+
+Effective for showing movement between two points in time:
+
+```{r}
+#| fig-height: 5.5
+change |>
+  slice_max(mpi_2015, n = 15) |>
+  select(district_key, mpi_2015, mpi_2019) |>
+  pivot_longer(-district_key, names_to = "round", values_to = "mpi") |>
+  mutate(round = if_else(round == "mpi_2015", "2015", "2019-20")) |>
+  ggplot(aes(x = round, y = mpi, group = district_key)) +
+  geom_line(colour = "#0f2440", alpha = 0.6, linewidth = 0.7) +
+  geom_point(colour = "#0f2440", size = 2) +
+  geom_text(
+    data = ~ filter(.x, round == "2019-20"),
+    aes(label = district_key), hjust = -0.1, size = 2.8, colour = "grey30"
+  ) +
+  scale_x_discrete(expand = expansion(mult = c(0.1, 0.45))) +
+  labs(
+    title = "Change in the 15 poorest districts of 2015",
+    x = NULL, y = "MPI"
+  ) +
+  theme_minimal()
+```
+
+The `data = ~ filter(.x, ...)` syntax is a lambda that filters the plot's data
+for that one layer, so labels appear only on the right-hand side.
+
+::: {.yourturn}
+**Your turn**
+
+1. Decompose the change: for each district, how much of the MPI change came
+   from a fall in H versus a fall in A? (MPI = H × A, so consider what happens
+   if you hold one constant.)
+2. Which province improved most on average? Weight by `pop_share` and compare
+   to the unweighted answer — do they differ, and which is the right one to
+   report?
+3. Join this to the Alif Ailaan data from @sec-joins. Do districts with better
+   school infrastructure in 2016 show larger poverty reductions?
+4. The 2015 file has contribution columns for education, health and living
+   standards. Which dimension contributes most to poverty in Balochistan versus
+   Punjab?
+5. Produce a `gt` table of the ten most-improved districts including confidence
+   intervals for the 2019-20 estimate. Is the improvement larger than the
+   uncertainty?
+:::

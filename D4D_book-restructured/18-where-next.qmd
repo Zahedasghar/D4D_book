@@ -1,0 +1,276 @@
+# Where Next {#sec-where-next}
+
+You can now take a raw file, clean it, reshape it, join it, explore it, plot it,
+map it and publish it. That is a complete workflow and it covers most applied
+policy work.
+
+This chapter points at what comes after, in rough order of how likely you are to
+need it.
+
+## Survey analysis
+
+The single most important next step for anyone working with Pakistani data.
+
+HIES, PSLM, PDHS, MICS and the Labour Force Survey are **complex surveys**.
+They use stratification, clustering and unequal selection probabilities.
+Treating them as simple random samples produces:
+
+- **Biased point estimates**, because households have different selection
+  probabilities and the weights correct for that.
+- **Standard errors that are far too small**, because clustering means
+  observations within a village are not independent.
+
+The `survey` and `srvyr` packages handle this properly.
+
+```{r}
+#| eval: false
+library(srvyr)
+
+design <- hies |>
+  as_survey_design(
+    ids     = psu,        # primary sampling unit
+    strata  = stratum,
+    weights = hh_weight,
+    nest    = TRUE
+  )
+
+design |>
+  group_by(province) |>
+  summarise(
+    mean_income = survey_mean(income, vartype = "ci", na.rm = TRUE),
+    total_hh    = survey_total(vartype = "ci")
+  )
+```
+
+::: {.callout-warning}
+## Apply the design before any estimate
+A recurring failure mode is computing summary statistics on the raw data frame
+and only attaching weights later, or forgetting to attach them at all. Build the
+design object immediately after import, and derive every published number from
+it.
+
+For subpopulation analysis, use `filter()` on the *design object*, not on the
+data before creating it — dropping rows first breaks the variance estimation:
+
+```r
+design |> filter(province == "Punjab") |> summarise(...)   # correct
+```
+
+Single-PSU strata will throw an error; the standard fix is
+`options(survey.lonely.psu = "adjust")`.
+:::
+
+## Statistical modelling
+
+Base R covers a great deal:
+
+```{r}
+#| eval: false
+lm(mpi ~ infrastructure_score + factor(province), data = combined)
+glm(poor ~ education + urban, family = binomial, data = df)
+```
+
+The packages worth learning next:
+
+- **`broom`** — turns model output into tidy data frames, so you can plot and
+  table coefficients like any other data.
+- **`marginaleffects`** — marginal effects, predictions and contrasts. This is
+  the package that makes model output interpretable to a policy audience.
+- **`fixest`** — fixed effects and panel models, very fast, standard in applied
+  economics.
+- **`car`** — diagnostics, VIFs, hypothesis tests.
+
+## Functions and iteration
+
+When you find yourself copying a block of code and changing one thing, write a
+function:
+
+```{r}
+#| eval: false
+province_summary <- function(data, prov) {
+  data |>
+    filter(province == prov) |>
+    summarise(
+      districts = n(),
+      mean_mpi  = mean(mpi, na.rm = TRUE)
+    )
+}
+```
+
+And when you need to apply it repeatedly, use `purrr`:
+
+```{r}
+#| eval: false
+library(purrr)
+
+provinces <- c("Punjab", "Sindh", "KP", "Balochistan")
+
+map(provinces, \(p) province_summary(mpi, p)) |> list_rbind()
+
+# Reading many files at once
+list.files(here("data/raw"), pattern = "\\.csv$", full.names = TRUE) |>
+  set_names(basename) |>
+  map(read_csv) |>
+  list_rbind(names_to = "source_file")
+```
+
+`map()` returns a list; `list_rbind()` stacks the results. This pair replaces
+`map_dfr()`, which is superseded.
+
+::: {.callout-note}
+## When not to write a function
+In *teaching* material, keep the steps flat. A beginner following a script line
+by line learns more from six visible steps than from one call to
+`clean_and_prepare()`. Functions are for production pipelines, not for
+introductory demonstrations.
+:::
+
+## Reproducible environments
+
+Your code depends on package versions. When `dplyr` changes behaviour, code
+written last year may break.
+
+`renv` records exactly which versions your project uses:
+
+```{r}
+#| eval: false
+install.packages("renv")
+
+renv::init()      # start tracking this project
+renv::snapshot()  # record current versions to renv.lock
+renv::restore()   # rebuild the environment from the lockfile
+```
+
+Commit `renv.lock` to your repository. A colleague cloning it runs
+`renv::restore()` and gets your exact environment. For anything that will be
+re-run in a year, or by someone else, this is worth the small overhead.
+
+## Version control
+
+Git tracks the history of your project — every change, when, and why. GitHub
+hosts it and makes collaboration possible.
+
+The minimum useful workflow:
+
+```bash
+git init
+git add .
+git commit -m "Add district poverty analysis"
+git push
+```
+
+::: {.callout-warning}
+## Never commit large data files
+Git stores every version of every file forever. Committing a 93 MB survey file
+makes the repository enormous and slow to clone, and deleting the file later
+does not shrink it — the history still contains it.
+
+Add data to `.gitignore`:
+
+```
+data/raw/*.dta
+data/raw/*.sav
+*.RData
+```
+
+If a large file is already in your history, `git-filter-repo` can purge it, but
+this rewrites history and must be done before anyone else clones the
+repository. Deal with it early.
+:::
+
+## Pipelines
+
+For analyses with many interdependent steps, `targets` builds a dependency
+graph and re-runs only what actually changed:
+
+```{r}
+#| eval: false
+library(targets)
+
+list(
+  tar_target(raw,     read_csv(here("data/raw/mpi.csv"))),
+  tar_target(clean,   clean_mpi(raw)),
+  tar_target(model,   lm(mpi ~ score, data = clean)),
+  tar_target(figure,  plot_results(clean))
+)
+```
+
+Change the cleaning step and only `clean`, `model` and `figure` re-run. For a
+pipeline that takes an hour, this is transformative.
+
+## Interactivity
+
+- **`plotly`** — `ggplotly(p)` makes almost any ggplot interactive
+- **`leaflet`** — zoomable web maps
+- **`gganimate`** — animated charts, effective for change over time
+- **Quarto Dashboards** — `format: dashboard`, the simplest route to a
+  multi-panel display
+- **Shiny** — full interactive web applications; a substantial undertaking, but
+  the right answer when users need to explore rather than read
+
+## Where to learn more
+
+**Books, all free online**
+
+- *R for Data Science* (2nd edition), Wickham, Çetinkaya-Rundel & Grolemund —
+  [r4ds.hadley.nz](https://r4ds.hadley.nz)
+- *Geocomputation with R*, Lovelace, Nowosad & Muenchow —
+  [r.geocompx.org](https://r.geocompx.org)
+- *Advanced R*, Wickham — [adv-r.hadley.nz](https://adv-r.hadley.nz)
+- *Telling Stories with Data*, Alexander —
+  [tellingstorieswithdata.com](https://tellingstorieswithdata.com)
+
+**Reference**
+
+- Package documentation at [tidyverse.org](https://www.tidyverse.org)
+- Posit cheatsheets: [posit.co/resources/cheatsheets](https://posit.co/resources/cheatsheets/)
+- Quarto guide: [quarto.org/docs/guide](https://quarto.org/docs/guide/)
+
+**Community**
+
+- Posit Community forum
+- R-Ladies chapters, including in Pakistan
+- Local R user groups — starting one at your institution is easier than you
+  think and is the fastest way to consolidate what you know
+
+## Pakistani data sources
+
+| Source | What is there |
+|---|---|
+| [Pakistan Bureau of Statistics](https://www.pbs.gov.pk) | CPI, HIES, PSLM, LFS, Census |
+| [HDX](https://data.humdata.org) | WFP prices, humanitarian datasets |
+| [DHS Program](https://dhsprogram.com) | PDHS microdata (registration required) |
+| [UNICEF MICS](https://mics.unicef.org) | Provincial MICS surveys |
+| [World Bank WDI](https://data.worldbank.org) | Cross-country indicators, via the `WDI` package |
+| [Our World in Data](https://ourworldindata.org) | Curated long-run series |
+| [OpenStreetMap](https://www.openstreetmap.org) | Roads, facilities, via `osmdata` |
+
+## A closing suggestion
+
+The most useful thing you can do now is pick a question you actually care about
+— about your district, your sector, your research area — and answer it end to
+end. Import the data, clean it, analyse it, and write it up as a Quarto
+document.
+
+You will get stuck. Getting stuck and working through it is how the material in
+this book moves from something you have read to something you can do.
+
+::: {.yourturn}
+**Your turn: the capstone**
+
+Build a complete analysis in a new project:
+
+1. Choose a question you can answer with the datasets in `data/`, or a source of
+   your own.
+2. Set up a project with the folder structure from @sec-projects.
+3. Write numbered scripts for import, cleaning, and analysis. Audit at every
+   stage and print what you find.
+4. Produce at least one chart, one table, and one map.
+5. Write it up in Quarto with every number as inline code, proper
+   cross-references, and a limitations section.
+6. Initialise git, add a `.gitignore` for the data, and push it to GitHub.
+7. Restart R and render from scratch. Confirm it works.
+
+That is a portfolio piece and a genuinely reproducible analysis. It is also, in
+essence, the whole job.
+:::

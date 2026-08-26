@@ -1,0 +1,693 @@
+https://github.com/Zahedasghar?tab=repositories# Setting Up Your R Environment {#sec-rstudio-setup}
+
+## Overview
+
+In this chapter, you'll set up a professional R workflow that will serve you throughout your data analysis journey. We'll install R, RStudio, and Git, then configure everything for Pakistani research contexts.
+
+::: {.callout-important}
+## Time Required
+Plan for **30-60 minutes** to complete all installations. Don't rush - proper setup saves hours later!
+:::
+
+## Installing R
+
+### Step 1: Download R
+
+1. Visit [r-project.org](https://www.r-project.org/)
+2. Click **"Download R"**
+3. Choose a **CRAN mirror** (Pakistan mirror or nearby country)
+4. Select your operating system:
+   - **Windows**: Download `R-4.x.x-win.exe`
+   - **macOS**: Download `R-4.x.x.pkg`
+   - **Linux**: Follow distribution-specific instructions
+
+### Step 2: Install R
+
+- **Windows**: Double-click installer, accept defaults
+- **macOS**: Double-click package, follow prompts
+- **Linux (Ubuntu/Debian)**:
+  ```bash
+  sudo apt update
+  sudo apt install r-base r-base-dev
+  ```
+
+### Step 3: Verify Installation
+
+Open terminal/command prompt and type:
+```bash
+R --version
+```
+
+You should see R version information.
+
+::: {.callout-note}
+## R Version
+This book works with **R 4.0 or later**. As of 2024, the latest version is R 4.4.x. Always use the most recent stable version.
+:::
+
+## Installing RStudio
+
+While R is the engine, **RStudio is the steering wheel and dashboard**. It makes R much easier to use.
+
+### Step 1: Download RStudio
+
+1. Visit [posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop/)
+2. Download **RStudio Desktop** (free version)
+3. Choose your operating system
+
+### Step 2: Install RStudio
+
+- **Windows**: Run `.exe` file
+- **macOS**: Drag to Applications folder
+- **Linux**: Install `.deb` or `.rpm` file
+
+### Step 3: Launch RStudio
+
+First time opening RStudio, you should see **four panes**:
+
+```
+┌─────────────────────┬──────────────────────┐
+│   Source Editor     │   Environment        │
+│  (Scripts/Documents)│   (Variables/Data)   │
+├─────────────────────┼──────────────────────┤
+│   Console           │   Files/Plots/Help   │
+│  (Run Commands)     │   (Navigation)       │
+└─────────────────────┴──────────────────────┘
+```
+
+## Understanding the RStudio Interface
+
+### The Four Panes
+
+**1. Source Editor (Top-Left)**
+- Write and edit R scripts
+- Create Quarto documents
+- View data in spreadsheet format
+
+**2. Console (Bottom-Left)**
+- Interactive R session
+- See command output
+- Quick calculations
+
+**3. Environment/History (Top-Right)**
+- View loaded datasets
+- See created variables
+- Access command history
+
+**4. Files/Plots/Help (Bottom-Right)**
+- Browse files and folders
+- View generated plots
+- Search R documentation
+- Manage packages
+
+::: {.callout-tip}
+## Customizing Layout
+Go to **Tools → Global Options → Pane Layout** to rearrange panes to your preference.
+:::
+
+## Essential RStudio Settings
+
+### Configure Global Options
+
+Go to **Tools → Global Options** and adjust:
+
+**General:**
+- ✅ Restore .RData: **Never** (starts fresh each time)
+- ✅ Save workspace: **Never** (reproducibility!)
+- ✅ History: Keep as is
+
+**Code:**
+- ✅ Soft-wrap R source files: **Yes** (easier reading)
+- ✅ Syntax highlighting: **Yes**
+- ✅ Diagnostics: **Enable all**
+
+**Appearance:**
+- Choose a theme you like (I recommend **Tomorrow Night** or **Textmate**)
+- Adjust font size (12-14 pt is comfortable)
+
+**Pane Layout:**
+- Arrange panes to your workflow preference
+
+### Keyboard Shortcuts
+
+Learn these shortcuts - they'll save you **hours**:
+
+| Action | Windows/Linux | Mac |
+|--------|---------------|-----|
+| Run current line | `Ctrl + Enter` | `Cmd + Enter` |
+| Assignment `<-` | `Alt + -` | `Option + -` |
+| Pipe `|>` | `Ctrl + Shift + M` | `Cmd + Shift + M` |
+| Comment/uncomment | `Ctrl + Shift + C` | `Cmd + Shift + C` |
+| Reformat code | `Ctrl + Shift + A` | `Cmd + Shift + A` |
+| New R script | `Ctrl + Shift + N` | `Cmd + Shift + N` |
+| Save file | `Ctrl + S` | `Cmd + S` |
+| Find/Replace | `Ctrl + F` | `Cmd + F` |
+
+::: {.callout-tip}
+## See All Shortcuts
+Press `Alt + Shift + K` (Windows) or `Option + Shift + K` (Mac) to view all keyboard shortcuts.
+:::
+
+## Installing Essential Packages
+
+R's power comes from its **packages** - extensions that add functionality.
+
+### The Tidyverse
+
+Install the tidyverse (collection of essential data science packages):
+
+```{r}
+#| label: install-tidyverse
+#| eval: false
+
+# Install tidyverse (do this once)
+install.packages("tidyverse")
+
+# Load tidyverse (do this each session)
+library(tidyverse)
+```
+
+The tidyverse includes:
+- `dplyr` - Data manipulation
+- `ggplot2` - Visualization  
+- `readr` - Reading data
+- `tidyr` - Data tidying
+- `purrr` - Functional programming
+- `stringr` - String manipulation
+- `forcats` - Factor handling
+- `tibble` - Modern data frames
+
+### Other Essential Packages
+
+```{r}
+#| label: install-packages
+#| eval: false
+
+# Survey analysis
+install.packages("survey")
+
+# Tables and reporting
+install.packages(c("gt", "gtsummary", "gtExtras"))
+
+# Working with Pakistani data formats
+install.packages("haven")  # For SPSS, Stata files
+
+# Spatial data (for maps)
+install.packages("sf")
+
+# Additional useful packages
+install.packages(c("janitor", "skimr", "modelsummary"))
+```
+
+::: {.callout-warning}
+## Installation Time
+First-time package installation takes 5-15 minutes. Be patient! You only do this once.
+:::
+
+### Verify Package Installation
+
+```{r}
+#| label: verify-packages
+#| eval: false
+
+# Check if tidyverse installed correctly
+library(tidyverse)
+
+# You should see a message listing loaded packages
+```
+
+## Creating Your First R Script
+
+### Step 1: New Script
+
+1. Click **File → New File → R Script** (or `Ctrl/Cmd + Shift + N`)
+2. An empty script opens in the Source pane
+
+### Step 2: Write Code
+
+Type this in your script:
+
+```{r}
+#| label: first-script
+#| eval: false
+
+# My First R Script
+# Date: 2024-11-22
+# Purpose: Learn R basics with Pakistani context
+
+# Load required packages
+library(tidyverse)
+
+# Pakistan basic facts
+pakistan_population <- 241.5  # million (2024)
+pakistan_area <- 881913  # sq km
+population_density <- pakistan_population / pakistan_area * 1000000
+
+# Print results
+cat("Pakistan Population:", pakistan_population, "million\n")
+cat("Population Density:", round(population_density, 0), "per sq km\n")
+
+# Create a simple tibble (data frame)
+provinces <- tibble(
+  name = c("Punjab", "Sindh", "KP", "Balochistan", "GB", "AJK"),
+  population = c(127.7, 55.7, 40.9, 14.9, 1.5, 4.0),
+  area = c(205345, 140914, 101741, 347190, 72971, 13297)
+)
+
+# View the data
+print(provinces)
+
+# Calculate population density by province
+provinces <- provinces |>
+  mutate(density = population / area * 1000000)
+
+# Show results
+provinces |>
+  arrange(desc(density)) |>
+  select(name, density)
+```
+
+### Step 3: Save Script
+
+1. Click **File → Save** (or `Ctrl/Cmd + S`)
+2. Name it `01_first_script.R`
+3. Save in a dedicated folder (e.g., `Documents/R_Learning/`)
+
+### Step 4: Run Code
+
+- **Run current line**: `Ctrl/Cmd + Enter`
+- **Run entire script**: `Ctrl/Cmd + Shift + Enter`
+- **Or click**: The "Run" button
+
+::: {.callout-tip}
+## Naming Conventions
+Use descriptive names with prefixes:
+- Scripts: `01_import_data.R`, `02_clean_data.R`
+- Data: `pakistan_census_2023.csv`
+- Figures: `fig_population_density.png`
+:::
+
+## R Projects for Organization
+
+### The Problem with `setwd()`
+
+::: {.callout-warning}
+## Never Do This ❌
+```r
+setwd("C:/Users/Ahmed/Documents/My Research/Pakistan Study/Data")
+data <- read.csv("survey.csv")
+```
+
+**Problems:**
+- Won't work on anyone else's computer
+- Breaks when you move files
+- Kills reproducibility
+:::
+
+### The Solution: R Projects
+
+**R Projects** solve path problems by creating self-contained workspaces.
+
+### Creating an R Project
+
+**Method 1: New Project in New Directory**
+
+1. **File → New Project**
+2. Choose **New Directory**
+3. Select **New Project**
+4. Name it: `pakistan_health_analysis`
+5. Choose location: `Documents/R_Projects/`
+6. ✅ Check **Create git repository** (we'll use this later)
+7. Click **Create Project**
+
+**Method 2: Existing Directory**
+
+1. **File → New Project**
+2. Choose **Existing Directory**
+3. Navigate to your folder
+4. Click **Create Project**
+
+### Project Structure
+
+Organize your project like this:
+
+```
+pakistan_health_analysis/
+├── pakistan_health_analysis.Rproj  # Project file
+├── README.md                        # Project description
+├── data/
+│   ├── raw/                        # Original data (never edit!)
+│   │   ├── pdhs_2020.sav
+│   │   └── mics_2019.csv
+│   └── processed/                  # Cleaned data
+│       └── analysis_ready.csv
+├── scripts/
+│   ├── 01_import_data.R
+│   ├── 02_clean_data.R
+│   └── 03_analyze_data.R
+├── documents/
+│   └── analysis_report.qmd
+├── figures/
+│   ├── fig1_vaccination_rates.png
+│   └── fig2_regional_comparison.png
+└── output/
+    └── summary_tables.xlsx
+```
+
+### Using Relative Paths
+
+With projects, use **relative paths** that work anywhere:
+
+```{r}
+#| label: relative-paths
+#| eval: false
+
+# Good ✅ - works on any computer
+data <- read_csv("data/raw/survey.csv")
+ggsave("figures/plot1.png")
+
+# Bad ❌ - only works on your computer
+data <- read_csv("C:/Users/Ahmed/Documents/survey.csv")
+```
+
+## Installing Git (Version Control)
+
+Git tracks every change to your project - like "Track Changes" for your entire analysis.
+
+### Why Version Control?
+
+**Without Git:**
+```
+thesis_final.docx
+thesis_final_v2.docx
+thesis_final_FINAL.docx
+thesis_final_FINAL_revised.docx
+thesis_final_actual_final.docx
+```
+
+**With Git:**
+```
+thesis.docx  (complete history tracked!)
+```
+
+### Install Git
+
+**Windows:**
+1. Download from [git-scm.com](https://git-scm.com/)
+2. Run installer, accept defaults
+3. Important: Select "Use Git from Windows Command Prompt"
+
+**macOS:**
+```bash
+# Install via Homebrew
+brew install git
+```
+
+**Linux:**
+```bash
+# Ubuntu/Debian
+sudo apt install git
+
+# Fedora
+sudo dnf install git
+```
+
+### Configure Git
+
+Open **Terminal** (in RStudio: **Tools → Terminal → New Terminal**) and run:
+
+```bash
+git config --global user.name "Ahmed Khan"
+git config --global user.email "ahmed@example.com"
+```
+
+::: {.callout-important}
+Use the **same email** as your GitHub account (we'll create one next).
+:::
+
+### Verify Git Installation
+
+```bash
+git --version
+```
+
+Should show: `git version 2.x.x`
+
+## GitHub Account Setup
+
+GitHub is where you store your projects online (like Dropbox for code).
+
+### Create Account
+
+1. Go to [github.com](https://github.com/)
+2. Click **Sign up**
+3. Choose a professional username: `ahmed-khan-qau` not `coolboy123`
+4. Use your university/professional email
+5. Verify email
+
+### Create Your First Repository
+
+1. Click **+** → **New repository**
+2. Name: `r-learning-journey`
+3. Description: "Learning R for Pakistani data analysis"
+4. ✅ Public (build your portfolio!)
+5. ✅ Add a README file
+6. ✅ Add .gitignore: **R**
+7. Click **Create repository**
+
+### Connect RStudio to GitHub
+
+**In RStudio:**
+
+1. **Tools → Global Options → Git/SVN**
+2. Click **Create RSA Key**
+3. Click **View public key**
+4. Copy the entire key
+
+**In GitHub:**
+
+1. Go to **Settings → SSH and GPG keys**
+2. Click **New SSH key**
+3. Title: "My RStudio"
+4. Paste the key
+5. Click **Add SSH key**
+
+## Your First Git Workflow
+
+### Clone a Repository
+
+1. **File → New Project → Version Control → Git**
+2. Paste your repository URL: `https://github.com/yourusername/r-learning-journey`
+3. Choose where to save
+4. Click **Create Project**
+
+### The Git Pane
+
+You now see a **Git** tab (top-right pane) showing:
+- 📝 Modified files
+- ☑️ Checkboxes to stage files
+- 🔼 Push/Pull buttons
+
+### Basic Git Workflow
+
+::: {.callout-note}
+## The Four-Step Dance
+
+1. **Stage** - Select what to save (☑️ checkbox)
+2. **Commit** - Save with a message (💬 "Add analysis script")
+3. **Pull** - Download others' changes (🔽)
+4. **Push** - Upload your changes (🔼)
+
+**Remember: Commit → Pull → Push**
+:::
+
+### Example Workflow
+
+1. Create a new script `hello_pakistan.R`:
+
+```{r}
+#| label: hello-pak
+#| eval: false
+
+# Hello Pakistan!
+print("السلام علیکم")
+print("Hello from Pakistan!")
+
+pakistan_provinces <- c("Punjab", "Sindh", "KP", "Balochistan")
+print(pakistan_provinces)
+```
+
+2. Save the file
+3. In Git pane: **Check** the file
+4. Click **Commit**
+5. Write message: "Add hello Pakistan script"
+6. Click **Commit**
+7. Click **Push**
+
+Visit your GitHub repository - your file is online! 🎉
+
+## Troubleshooting Common Issues
+
+### Issue 1: Package Won't Install
+
+**Error**: `package 'xxx' is not available`
+
+**Solutions**:
+```r
+# Try different mirror
+options(repos = "https://cran.rstudio.com/")
+install.packages("packagename")
+
+# Or use install from GitHub
+remotes::install_github("author/package")
+```
+
+### Issue 2: RStudio Doesn't See R
+
+**Error**: R not found
+
+**Solution**: 
+- Tools → Global Options → R version
+- Browse to R installation folder
+- Usually: `C:/Program Files/R/R-4.x.x/` (Windows)
+
+### Issue 3: Git Commands Don't Work
+
+**Error**: Git not found
+
+**Solution**:
+- Tools → Global Options → Git/SVN
+- Set Git executable path
+- Usually: `C:/Program Files/Git/bin/git.exe` (Windows)
+
+### Issue 4: Can't Push to GitHub
+
+**Error**: Authentication failed
+
+**Solution**:
+- Use SSH key (as configured above)
+- Or use Personal Access Token:
+  - GitHub → Settings → Developer settings → Personal access tokens
+  - Generate new token
+  - Use as password when pushing
+
+## Practice Exercises
+
+### Exercise 2.1: Complete Setup
+
+- ✅ Install R
+- ✅ Install RStudio
+- ✅ Install Git
+- ✅ Create GitHub account
+- ✅ Configure Git with your name and email
+
+### Exercise 2.2: First Project
+
+1. Create new R Project: `pakistan_data_practice`
+2. Create folder structure (data/, scripts/, figures/)
+3. Create script: `01_basic_calculations.R`
+4. Write code to calculate Pakistan's GDP per capita
+5. Save and run the script
+
+### Exercise 2.3: Git Practice
+
+1. Initialize Git in your project
+2. Make first commit
+3. Create GitHub repository
+4. Push your project online
+5. Make a change, commit, and push again
+
+### Exercise 2.4: Install Packages
+
+Install these essential packages:
+```r
+install.packages(c(
+  "tidyverse",
+  "haven",
+  "gt",
+  "gtsummary",
+  "survey",
+  "janitor",
+  "skimr"
+))
+```
+
+Verify each loads without errors:
+```r
+library(tidyverse)
+library(haven)
+# ... etc
+```
+
+## Chapter Summary
+
+::: {.callout-note}
+## What You've Accomplished
+
+✅ Installed R and RStudio
+✅ Configured RStudio for productive work
+✅ Learned essential keyboard shortcuts
+✅ Installed key packages (tidyverse, etc.)
+✅ Created your first R script
+✅ Organized work with R Projects
+✅ Set up version control with Git
+✅ Created GitHub account
+✅ Completed your first Git workflow
+
+**You now have a professional R setup!**
+:::
+
+## Quick Reference
+
+### Essential Shortcuts
+
+```
+Run code:           Ctrl/Cmd + Enter
+Assignment:         Alt/Option + -
+Pipe:              Ctrl/Cmd + Shift + M
+Comment:           Ctrl/Cmd + Shift + C
+New script:        Ctrl/Cmd + Shift + N
+Save:              Ctrl/Cmd + S
+```
+
+### Project Structure
+
+```
+project/
+├── data/raw/          # Original data
+├── data/processed/    # Cleaned data
+├── scripts/           # R scripts
+├── documents/         # Reports
+├── figures/           # Plots
+└── output/            # Results
+```
+
+### Git Workflow
+
+```
+1. Make changes
+2. Stage files (☑️)
+3. Commit ("Add feature X")
+4. Pull (🔽)
+5. Push (🔼)
+```
+
+## Next Steps
+
+You're ready to start coding! In the next chapter, we'll learn:
+
+- R syntax and data types
+- Variables and functions
+- Vectors, lists, and data frames
+- Your first real data analysis
+
+---
+
+**Next Chapter**: [R Basics](#sec-r-basics)
+
+## Further Resources
+
+- [RStudio IDE Cheatsheet](https://www.rstudio.com/resources/cheatsheets/)
+- [Happy Git with R](https://happygitwithr.com/) - Comprehensive Git guide
+- [GitHub Learning Lab](https://lab.github.com/) - Interactive Git tutorials
+- [Posit Community](https://community.rstudio.com/) - Get help with RStudio

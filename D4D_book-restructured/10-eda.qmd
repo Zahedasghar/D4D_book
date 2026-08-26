@@ -1,0 +1,304 @@
+# Exploratory Data Analysis {#sec-eda}
+
+EDA is the stage between "I have a clean dataset" and "I know what question to
+ask of it". It is not a formality. Most of the useful findings in applied policy
+work are discovered here, and most of the embarrassing errors are caught here
+too.
+
+The goal is to answer three questions about every variable you plan to use:
+
+1. What is its **shape** — centre, spread, skew, outliers?
+2. What is **missing**, and is the missingness patterned?
+3. How does it **relate** to the other variables?
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(here)
+
+alif <- read_csv(here("data/Alifailan.csv")) |> clean_names()
+mpi  <- read_csv(here("data/pakistan_mpi_district_2019_20.csv"))
+```
+
+## First contact
+
+Four commands, always, in this order:
+
+```{r}
+dim(alif)
+```
+
+```{r}
+glimpse(alif)
+```
+
+```{r}
+alif |> summarise(across(everything(), ~ sum(is.na(.x)))) |>
+  pivot_longer(everything(), names_to = "var", values_to = "n_missing") |>
+  filter(n_missing > 0)
+```
+
+```{r}
+summary(alif$infrastructure_score)
+```
+
+That fourth one is worth reading carefully. The gap between mean and median
+tells you about skew. The distance from the median to the extremes tells you
+whether outliers are lurking.
+
+## Distributions of a single variable
+
+The five-number summary hides a lot. Look at the shape:
+
+```{r}
+#| fig-height: 3.5
+alif |>
+  ggplot(aes(x = infrastructure_score)) +
+  geom_histogram(bins = 25, fill = "#0f2440", colour = "white") +
+  labs(x = "Infrastructure score", y = "Districts") +
+  theme_minimal()
+```
+
+Bin width matters more than people expect. Too few bins and you hide structure;
+too many and you see noise. Try 15, 25 and 50 and see how your impression
+changes — this is a genuine reason to be careful about any histogram you are
+shown.
+
+A density plot is smoother and easier to overlay:
+
+```{r}
+#| fig-height: 3.5
+alif |>
+  ggplot(aes(x = infrastructure_score, fill = province)) +
+  geom_density(alpha = 0.4, colour = NA) +
+  scale_fill_brewer(palette = "Dark2") +
+  labs(x = "Infrastructure score", y = "Density", fill = NULL) +
+  theme_minimal()
+```
+
+Immediately visible: Punjab's distribution sits well to the right of
+Balochistan's, and Balochistan is far more dispersed. That is a finding, and it
+took one line.
+
+## Comparing groups
+
+Boxplots compress a distribution into five numbers per group:
+
+```{r}
+#| fig-height: 4
+alif |>
+  ggplot(aes(x = infrastructure_score, y = fct_reorder(province, infrastructure_score))) +
+  geom_boxplot(fill = "#c9a227", alpha = 0.6, outlier.colour = "#0f2440") +
+  labs(x = "Infrastructure score", y = NULL) +
+  theme_minimal()
+```
+
+`fct_reorder()` sorts the categories by the value, which turns an unreadable
+alphabetical chart into an informative one. Use it almost every time you plot a
+categorical variable.
+
+With few observations per group, show the points as well:
+
+```{r}
+#| fig-height: 4
+alif |>
+  ggplot(aes(x = infrastructure_score, y = fct_reorder(province, infrastructure_score))) +
+  geom_boxplot(outlier.shape = NA, fill = "grey92") +
+  geom_jitter(height = 0.18, alpha = 0.55, colour = "#0f2440") +
+  labs(x = "Infrastructure score", y = NULL) +
+  theme_minimal()
+```
+
+A boxplot of five districts is a boxplot of noise. Overlaying the raw points is
+honest about how much data is behind each summary.
+
+## The numeric version
+
+```{r}
+alif |>
+  summarise(
+    n      = n(),
+    mean   = mean(infrastructure_score, na.rm = TRUE),
+    median = median(infrastructure_score, na.rm = TRUE),
+    sd     = sd(infrastructure_score, na.rm = TRUE),
+    p25    = quantile(infrastructure_score, 0.25, na.rm = TRUE),
+    p75    = quantile(infrastructure_score, 0.75, na.rm = TRUE),
+    .by = province
+  ) |>
+  mutate(across(where(is.numeric), ~ round(.x, 1))) |>
+  arrange(desc(median))
+```
+
+::: {.callout-tip}
+## Mean or median?
+For skewed variables — income, prices, land holdings — the median is the more
+honest summary. A handful of very large values drag the mean somewhere no
+actual observation sits. Report both when they differ noticeably; the gap is
+itself informative.
+:::
+
+## Finding outliers
+
+Outliers are not automatically errors. Sometimes they are the most interesting
+observations in the dataset. Sometimes they are a data entry mistake. You have
+to look.
+
+```{r}
+alif |>
+  mutate(z = (infrastructure_score - mean(infrastructure_score, na.rm = TRUE)) /
+              sd(infrastructure_score, na.rm = TRUE)) |>
+  filter(abs(z) > 2) |>
+  select(district, province, infrastructure_score, z) |>
+  arrange(z)
+```
+
+The IQR rule is more robust because it does not use the mean and standard
+deviation, which the outliers themselves distort:
+
+```{r}
+q <- quantile(alif$infrastructure_score, c(0.25, 0.75), na.rm = TRUE)
+iqr <- q[2] - q[1]
+
+alif |>
+  filter(infrastructure_score < q[1] - 1.5 * iqr |
+         infrastructure_score > q[2] + 1.5 * iqr) |>
+  select(district, province, infrastructure_score)
+```
+
+::: {.callout-warning}
+## Never delete an outlier because it is an outlier
+Check whether it is plausible. A district with an infrastructure score of 12 in
+a remote part of Balochistan may be entirely real. A district with a score of
+340 is a data error, because the scale is 0-100. The test is domain knowledge,
+not distance from the mean.
+
+If you do drop observations, say so in your write-up and report the result both
+ways.
+:::
+
+## Relationships between two variables
+
+```{r}
+combined <- alif |>
+  mutate(district_key = str_to_title(str_squish(district))) |>
+  left_join(
+    mpi |> mutate(district_key = str_to_title(str_squish(district))) |>
+           select(district_key, mpi, h_incidence),
+    by = join_by(district_key)
+  )
+```
+
+```{r}
+#| fig-height: 4
+combined |>
+  filter(!is.na(mpi)) |>
+  ggplot(aes(x = infrastructure_score, y = mpi)) +
+  geom_point(alpha = 0.6, colour = "#0f2440") +
+  geom_smooth(method = "loess", se = FALSE, colour = "#c9a227") +
+  labs(x = "Infrastructure score", y = "MPI") +
+  theme_minimal()
+```
+
+A loess line follows the data rather than imposing a straight line, so it shows
+you whether a linear summary would be reasonable before you fit one.
+
+Correlations across several variables at once:
+
+```{r}
+alif |>
+  select(infrastructure_score, electricity, drinking_water, toilet, boundary_wall) |>
+  cor(use = "pairwise.complete.obs") |>
+  round(2)
+```
+
+```{r}
+#| fig-height: 4
+alif |>
+  select(infrastructure_score, electricity, drinking_water, toilet, boundary_wall) |>
+  cor(use = "pairwise.complete.obs") |>
+  as_tibble(rownames = "var1") |>
+  pivot_longer(-var1, names_to = "var2", values_to = "r") |>
+  ggplot(aes(x = var1, y = var2, fill = r)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = round(r, 2)), size = 3, colour = "white") +
+  scale_fill_gradient2(low = "#b3541e", mid = "grey70", high = "#0f2440",
+                       midpoint = 0.5, limits = c(0, 1)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 40, hjust = 1))
+```
+
+::: {.callout-warning}
+## `use = "pairwise.complete.obs"` versus `"complete.obs"`
+`"complete.obs"` drops any row with a missing value in *any* of the selected
+columns, so every correlation is computed on the same sample.
+`"pairwise.complete.obs"` uses whatever is available for each pair, so different
+cells rest on different samples and the matrix can be internally inconsistent.
+
+Neither is wrong; you just need to know which you asked for. Report the sample
+size alongside.
+:::
+
+## Investigating missingness
+
+Missing data is rarely random, and the pattern is often substantively
+interesting.
+
+```{r}
+mpi |>
+  summarise(across(everything(), ~ sum(is.na(.x)))) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "n_missing") |>
+  filter(n_missing > 0) |>
+  arrange(desc(n_missing))
+```
+
+Then ask whether the missingness is concentrated:
+
+```{r}
+combined |>
+  summarise(
+    n_districts = n(),
+    n_missing_mpi = sum(is.na(mpi)),
+    pct_missing = round(100 * n_missing_mpi / n_districts, 1),
+    .by = province
+  ) |>
+  arrange(desc(pct_missing))
+```
+
+If one province accounts for most of the missing values, then every national
+average you compute on complete cases is quietly under-weighting that province.
+That is a caveat that belongs in your write-up.
+
+## An EDA checklist
+
+Run through this for every new dataset:
+
+- [ ] `dim()` — is it the size the documentation says?
+- [ ] `glimpse()` — are the types right?
+- [ ] Missing count for every column
+- [ ] Is missingness concentrated in particular groups?
+- [ ] `count()` every categorical variable — any near-duplicate labels?
+- [ ] `summary()` every numeric variable — are min and max plausible?
+- [ ] Histogram of every variable you will use
+- [ ] Boxplot by the main grouping variable
+- [ ] Correlation matrix of your numeric variables
+- [ ] Check for duplicate rows with `get_dupes()`
+
+Ten minutes, and it catches almost everything.
+
+::: {.yourturn}
+**Your turn**
+
+1. Run the full checklist on `pakistan_mpi_district_2019_20.csv`.
+2. Plot the distribution of `mpi` overall and then by province. Which province
+   has the widest spread?
+3. The MPI file has `mpi_lo` and `mpi_hi` — confidence bounds. Create a column
+   for the width of the interval. Which districts have the most uncertain
+   estimates, and what do they have in common?
+4. Is `a_intensity` (poverty intensity) more or less variable across districts
+   than `h_incidence` (headcount)? Compare using the coefficient of variation,
+   `sd / mean`.
+5. Find any districts where `mpi` falls outside its own `mpi_lo`-`mpi_hi`
+   bounds. There should be none — this is a data integrity check, and running
+   it is the point.
+:::

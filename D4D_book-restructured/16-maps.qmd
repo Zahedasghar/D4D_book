@@ -1,0 +1,350 @@
+# Case Study: Maps {#sec-maps}
+
+District-level data begs to be mapped. A choropleth of poverty or school
+infrastructure communicates a spatial pattern in a way no table can.
+
+Mapping in R is done with `sf` — simple features — which represents spatial
+data as an ordinary data frame with one extra column holding the geometry. That
+design is the key insight: **an `sf` object is a tibble**, so every `dplyr` verb
+you already know works on it unchanged.
+
+```{r}
+library(tidyverse)
+library(sf)
+library(scales)
+library(here)
+```
+
+## Reading a shapefile
+
+A "shapefile" is really a set of files that must stay together: `.shp` holds the
+geometry, `.dbf` the attributes, `.prj` the coordinate system, `.shx` an index.
+Point `st_read()` at the `.shp` and it collects the rest.
+
+```{r}
+districts_sf <- st_read(here("data/shape_file/District_Boundary.shp"),
+                        quiet = TRUE)
+
+districts_sf |> st_drop_geometry() |> glimpse()
+```
+
+```{r}
+districts_sf |> st_drop_geometry() |> count(PROVINCE)
+```
+
+`st_drop_geometry()` gives you the attribute table alone, which is much easier
+to read than printing the `sf` object with its geometry column.
+
+Check the coordinate reference system:
+
+```{r}
+st_crs(districts_sf)$input
+```
+
+```{r}
+#| fig-height: 4.5
+ggplot(districts_sf) +
+  geom_sf(fill = "grey95", colour = "grey55", linewidth = 0.2) +
+  theme_void()
+```
+
+## A note on boundaries
+
+This shapefile, like most produced within Pakistan, includes Azad Jammu &
+Kashmir and Gilgit-Baltistan as administered units, and labels the wider
+Jammu & Kashmir region according to Pakistani official convention.
+
+```{r}
+districts_sf |> st_drop_geometry() |> count(PROVINCE) |> filter(str_detect(PROVINCE, "KASHMIR"))
+```
+
+Jammu & Kashmir is the subject of a long-standing territorial dispute between
+Pakistan and India, and different sources label the same polygons differently.
+This is a real practical problem for anyone publishing maps, not a matter of
+opinion about the underlying dispute.
+
+Two conventions are worth knowing:
+
+- **Use neutral labelling.** Many international publishers render the disputed
+  region with a neutral name such as "Jammu & Kashmir" and a distinct boundary
+  style, rather than adopting either country's terminology.
+- **Add a disclaimer.** UN practice is to note that boundaries shown do not
+  imply official endorsement or acceptance.
+
+```{r}
+districts_sf <- districts_sf |>
+  mutate(
+    province_label = case_match(
+      str_to_upper(PROVINCE),
+      "AZAD KASHMIR"            ~ "Azad Jammu & Kashmir",
+      "INDIAN OCCUPIED KASHMIR" ~ "Jammu & Kashmir (disputed)",
+      .default = str_to_title(PROVINCE)
+    )
+  )
+
+districts_sf |> st_drop_geometry() |> count(province_label)
+```
+
+::: {.callout-note}
+## Practical advice
+Whatever convention you adopt, be consistent across every map in a publication,
+state your source for the boundaries, and include a disclaimer noting that
+boundaries and names do not imply endorsement. Journals and international
+organisations often have their own required wording — check before you submit.
+:::
+
+## Joining data to geometry
+
+The join is the same operation as @sec-joins, with the same hazards — and now
+a failed match produces a grey hole in your map, which at least is visible.
+
+```{r}
+mpi <- read_csv(here("data/pakistan_mpi_district_2019_20.csv"))
+
+normalise <- function(x) x |> str_squish() |> str_to_title()
+
+districts_sf <- districts_sf |> mutate(district_key = normalise(DISTRICT))
+mpi          <- mpi          |> mutate(district_key = normalise(district))
+```
+
+Audit first:
+
+```{r}
+sf_only  <- districts_sf |> st_drop_geometry() |> anti_join(mpi, by = join_by(district_key))
+mpi_only <- mpi |> anti_join(st_drop_geometry(districts_sf), by = join_by(district_key))
+
+cat("Polygons with no MPI value:", nrow(sf_only), "\n")
+cat("MPI rows with no polygon  :", nrow(mpi_only), "\n")
+```
+
+```{r}
+sf_only |> pull(district_key) |> head(20)
+```
+
+```{r}
+mpi_only |> pull(district_key) |> head(20)
+```
+
+Apply the same explicit crosswalk approach:
+
+```{r}
+fixes <- c(
+  "Kachhi/Bolan"        = "Kachhi",
+  "Kech/Turbat"         = "Kech",
+  "Nowshehra"           = "Nowshera",
+  "Shaheed Benazirabad" = "Nawabshah",
+  "Qambar Shahdad Kot"  = "Kamber Shahdad Kot",
+  "Tando Muhammad Khan" = "Tando Mohammad Khan",
+  "Sheikhupura"         = "Shaikhupura",
+  "Islamabad"           = "Islamabad"
+)
+
+apply_fixes <- function(x) coalesce(unname(fixes[x]), x)
+
+districts_sf <- districts_sf |> mutate(district_key = apply_fixes(district_key))
+mpi          <- mpi          |> mutate(district_key = apply_fixes(district_key))
+
+map_data <- districts_sf |>
+  left_join(mpi |> select(district_key, mpi, h_incidence, a_intensity),
+            by = join_by(district_key))
+
+cat("Polygons total   :", nrow(map_data), "\n")
+cat("With an MPI value:", sum(!is.na(map_data$mpi)), "\n")
+```
+
+::: {.callout-warning}
+## `left_join()` with `sf` on the left
+Always put the `sf` object first. `left_join(sf_object, data_frame)` returns an
+`sf` object. `left_join(data_frame, sf_object)` returns a plain tibble that has
+lost its spatial class, and `geom_sf()` will refuse to plot it.
+:::
+
+## The choropleth
+
+```{r}
+#| fig-height: 5.5
+ggplot(map_data) +
+  geom_sf(aes(fill = mpi), colour = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "magma", direction = -1, na.value = "grey88",
+    labels = label_number(accuracy = 0.01)
+  ) +
+  labs(
+    title    = "Multidimensional poverty by district, 2019-20",
+    subtitle = "Darker shading indicates higher deprivation",
+    fill     = "MPI",
+    caption  = paste(
+      "Sources: National MPI report 2019-20; district boundaries as published.",
+      "Grey districts have no matched estimate.",
+      "Boundaries and names shown do not imply official endorsement.",
+      sep = "\n"
+    )
+  ) +
+  theme_void() +
+  theme(
+    plot.title    = element_text(face = "bold", colour = "#0f2440"),
+    plot.caption  = element_text(hjust = 0, size = 7, colour = "grey40"),
+    legend.position = "right"
+  )
+```
+
+The grey districts are honest. A map that quietly drops unmatched areas looks
+cleaner and tells the reader less.
+
+## Faceting by province
+
+```{r}
+#| fig-height: 6
+map_data |>
+  filter(!is.na(mpi),
+         province_label %in% c("Punjab", "Sindh",
+                               "Khyber Pakhtunkhwa", "Balochistan")) |>
+  ggplot() +
+  geom_sf(aes(fill = mpi), colour = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(option = "magma", direction = -1) +
+  facet_wrap(~ province_label, scales = "free") +
+  labs(fill = "MPI", title = "District poverty within each province") +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold", colour = "#0f2440"))
+```
+
+`scales = "free"` lets each panel zoom to its own province. Note that the fill
+scale stays common across panels, so colours remain comparable — that is the
+combination you usually want.
+
+## Mapping points
+
+Market coordinates plot as points on top of the polygons:
+
+```{r}
+#| fig-height: 5.5
+markets <- read_csv(here("data/wfp_markets_pak.csv"))
+
+markets_sf <- markets |>
+  filter(!is.na(latitude), !is.na(longitude)) |>
+  st_as_sf(coords = c("longitude", "latitude"), crs = 4326)
+
+prices <- read_csv(here("data/wfp_food_prices_pak.csv"))
+
+wheat_by_market <- prices |>
+  filter(commodity == "Wheat flour", unit == "KG", priceflag == "actual",
+         date >= as.Date("2023-01-01")) |>
+  summarise(median_price = median(price, na.rm = TRUE), .by = market)
+
+market_points <- markets_sf |>
+  inner_join(wheat_by_market, by = join_by(market))
+
+ggplot() +
+  geom_sf(data = districts_sf, fill = "grey96", colour = "grey80", linewidth = 0.15) +
+  geom_sf(data = market_points, aes(size = median_price, colour = median_price),
+          alpha = 0.85) +
+  scale_colour_viridis_c(option = "plasma", direction = -1) +
+  scale_size_continuous(range = c(1.5, 6), guide = "none") +
+  labs(
+    title = "Retail wheat flour prices by market, 2023 onwards",
+    colour = "PKR per kg",
+    caption = "Source: WFP price monitoring via HDX."
+  ) +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold", colour = "#0f2440"))
+```
+
+`st_as_sf()` converts longitude and latitude columns into a geometry column.
+`crs = 4326` declares them as WGS84 degrees, which is what almost all GPS and
+web coordinates use.
+
+::: {.callout-warning}
+## Longitude comes first
+`coords = c("longitude", "latitude")` — x before y. Reversing them puts
+Pakistan somewhere in the Indian Ocean, and the error is silent because both
+are just numbers.
+:::
+
+## Coordinate reference systems
+
+Two CRS jobs come up constantly.
+
+**Making layers match.** Two `sf` objects in different CRSs cannot be plotted
+or joined together:
+
+```{r}
+#| eval: false
+markets_projected <- st_transform(markets_sf, st_crs(districts_sf))
+```
+
+**Measuring things.** Areas and distances computed in degrees are meaningless.
+Transform to a projected CRS in metres first. UTM zones 42N and 43N cover
+Pakistan:
+
+```{r}
+#| eval: false
+districts_utm <- st_transform(districts_sf, 32642)   # UTM 42N
+districts_utm |>
+  mutate(area_km2 = as.numeric(st_area(geometry)) / 1e6) |>
+  st_drop_geometry() |>
+  select(DISTRICT, area_km2) |>
+  arrange(desc(area_km2))
+```
+
+## Aggregating geometry
+
+Dissolve districts into provinces with a grouped `summarise()` — `sf`
+automatically merges the geometries:
+
+```{r}
+#| fig-height: 4.5
+provinces_sf <- map_data |>
+  group_by(province_label) |>
+  summarise(mean_mpi = mean(mpi, na.rm = TRUE), .groups = "drop")
+
+ggplot(provinces_sf) +
+  geom_sf(aes(fill = mean_mpi), colour = "white", linewidth = 0.4) +
+  scale_fill_viridis_c(option = "magma", direction = -1, na.value = "grey88") +
+  labs(title = "Mean district MPI by province", fill = "Mean MPI") +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold", colour = "#0f2440"))
+```
+
+This is a genuinely elegant piece of design: the same `summarise()` you use on
+a tibble does spatial union on an `sf` object, with no extra syntax.
+
+::: {.callout-note}
+## The one place this book uses `group_by()`
+Everywhere else we prefer `.by =`. Here we do not, because the geometry-merging
+behaviour comes from `sf`'s own method for grouped data frames, which is
+triggered by `group_by()`. Passing `.by =` may summarise the attributes without
+dissolving the polygons. Use `group_by()` plus `.groups = "drop"` for spatial
+aggregation, and `.by =` everywhere else.
+:::
+
+## Saving maps
+
+```{r}
+#| eval: false
+ggsave(here("output/figures/mpi_map.png"),
+       width = 8, height = 8, dpi = 300, bg = "white")
+```
+
+Maps usually need to be larger than charts — small district labels and thin
+boundaries disappear at 4 inches. Save the spatial object itself as GeoPackage,
+which is a single file rather than shapefile's scattered set:
+
+```{r}
+#| eval: false
+st_write(map_data, here("data/processed/districts_mpi.gpkg"), delete_dsn = TRUE)
+```
+
+::: {.yourturn}
+**Your turn**
+
+1. Map `h_incidence` instead of `mpi`. Does the spatial pattern differ from the
+   MPI map, and what would explain a difference?
+2. Map the width of the MPI confidence interval (`mpi_hi - mpi_lo`). Where is
+   the estimate least certain?
+3. Join the Alif Ailaan infrastructure scores to the district polygons and map
+   them. Which districts are grey, and why?
+4. Compute district areas in km² using `st_transform()` and `st_area()`. Is
+   there a relationship between district area and MPI?
+5. Produce a two-panel figure using `patchwork` (`install.packages("patchwork")`)
+   showing MPI and infrastructure side by side with a shared caption.
+:::

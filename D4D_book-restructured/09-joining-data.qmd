@@ -1,0 +1,332 @@
+# Joining Datasets {#sec-joins}
+
+Almost every interesting question needs two sources. Does school infrastructure
+predict district poverty? That is Alif Ailaan joined to the MPI report. Do food
+prices differ by market location? That is WFP prices joined to WFP market
+coordinates.
+
+Joining is mechanically simple and practically treacherous, and the treachery is
+almost always about names that do not match. This chapter covers both.
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(here)
+
+alif <- read_csv(here("data/Alifailan.csv")) |> clean_names()
+mpi  <- read_csv(here("data/pakistan_mpi_district_2019_20.csv"))
+
+glimpse(mpi)
+```
+
+## The join family
+
+| Join | Keeps |
+|---|---|
+| `left_join(x, y)` | all rows of `x`, matched columns from `y` |
+| `right_join(x, y)` | all rows of `y` |
+| `inner_join(x, y)` | only rows that match in both |
+| `full_join(x, y)` | everything from both |
+| `anti_join(x, y)` | rows of `x` with **no** match in `y` |
+| `semi_join(x, y)` | rows of `x` **with** a match, no new columns |
+
+`left_join()` is the workhorse — you have a main dataset and you are attaching
+information to it. `anti_join()` is the diagnostic tool, and you should reach
+for it *before* the join, not after.
+
+## Always audit before joining
+
+Here is the rule that will save you more grief than anything else in this book:
+**never write a join before running an `anti_join()` in both directions.**
+
+First look at what the key columns actually contain:
+
+```{r}
+alif |> count(province)
+mpi  |> count(province)
+```
+
+Already a problem. Alif Ailaan uses `"Khyber Pakhtunkhwa"`; the MPI file uses
+`"KP"`. And `"Gilgit Baltistan"` versus whatever the MPI file uses. If you
+joined on province right now you would lose entire regions silently.
+
+Now the district names:
+
+```{r}
+alif_only <- alif |> anti_join(mpi, by = join_by(district))
+nrow(alif_only)
+alif_only |> select(district, province) |> head(15)
+```
+
+```{r}
+mpi_only <- mpi |> anti_join(alif, by = join_by(district))
+nrow(mpi_only)
+mpi_only |> select(district, province) |> head(15)
+```
+
+These two lists are the real work. Each unmatched name is either a district
+that genuinely exists in only one source — because of boundary changes between
+2016 and 2019-20 — or a spelling difference that you need to fix.
+
+::: {.callout-warning}
+## Compound district names are a known hazard
+Pakistani districts with slash names are the most common failure point:
+
+- `"Kachhi/Bolan"` vs `"Kachhi"` vs `"Bolan"`
+- `"Kech/Turbat"` vs `"Kech"` vs `"Turbat"`
+- `"Nowshehra"` vs `"Nowshera"`
+- `"Dera Ghazi Khan"` vs `"D.G. Khan"` vs `"DG Khan"`
+
+None of these produce an error. They produce `NA` in your joined columns, and
+the affected districts quietly disappear from your maps and averages. The only
+defence is looking.
+:::
+
+## Fixing the keys
+
+Normalise both sides before joining. Case and whitespace first:
+
+```{r}
+normalise_district <- function(x) {
+  x |>
+    str_squish() |>
+    str_to_title()
+}
+
+alif <- alif |> mutate(district_key = normalise_district(district))
+mpi  <- mpi  |> mutate(district_key = normalise_district(district))
+```
+
+Then handle the specific known mismatches with an explicit lookup. This is
+better than clever fuzzy matching because it is auditable — someone can read
+your decisions:
+
+```{r}
+district_fixes <- c(
+  "Kachhi/Bolan"  = "Kachhi",
+  "Kech/Turbat"   = "Kech",
+  "Nowshehra"     = "Nowshera",
+  "D.G. Khan"     = "Dera Ghazi Khan",
+  "D.I. Khan"     = "Dera Ismail Khan",
+  "Shaheed Benazirabad" = "Nawabshah"
+)
+
+apply_fixes <- function(x, fixes) {
+  out <- unname(fixes[x])
+  coalesce(out, x)
+}
+
+alif <- alif |> mutate(district_key = apply_fixes(district_key, district_fixes))
+mpi  <- mpi  |> mutate(district_key = apply_fixes(district_key, district_fixes))
+```
+
+`coalesce()` takes the first non-missing value, so names not in the lookup pass
+through unchanged.
+
+Re-audit and see whether it helped:
+
+```{r}
+n_before <- alif |> anti_join(mpi, by = join_by(district)) |> nrow()
+n_after  <- alif |> anti_join(mpi, by = join_by(district_key)) |> nrow()
+
+cat("Unmatched before fixes:", n_before, "\n")
+cat("Unmatched after fixes :", n_after, "\n")
+```
+
+Whatever remains is a genuine difference in coverage between the two sources,
+and you should document it rather than force it.
+
+## Doing the join
+
+`join_by()` is the modern way to specify keys:
+
+```{r}
+combined <- alif |>
+  left_join(
+    mpi |> select(district_key, mpi, h_incidence, a_intensity),
+    by = join_by(district_key)
+  )
+
+dim(combined)
+```
+
+Note that we selected only the columns we needed from `mpi`. Joining the whole
+table drags in duplicate `province` and `district` columns, which `dplyr`
+renames to `province.x` and `province.y` — legal but confusing. Select first.
+
+When the key columns have different names:
+
+```{r}
+#| eval: false
+left_join(x, y, by = join_by(district_key == dist_name))
+```
+
+When you need several columns to identify a row:
+
+```{r}
+#| eval: false
+left_join(x, y, by = join_by(province, district, year))
+```
+
+## Verify the join worked
+
+Three checks, every time.
+
+**Row count unchanged?** A `left_join()` should not change the number of rows.
+If it does, the right-hand table has duplicate keys.
+
+```{r}
+cat("Before:", nrow(alif), " After:", nrow(combined), "\n")
+```
+
+**How many matched?**
+
+```{r}
+combined |>
+  summarise(
+    total     = n(),
+    matched   = sum(!is.na(mpi)),
+    unmatched = sum(is.na(mpi))
+  )
+```
+
+**Which ones failed?**
+
+```{r}
+combined |>
+  filter(is.na(mpi)) |>
+  select(district, province) |>
+  head(10)
+```
+
+::: {.callout-warning}
+## Row multiplication
+If the right-hand table has two rows for `"Lahore"`, every Lahore row on the
+left becomes two rows. With duplicates on both sides you get the product. This
+turns 146 districts into 300 and inflates every subsequent total.
+
+`dplyr` warns about this now, but check anyway:
+
+```r
+mpi |> count(district_key) |> filter(n > 1)
+```
+
+If that returns anything, decide what to do — deduplicate, or aggregate first,
+or add another key column — before joining.
+:::
+
+Modern `dplyr` lets you assert your expectation and fail loudly if it is wrong:
+
+```{r}
+#| eval: false
+left_join(alif, mpi, by = join_by(district_key),
+          relationship = "one-to-one")
+```
+
+If the relationship is not one-to-one, this errors rather than silently
+producing extra rows. Use it whenever you believe you know the structure.
+
+## Using the joined data
+
+Now the actual question — does school infrastructure relate to district
+poverty?
+
+```{r}
+#| fig-height: 4.5
+combined |>
+  filter(!is.na(mpi)) |>
+  ggplot(aes(x = infrastructure_score, y = mpi)) +
+  geom_point(aes(colour = province), alpha = 0.75, size = 2) +
+  geom_smooth(method = "lm", se = TRUE, colour = "#0f2440") +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(
+    x = "School infrastructure score (Alif Ailaan, 2016)",
+    y = "Multidimensional Poverty Index (2019-20)",
+    colour = NULL,
+    title = "Districts with weaker school infrastructure are poorer",
+    caption = "Association only; not a causal estimate."
+  ) +
+  theme_minimal()
+```
+
+```{r}
+combined |>
+  filter(!is.na(mpi)) |>
+  summarise(correlation = cor(infrastructure_score, mpi, use = "complete.obs"))
+```
+
+::: {.callout-note}
+## What this does and does not show
+A negative correlation is a real, informative pattern. It is not evidence that
+building toilets reduces poverty. Districts that are poor for historical and
+geographical reasons also have less-resourced schools; both are downstream of
+something else. Correlations from joined administrative data are a starting
+point for a question, not an answer to one.
+:::
+
+## `anti_join()` as a tool in its own right
+
+Beyond diagnostics, `anti_join()` answers real questions:
+
+```{r}
+#| eval: false
+# Districts in the MPI report that Alif Ailaan never ranked
+mpi |> anti_join(alif, by = join_by(district_key))
+
+# Markets with price data but no coordinates
+prices |> anti_join(markets, by = join_by(market_id))
+```
+
+Any time you would say "which ones are missing from…", that is an `anti_join()`.
+
+## Binding rather than joining
+
+Joins add *columns*. To add *rows* — two years of the same survey, four
+provincial files — use `bind_rows()`:
+
+```{r}
+a <- tibble(district = "Lahore",  year = 2020, score = 88)
+b <- tibble(district = "Karachi", year = 2021, score = 79)
+
+bind_rows(a, b)
+```
+
+Columns are matched by name, and any missing in one input become `NA`. Track
+the source with `.id`:
+
+```{r}
+bind_rows(list(y2020 = a, y2021 = b), .id = "source")
+```
+
+## The join checklist
+
+Pin this up:
+
+1. `names()` both tables. Do the key columns exist and are they spelled as you
+   think?
+2. `count()` the key on both sides. Are the values in the same format?
+3. `anti_join()` in **both** directions. Read the unmatched lists.
+4. Fix keys with an explicit, documented lookup.
+5. `select()` down to the columns you need from the right-hand table.
+6. Join, with `relationship =` if you know the structure.
+7. Check row counts before and after.
+8. Count how many matched, and look at the failures.
+
+Steps 1–3 take under a minute and prevent the majority of joining errors.
+
+::: {.yourturn}
+**Your turn**
+
+1. Read `data/wfp_food_prices_pak.csv` and `data/wfp_markets_pak.csv`. Join
+   prices to market coordinates on `market_id`. Do all price records find a
+   market?
+2. Run the audit checklist on that join before doing it. What does
+   `anti_join()` tell you in each direction?
+3. Read `data/pakistan_district_mpi_2015.csv` as well. Join the 2015 and
+   2019-20 MPI files by district. Note that the 2015 file has provinces in
+   UPPERCASE — fix this before joining. How many districts appear in both?
+4. For the districts in both, compute the change in MPI. Which five improved
+   most?
+5. Use `data/Dist names.xlsx`, which contains a `Dist_shp` and `Dist_mics`
+   column, as a crosswalk. What is it for, and how would you use it in a join?
+:::

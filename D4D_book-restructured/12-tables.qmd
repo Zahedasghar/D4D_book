@@ -1,0 +1,282 @@
+# Tables {#sec-tables}
+
+Charts show shape; tables show numbers. Policy audiences want both, and a
+badly formatted table undermines good analysis faster than almost anything else.
+
+Two packages cover nearly everything: `gt` for building a table from data you
+have already summarised, and `gtsummary` for generating descriptive tables
+directly.
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(gt)
+library(gtsummary)
+library(here)
+
+alif <- read_csv(here("data/Alifailan.csv")) |> clean_names()
+```
+
+## Start with a summary
+
+A `gt` table is only as good as the data frame behind it. Summarise first:
+
+```{r}
+prov_summary <- alif |>
+  summarise(
+    districts   = n(),
+    mean_score  = mean(infrastructure_score, na.rm = TRUE),
+    electricity = mean(electricity, na.rm = TRUE),
+    water       = mean(drinking_water, na.rm = TRUE),
+    toilet      = mean(toilet, na.rm = TRUE),
+    .by = province
+  ) |>
+  arrange(desc(mean_score))
+
+prov_summary
+```
+
+## Building it up with `gt`
+
+```{r}
+prov_summary |> gt()
+```
+
+Functional, plain. Now add the pieces that make it publishable.
+
+### Titles and source notes
+
+```{r}
+prov_summary |>
+  gt() |>
+  tab_header(
+    title    = "School infrastructure by province",
+    subtitle = "District means, Alif Ailaan rankings 2016"
+  ) |>
+  tab_source_note(
+    source_note = "Source: Alif Ailaan district education rankings, 2016."
+  )
+```
+
+### Formatting numbers
+
+```{r}
+prov_summary |>
+  gt() |>
+  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |>
+  fmt_integer(columns = districts)
+```
+
+The `fmt_*` family covers most needs:
+
+```{r}
+#| eval: false
+fmt_number(columns = x, decimals = 2)
+fmt_percent(columns = x, decimals = 1)
+fmt_currency(columns = x, currency = "PKR")
+fmt_integer(columns = x)
+fmt_date(columns = x, date_style = "day_month_year")
+```
+
+### Readable column labels
+
+```{r}
+prov_summary |>
+  gt() |>
+  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |>
+  cols_label(
+    province    = "Province",
+    districts   = "Districts",
+    mean_score  = "Overall score",
+    electricity = "Electricity",
+    water       = "Drinking water",
+    toilet      = "Toilet"
+  )
+```
+
+### Spanning headers
+
+Group related columns under one heading:
+
+```{r}
+prov_summary |>
+  gt() |>
+  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |>
+  cols_label(
+    province = "Province", districts = "Districts", mean_score = "Overall",
+    electricity = "Electricity", water = "Water", toilet = "Toilet"
+  ) |>
+  tab_spanner(
+    label   = "% of schools with...",
+    columns = c(electricity, water, toilet)
+  )
+```
+
+### Highlighting
+
+Draw the eye to what matters:
+
+```{r}
+prov_summary |>
+  gt() |>
+  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |>
+  tab_style(
+    style = list(cell_fill(color = "#fdf3d8"), cell_text(weight = "bold")),
+    locations = cells_body(rows = mean_score < 70)
+  ) |>
+  tab_style(
+    style = cell_text(weight = "bold", color = "#0f2440"),
+    locations = cells_column_labels()
+  )
+```
+
+### Data bars inside cells
+
+Sometimes the most effective table has a chart in it:
+
+```{r}
+prov_summary |>
+  select(province, districts, mean_score) |>
+  gt() |>
+  fmt_number(columns = mean_score, decimals = 1) |>
+  cols_label(province = "Province", districts = "Districts",
+             mean_score = "Mean score") |>
+  data_color(
+    columns = mean_score,
+    fn = scales::col_numeric(
+      palette = c("#f4e3c1", "#0f2440"),
+      domain  = range(prov_summary$mean_score)
+    )
+  )
+```
+
+### The complete table
+
+```{r}
+prov_summary |>
+  gt() |>
+  tab_header(
+    title    = md("**School infrastructure by province**"),
+    subtitle = "District means, 2016"
+  ) |>
+  fmt_number(columns = c(mean_score, electricity, water, toilet), decimals = 1) |>
+  fmt_integer(columns = districts) |>
+  cols_label(
+    province = "Province", districts = "Districts", mean_score = "Overall score",
+    electricity = "Electricity", water = "Water", toilet = "Toilet"
+  ) |>
+  tab_spanner(label = "% of schools with...",
+              columns = c(electricity, water, toilet)) |>
+  tab_style(style = cell_text(weight = "bold"),
+            locations = cells_column_labels()) |>
+  tab_source_note(md("*Source: Alif Ailaan district education rankings, 2016.*")) |>
+  tab_options(
+    table.font.size = px(13),
+    heading.background.color = "#f4f6f9"
+  )
+```
+
+## Descriptive tables with `gtsummary`
+
+For the standard "Table 1" of a paper, `gtsummary` does the whole job in one
+call:
+
+```{r}
+alif |>
+  select(province, infrastructure_score, electricity, drinking_water, toilet) |>
+  tbl_summary(by = province) |>
+  bold_labels()
+```
+
+It picks sensible statistics automatically — median and IQR for continuous
+variables, n and % for categorical — and handles missing values properly.
+
+Take control of the details:
+
+```{r}
+alif |>
+  select(province, infrastructure_score, electricity, drinking_water) |>
+  tbl_summary(
+    by = province,
+    statistic = list(all_continuous() ~ "{mean} ({sd})"),
+    digits    = all_continuous() ~ 1,
+    label = list(
+      infrastructure_score ~ "Infrastructure score",
+      electricity          ~ "Electricity (%)",
+      drinking_water       ~ "Drinking water (%)"
+    ),
+    missing_text = "Not reported"
+  ) |>
+  add_n() |>
+  modify_header(label ~ "**Indicator**") |>
+  bold_labels()
+```
+
+::: {.callout-warning}
+## Significance tests need a reason
+`gtsummary` will happily add p-values with `add_p()`. Before you do, ask what
+hypothesis is being tested. Comparing all 146 districts across provinces is a
+census, not a sample — there is no sampling uncertainty to test. P-values are
+appropriate for survey data with a sampling design, not for complete
+administrative records.
+:::
+
+### Model output tables
+
+```{r}
+model <- lm(infrastructure_score ~ electricity + drinking_water + toilet, data = alif)
+
+tbl_regression(model, intercept = TRUE) |>
+  bold_p(t = 0.05) |>
+  modify_caption("**Predictors of district infrastructure score**")
+```
+
+## Exporting
+
+```{r}
+#| eval: false
+my_table <- prov_summary |> gt() |> fmt_number(everything(), decimals = 1)
+
+gtsave(my_table, here("output/tables/provinces.html"))
+gtsave(my_table, here("output/tables/provinces.png"))
+gtsave(my_table, here("output/tables/provinces.docx"))
+```
+
+`gtsummary` tables convert first:
+
+```{r}
+#| eval: false
+tbl |> as_gt() |> gtsave(here("output/tables/summary.docx"))
+```
+
+Inside a Quarto document you do not need to export at all — the table renders
+directly.
+
+## Principles for readable tables
+
+- **Round.** Three decimal places on a percentage implies precision you do not
+  have. One is usually right, two at most.
+- **Right-align numbers, left-align text.** `gt` does this by default; do not
+  override it.
+- **Sort meaningfully.** By the value, not alphabetically, unless the reader
+  needs to look up a specific row.
+- **Say what the units are** in the column header, so the body of the table
+  holds only numbers.
+- **Fewer columns.** A table with fifteen columns is a data dump. Pick the six
+  that answer the question and put the rest in an appendix.
+- **Always cite the source** in a source note.
+
+::: {.yourturn}
+**Your turn**
+
+1. Build a `gt` table of the ten worst-performing districts by infrastructure
+   score, with province, score, and the three facility percentages. Format the
+   numbers and add a title and source note.
+2. Add conditional formatting that highlights any cell below 50%.
+3. Use `tbl_summary()` on the MPI data grouped by province, showing mean and
+   standard deviation for `mpi`, `h_incidence` and `a_intensity`.
+4. Fit `lm(mpi ~ infrastructure_score)` on the joined data from @sec-joins and
+   present it with `tbl_regression()`.
+5. Export one table as `.docx` and open it in Word. What survives the
+   conversion and what does not?
+:::

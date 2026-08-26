@@ -1,0 +1,222 @@
+# Projects and File Paths {#sec-projects}
+
+This chapter is about where your files live and how R finds them. It looks like
+housekeeping. It is actually the difference between an analysis that still runs
+next year and one that does not.
+
+## The problem
+
+Here is a line of code that works perfectly on the machine it was written on:
+
+```{r}
+#| eval: false
+hies <- read_dta("C:/Users/Zahid/Desktop/new folder/HIES 2024/final_v3.dta")
+```
+
+It fails for everyone else on earth. It fails for you too, once you rename the
+folder, move to a new laptop, or share the project with a colleague. And it
+tells the reader nothing about the structure of your work — is `final_v3` the
+raw file or the cleaned one? Where did it come from?
+
+The fix has two parts: **projects**, which give R a fixed starting point, and
+**`here()`**, which builds paths relative to that point.
+
+## RStudio Projects
+
+A project is a folder with a `.Rproj` file in it. That file does very little on
+its own; its job is to mark the folder as the root of your work. When you open
+a project, R's working directory is set to that folder, and everything is
+addressed relative to it.
+
+**Create one:** *File → New Project → New Directory → New Project*, choose a
+name and a location. Positron does the same through *File → New Folder from
+Template*, or simply opening a folder that already has a `.Rproj` file.
+
+**Always open your work by double-clicking the `.Rproj` file**, not by opening
+individual `.R` files. This is the habit that makes everything else work.
+
+## A folder structure that scales
+
+Use this layout, or something close to it:
+
+```
+my-analysis/
+├── my-analysis.Rproj
+├── README.md
+├── data/
+│   ├── raw/          # never edited, exactly as downloaded
+│   └── processed/    # cleaned outputs, safe to delete and regenerate
+├── R/
+│   ├── 01-import.R
+│   ├── 02-clean.R
+│   └── 03-analyse.R
+├── output/
+│   ├── figures/
+│   └── tables/
+└── report.qmd
+```
+
+Three principles are doing the work here.
+
+**`data/raw/` is read-only.** Never overwrite a downloaded file. If PBS
+publishes `cpi_july_2026.xlsx`, that file stays exactly as it arrived. Your
+cleaning script reads it and writes something new to `data/processed/`. When you
+discover a mistake in your cleaning three months later — and you will — the
+original is still there.
+
+**Numbered scripts show the order.** Someone opening your project for the first
+time knows to run `01` before `02`. This includes you, in six months.
+
+**`output/` is disposable.** Everything in it should be regenerable by running
+the scripts. If you cannot delete the whole folder and rebuild it, something
+important is only stored in a file rather than in code.
+
+## The `here` package
+
+Inside a project, `here()` builds a path from the project root:
+
+```{r}
+#| eval: false
+library(here)
+
+alif <- read_csv(here("data", "Alifailan.csv"))
+```
+
+Or with slashes, which is more compact and equally valid:
+
+```{r}
+#| eval: false
+alif <- read_csv(here("data/Alifailan.csv"))
+```
+
+Check where `here()` thinks the root is:
+
+```{r}
+#| eval: false
+here()
+```
+
+This should print your project folder. If it prints something unexpected — your
+home directory, or a folder above the one you want — you have opened R outside
+the project. Close it, and open the `.Rproj` file.
+
+### Why not just `"data/Alifailan.csv"`?
+
+Relative paths work as long as your working directory is the project root. That
+is true when you run a script, but it is *not* always true when rendering
+Quarto documents, which by default run in the folder containing the document.
+A `.qmd` file in `reports/` looking for `"data/file.csv"` will fail, because R
+looks in `reports/data/`.
+
+`here()` sidesteps this entirely — it always resolves from the project root, no
+matter where the calling file sits. This book's `_quarto.yml` also sets
+`execute-dir: project` for the same reason, and belt-and-braces is fine here.
+
+::: {.callout-tip}
+## Windows backslashes
+Copying a path from Windows Explorer gives you `C:\Users\...`. R reads `\` as an
+escape character, so this errors. Either double them (`C:\\Users\\`) or use
+forward slashes (`C:/Users/`), which work on every platform. Better still, use
+`here()` and never think about it.
+:::
+
+## What not to put in scripts
+
+Two functions belong in the console, never in a saved script:
+
+```{r}
+#| eval: false
+setwd("C:/some/path")   # breaks on every other machine
+rm(list = ls())         # gives false confidence
+```
+
+`setwd()` is what projects replace. `rm(list = ls())` looks like it gives you a
+clean slate, but it does not: it clears objects while leaving loaded packages,
+changed options, and modified settings in place. The real clean slate is
+restarting R (`Ctrl` + `Shift` + `F10`), which is fast and actually complete.
+
+## The restart test
+
+Here is how you find out whether your analysis is genuinely reproducible.
+
+1. Restart R.
+2. Run your script from the very first line.
+3. Does it produce the same result?
+
+If yes, you can hand it to anyone. If no, something in your workflow depends on
+state that exists only in your current session — an object you made
+interactively and forgot, a package you loaded by hand, a file you edited
+outside the script.
+
+Do this at the end of every working session. It takes thirty seconds and it is
+the single highest-value habit in this book.
+
+## Naming files
+
+Small thing, large payoff:
+
+- **No spaces.** `district_data.csv`, not `district data.csv`.
+- **No special characters.** Avoid `&`, `#`, `%`, and accented characters.
+- **Dates as `YYYY-MM-DD`.** `2026-08-15-cpi.csv` sorts chronologically by
+  default; `15-8-26-cpi.csv` does not.
+- **Pad numbers.** `01`, `02` … `10` sorts correctly. `1`, `2` … `10` puts
+  `10` after `1`.
+- **Say what it is.** `hies_income_cleaned.rds` beats `final_v3_USE_THIS.rds`.
+
+Note that the datasets shipped with this book include `District level Data.xlsx`
+and `Dist names.xlsx` — with spaces and capitals. They come from the real world
+and are left as they arrived, which is itself a lesson: you do not always
+control the names you are given, and `here("data", "District level Data.xlsx")`
+handles them fine.
+
+## Saving intermediate results
+
+Cleaning a large survey file can take minutes. You do not want to repeat it
+every time you tweak a chart. Save the cleaned object:
+
+```{r}
+#| eval: false
+# Save one object
+saveRDS(hies_clean, here("data/processed/hies_clean.rds"))
+
+# Load it back
+hies_clean <- readRDS(here("data/processed/hies_clean.rds"))
+```
+
+`.rds` holds exactly one object and you assign it on the way back in. This is
+almost always what you want.
+
+::: {.callout-warning}
+## `.rds` and `.RData` are different
+`.RData` files hold *several* objects with their names, and are loaded with
+`load()` rather than `readRDS()`. Using `readRDS()` on a `.RData` file produces
+an error about an "unknown input format" that gives no hint about the real
+cause. If you meet that error, check the extension.
+
+```r
+readRDS("data/pkir.RData")   # error
+load("data/pkir.RData")      # correct — objects appear in your environment
+```
+:::
+
+::: {.yourturn}
+**Your turn**
+
+1. Create a new project called `pakistan-practice`.
+2. Inside it create the folder structure shown above. You can do this in your
+   file browser, or in R:
+
+   ```r
+   dir.create("data/raw", recursive = TRUE)
+   dir.create("data/processed", recursive = TRUE)
+   dir.create("R")
+   dir.create("output/figures", recursive = TRUE)
+   ```
+
+3. Copy `Alifailan.csv` into `data/raw/`.
+4. Write `R/01-import.R` that loads tidyverse and here, reads the file with
+   `here()`, and runs `glimpse()` on it.
+5. Restart R and run the script from a clean session. Confirm it works.
+6. Write a two-line `README.md` saying what the project is for. Every project
+   deserves this and almost none of them get it.
+:::

@@ -1,0 +1,207 @@
+# Installing R, RStudio and Positron {#sec-installing}
+
+You need two things: **R** itself, and an **editor** to write R in. R is the
+engine; the editor is the dashboard. This chapter installs both and explains
+the choice between the two main editors.
+
+## Step 1: Install R
+
+R comes from CRAN, the Comprehensive R Archive Network.
+
+Go to [cran.r-project.org](https://cran.r-project.org) and pick your system:
+
+- **Windows** — click *Download R for Windows*, then *base*, then the download
+  link. Run the installer and accept the defaults.
+- **macOS** — click *Download R for macOS* and choose the `.pkg` that matches
+  your chip. Apple Silicon (M1/M2/M3/M4) machines want the **arm64** build;
+  older Intel Macs want the plain one.
+- **Linux** — follow the instructions for your distribution. On Ubuntu it is
+  usually cleanest to add the CRAN repository rather than use the default
+  `r-base`, which lags behind.
+
+::: {.callout-warning}
+## Install R before the editor
+The editor looks for R when it first starts. Installing them the other way
+round usually works, but if the editor says it cannot find R, this is why.
+:::
+
+Install the latest release. This book assumes **R 4.3 or newer**, because
+several conveniences it uses (the native pipe `|>`, the lambda shorthand `\(x)`)
+need it.
+
+## Step 2: Choose an editor
+
+Two good options, from the same company (Posit).
+
+### RStudio
+
+The established choice. It has been the standard R editor for over a decade,
+which means every tutorial, every StackOverflow answer and every screenshot you
+find online was written with RStudio in mind. It is stable, familiar, and
+supported everywhere.
+
+Download from
+[posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop/).
+
+### Positron
+
+The newer choice. Positron is built on the same foundation as VS Code, and it
+is designed to handle R and Python side by side. It has a more modern editor
+core — better autocomplete, better search across files, a proper extension
+ecosystem, and much better handling of large projects.
+
+Download from [positron.posit.co](https://positron.posit.co/).
+
+### Which should you use?
+
+| | RStudio | Positron |
+|---|---|---|
+| Maturity | Very stable | Newer, evolving |
+| Tutorials match it | Almost all | Most concepts transfer |
+| R + Python together | Awkward | Excellent |
+| Large projects | Fine | Better |
+| Quarto support | Excellent | Excellent |
+
+**If you are completely new to R**, start with RStudio. When you are stuck and
+searching online, having your screen match what you find is worth a great deal.
+
+**If you already program, or work in Python as well as R**, go straight to
+Positron.
+
+The R code is identical either way. Nothing in this book depends on your
+choice, and moving between them later costs an afternoon at most.
+
+## Step 3: Learn the four panes
+
+Both editors show you the same four regions.
+
+- **Console** (usually bottom-left) — where R actually runs. You can type here
+  directly and get an answer immediately. Good for experiments; bad for
+  anything you want to keep, because it is not saved.
+- **Editor / Source** (top-left) — where you write scripts. This *is* saved.
+  Almost everything you write should live here.
+- **Environment** (top-right) — the objects currently in memory. Your datasets
+  and variables appear here as you create them.
+- **Files / Plots / Help** (bottom-right) — file browser, where your graphs
+  appear, and the documentation.
+
+The single most useful shortcut in either editor:
+
+| Action | Windows/Linux | macOS |
+|---|---|---|
+| Run current line or selection | `Ctrl` + `Enter` | `Cmd` + `Enter` |
+| Insert the pipe `\|>` | `Ctrl` + `Shift` + `M` | `Cmd` + `Shift` + `M` |
+| Insert `<-` | `Alt` + `-` | `Option` + `-` |
+| Restart R | `Ctrl` + `Shift` + `F10` | `Cmd` + `Shift` + `F10` |
+
+::: {.callout-tip}
+## Turn off "restore workspace"
+In RStudio: *Tools → Global Options → General*. Set **Restore .RData into
+workspace at startup** to unchecked, and **Save workspace to .RData on exit**
+to *Never*. Positron has the same settings.
+
+This forces R to start empty every time, which means your script must recreate
+everything it needs. That is exactly the discipline you want — otherwise you
+end up with analyses that only work on your machine because of an object you
+created three weeks ago and forgot about.
+:::
+
+## Step 4: Install the packages
+
+Base R is deliberately minimal. Almost everything useful comes from packages.
+Run this once in the **Console**:
+
+```{r}
+#| eval: false
+install.packages(c(
+  # Core
+  "tidyverse",   # dplyr, ggplot2, readr, tidyr, stringr, purrr and more
+  "janitor",     # cleaning column names and messy spreadsheets
+  "here",        # sane file paths
+
+  # Importing
+  "readxl",      # Excel files
+  "haven",       # Stata (.dta) and SPSS (.sav) files
+
+  # Tables and output
+  "gt",          # publication-quality tables
+  "gtsummary",   # summary tables from data or models
+  "scales",      # axis formatting: commas, percentages, currency
+
+  # Survey and spatial
+  "survey",      # complex survey designs
+  "srvyr",       # tidyverse interface to survey
+  "sf"           # spatial data and maps
+))
+```
+
+This takes a while — ten to twenty minutes on a slow connection, because
+`tidyverse` alone pulls in dozens of dependencies. Let it finish.
+
+::: {.callout-warning}
+## Install once, load every session
+`install.packages()` is like installing an app on your phone: you do it once.
+`library()` is like opening the app: you do it every session, at the top of
+every script. A very common beginner error is putting `install.packages()` at
+the top of a script, which reinstalls everything every time you run it.
+:::
+
+Check that it worked:
+
+```{r}
+#| eval: false
+library(tidyverse)
+```
+
+You should see a message listing the attached packages and a note about
+conflicts (`dplyr::filter()` masking `stats::filter()`). That message is normal
+and is not an error.
+
+## Step 5: Confirm everything works
+
+```{r}
+#| eval: false
+R.version.string          # should say 4.3.0 or higher
+packageVersion("dplyr")   # should be 1.1.0 or higher
+```
+
+Then a real test:
+
+```{r}
+#| eval: false
+library(tidyverse)
+
+tibble(
+  province = c("Punjab", "Sindh", "KP", "Balochistan"),
+  literacy = c(66.3, 61.8, 55.1, 46.0)
+) |>
+  ggplot(aes(x = reorder(province, literacy), y = literacy)) +
+  geom_col(fill = "#0f2440") +
+  coord_flip() +
+  labs(x = NULL, y = "Literacy rate (%)")
+```
+
+If a bar chart appears in the plots pane, you are fully set up.
+
+## A note on updating
+
+R itself: update once or twice a year. Major version upgrades (4.3 → 4.4) mean
+reinstalling your packages, so do it when you have a quiet afternoon, not the
+day before a deadline.
+
+Packages: `update.packages()` when something is not working as documented.
+Otherwise leave them alone during an active project. There is a whole approach
+to freezing package versions per project — the `renv` package — which
+@sec-where-next introduces once you have a reason to care.
+
+::: {.yourturn}
+**Your turn**
+
+1. Install R and one editor. Run `R.version.string` in the console.
+2. Install the packages listed above. Run `library(tidyverse)` and read the
+   startup message carefully — those conflict notes tell you which function
+   names are being overridden.
+3. Turn off workspace restoration as described.
+4. Run the bar chart. Then change the colour to `"#c9a227"` and run it again.
+   You have now edited and re-run R code, which is most of the job.
+:::

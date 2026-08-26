@@ -1,0 +1,311 @@
+# R Basics {#sec-r-basics}
+
+This chapter covers the minimum you need to read and write R comfortably. It is
+deliberately short. You do not need to master the language before doing useful
+work — you need enough vocabulary to follow the rest of the book, and the rest
+arrives as you go.
+
+## Objects and assignment
+
+R stores things in named objects. You create one with `<-`:
+
+```{r}
+population_millions <- 241.5
+country <- "Pakistan"
+```
+
+Type the name to see the value:
+
+```{r}
+population_millions
+```
+
+The keyboard shortcut for `<-` is `Alt` + `-` (`Option` + `-` on Mac). You can
+use `=` instead, and it works, but `<-` is the convention and every piece of R
+code you read will use it.
+
+Names are case-sensitive: `Population` and `population` are different objects.
+Use lowercase with underscores — `gdp_growth`, `district_name` — and your
+future self will thank you.
+
+## The four types you will actually meet
+
+```{r}
+x <- 42.7          # numeric  — any number
+y <- "Islamabad"   # character — text, always in quotes
+z <- TRUE          # logical  — TRUE or FALSE, no quotes
+w <- NA            # missing  — the absence of a value
+```
+
+Check what you have with `class()`:
+
+```{r}
+class(x)
+class(y)
+```
+
+`NA` deserves special attention because it behaves in a way that surprises
+people:
+
+```{r}
+5 + NA
+mean(c(10, 20, NA))
+```
+
+R is telling you the truth: if one value is unknown, the average is unknown.
+To skip missing values you must ask explicitly:
+
+```{r}
+mean(c(10, 20, NA), na.rm = TRUE)
+```
+
+::: {.callout-warning}
+## `na.rm = TRUE` is a decision, not a formality
+Dropping missing values changes what you are measuring. If 30% of districts
+have no poverty estimate, `mean(mpi, na.rm = TRUE)` is the average of the
+districts that reported — which may be systematically different from the ones
+that did not. Always know how many you dropped. `sum(is.na(x))` tells you.
+:::
+
+## Vectors
+
+A vector is several values of the same type, built with `c()` ("combine"):
+
+```{r}
+provinces <- c("Punjab", "Sindh", "KP", "Balochistan")
+literacy  <- c(66.3, 61.8, 55.1, 46.0)
+
+length(provinces)
+```
+
+Operations apply to the whole vector at once — this is called *vectorisation*
+and it is one of R's best features:
+
+```{r}
+literacy + 1
+literacy > 60
+```
+
+That last one returns a logical vector, which is the foundation of all
+filtering. Pick elements with square brackets:
+
+```{r}
+provinces[2]
+provinces[literacy > 60]
+```
+
+## Data frames
+
+A data frame is a table: several vectors of the same length, side by side. This
+is the object you will spend your entire R life working with.
+
+We use *tibbles*, which are data frames with better printing:
+
+```{r}
+library(tibble)
+
+pak <- tibble(
+  province = c("Punjab", "Sindh", "KP", "Balochistan"),
+  literacy = c(66.3, 61.8, 55.1, 46.0),
+  pop_m    = c(127.7, 55.7, 40.9, 14.9)
+)
+
+pak
+```
+
+Look inside with `glimpse()`, which is the function you will reach for
+constantly:
+
+```{r}
+library(dplyr)
+glimpse(pak)
+```
+
+It shows dimensions, column names, column types, and the first few values —
+usually everything you need to orient yourself in an unfamiliar dataset.
+
+Other quick views:
+
+```{r}
+names(pak)   # column names only
+nrow(pak)    # number of rows
+```
+
+Pull out a single column with `$`:
+
+```{r}
+pak$literacy
+mean(pak$literacy)
+```
+
+## Functions
+
+A function takes inputs and returns an output:
+
+```{r}
+mean(literacy)
+round(mean(literacy), 1)
+```
+
+Arguments have names. These are identical:
+
+```{r}
+#| eval: false
+round(3.14159, 2)
+round(x = 3.14159, digits = 2)
+```
+
+Naming arguments makes code clearer when there are several of them. When you
+are unsure what a function takes, ask:
+
+```{r}
+#| eval: false
+?round
+```
+
+The help page opens in the Help pane. Read the **Usage** and **Arguments**
+sections first, and scroll to the bottom for **Examples**, which are usually
+the fastest way to understand a function.
+
+## The pipe
+
+The pipe `|>` takes what is on its left and passes it as the first argument to
+what is on its right. These do the same thing:
+
+```{r}
+round(mean(literacy), 1)
+
+literacy |> mean() |> round(1)
+```
+
+For one step the pipe is not worth it. For five steps it is transformative,
+because nested function calls have to be read inside-out while pipes read
+left to right:
+
+```{r}
+#| eval: false
+# Without the pipe — read from the middle outwards
+head(arrange(filter(alif, province == "Punjab"), infrastructure_score), 10)
+
+# With the pipe — read like a sentence
+alif |>
+  filter(province == "Punjab") |>
+  arrange(infrastructure_score) |>
+  head(10)
+```
+
+The shortcut is `Ctrl` + `Shift` + `M`.
+
+::: {.callout-note}
+## `|>` and `%>%`
+You will see `%>%` in older code. It comes from the magrittr package and does
+essentially the same job. `|>` is built into R itself since version 4.1 and
+needs no package, so this book uses it throughout. If you are reading older
+material, mentally substitute one for the other.
+:::
+
+## Comments
+
+Anything after `#` is ignored by R:
+
+```{r}
+# Provincial literacy rates, PSLM 2019-20
+literacy <- c(66.3, 61.8, 55.1, 46.0)  # percent, population 10+
+```
+
+Comment *why*, not *what*. `# add one to x` next to `x + 1` is noise.
+`# 2019-20 is the last year before the base change` is worth its space.
+
+## Logical operators
+
+You will use these constantly for filtering:
+
+| Operator | Meaning |
+|---|---|
+| `==` | equal to |
+| `!=` | not equal to |
+| `>` `<` `>=` `<=` | comparisons |
+| `&` | and |
+| `\|` | or |
+| `!` | not |
+| `%in%` | is a member of |
+| `is.na()` | is missing |
+
+```{r}
+literacy > 60 & literacy < 70
+provinces %in% c("Punjab", "Sindh")
+```
+
+::: {.callout-warning}
+## `=` assigns, `==` compares
+`province = "Punjab"` tries to create something. `province == "Punjab"` asks a
+question. Mixing these up is the most common error in the first month, and the
+error message is rarely helpful about it.
+:::
+
+Note that `%in%` is much cleaner than chaining `|`:
+
+```{r}
+#| eval: false
+# Clumsy
+province == "Punjab" | province == "Sindh" | province == "KP"
+
+# Better
+province %in% c("Punjab", "Sindh", "KP")
+```
+
+## Reading error messages
+
+Errors are normal. Even experienced users generate dozens a day. Three that you
+will meet in your first week:
+
+```{r}
+#| error: true
+literacy2
+```
+
+The object does not exist. You misspelled it, or you never ran the line that
+created it, or you restarted R.
+
+```{r}
+#| error: true
+mean("hello")
+```
+
+Wrong type of input — you cannot average text.
+
+```{r}
+#| error: true
+Mean(literacy)
+```
+
+`Mean` is not `mean`. Case matters.
+
+The strategy that works: read the error out loud, find the object or function
+it names, and check that specific thing. Most errors are typos or a line you
+forgot to run.
+
+::: {.yourturn}
+**Your turn**
+
+Create a tibble of four cities with their populations in millions:
+
+| City | Population (m) |
+|---|---|
+| Karachi | 20.4 |
+| Lahore | 13.0 |
+| Faisalabad | 3.7 |
+| Rawalpindi | 2.3 |
+
+Then:
+
+1. Use `glimpse()` to inspect it.
+2. Calculate the mean population two ways — with nested functions, and with
+   the pipe.
+3. Add a logical column called `mega` that is `TRUE` where population exceeds
+   10 million. (Hint: `tibble()` lets you refer to columns you just made, or
+   use `pak$col <- ...`.)
+4. Use `[` and a logical test to extract just the names of the cities over
+   5 million.
+5. Deliberately misspell a function name and read the error message.
+:::

@@ -1,0 +1,331 @@
+# Graphics with ggplot2 {#sec-ggplot}
+
+`ggplot2` is built on one idea: a plot is a mapping from **data** to **visual
+properties**, drawn with **geometric shapes**. Once that clicks, you can build
+any chart from the same small vocabulary rather than memorising chart types.
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(scales)
+library(here)
+
+alif <- read_csv(here("data/Alifailan.csv")) |> clean_names()
+```
+
+## The grammar
+
+Every plot has three required parts:
+
+```{r}
+#| fig-height: 3.5
+ggplot(data = alif, mapping = aes(x = infrastructure_score)) +
+  geom_histogram(bins = 25)
+```
+
+- `ggplot(data = ...)` — the dataset
+- `aes(...)` — which column maps to which visual property
+- `geom_*()` — what shape to draw
+
+Layers are added with `+`, not `|>`. This trips everyone up once. The pipe
+passes data *into* a function; the plus adds a layer *onto* a plot.
+
+## Aesthetic mappings
+
+`aes()` connects columns to visual properties: `x`, `y`, `colour`, `fill`,
+`size`, `shape`, `alpha`, `linetype`.
+
+```{r}
+#| fig-height: 4
+alif |>
+  ggplot(aes(x = drinking_water, y = toilet, colour = province)) +
+  geom_point(size = 2.5, alpha = 0.8)
+```
+
+::: {.callout-warning}
+## Inside `aes()` or outside?
+Inside `aes()` means "vary this by the data". Outside means "set it to this
+fixed value".
+
+```r
+geom_point(aes(colour = province))   # colour varies by province
+geom_point(colour = "steelblue")     # every point is steelblue
+geom_point(aes(colour = "steelblue"))  # WRONG — creates a fake variable
+```
+
+That third line is a classic error. It treats `"steelblue"` as a one-level
+categorical variable, gives you a legend saying "steelblue", and colours
+everything red.
+:::
+
+## The geoms you will actually use
+
+### Bar charts
+
+`geom_col()` when you have the values already:
+
+```{r}
+#| fig-height: 3.5
+alif |>
+  summarise(mean_score = mean(infrastructure_score, na.rm = TRUE), .by = province) |>
+  ggplot(aes(x = mean_score, y = fct_reorder(province, mean_score))) +
+  geom_col(fill = "#0f2440") +
+  labs(x = "Mean infrastructure score", y = NULL)
+```
+
+`geom_bar()` when you want R to count for you:
+
+```{r}
+#| fig-height: 3.5
+alif |>
+  ggplot(aes(y = fct_infreq(province))) +
+  geom_bar(fill = "#c9a227") +
+  labs(x = "Number of districts", y = NULL)
+```
+
+Horizontal bars — `x` for the value, `y` for the category — are almost always
+better than vertical ones when the category labels are words, because the
+labels stay readable.
+
+### Scatter plots
+
+```{r}
+#| fig-height: 4
+alif |>
+  ggplot(aes(x = electricity, y = infrastructure_score)) +
+  geom_point(alpha = 0.6, colour = "#0f2440") +
+  geom_smooth(method = "lm", se = TRUE, colour = "#c9a227") +
+  labs(x = "% schools with electricity", y = "Infrastructure score")
+```
+
+When points overlap heavily, `alpha` and jitter help:
+
+```{r}
+#| eval: false
+geom_point(alpha = 0.3)
+geom_jitter(width = 0.2, height = 0)
+```
+
+### Line charts
+
+```{r}
+#| fig-height: 3.5
+cpi <- read_csv(here("data/cpi_urban_groupwise_tidy_monthly.csv"))
+
+cpi |>
+  filter(description == "General") |>
+  ggplot(aes(x = date, y = index_value)) +
+  geom_line(colour = "#0f2440", linewidth = 0.8) +
+  labs(x = NULL, y = "CPI (urban, general)")
+```
+
+Several series at once — map `colour` to the grouping variable:
+
+```{r}
+#| fig-height: 4
+cpi |>
+  filter(description %in% c("General", "Food & Non-alcoholic Bev.",
+                            "Housing, Water, Electricity, Gas & Other Fuels")) |>
+  ggplot(aes(x = date, y = index_value, colour = description)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(x = NULL, y = "Index", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+::: {.callout-note}
+## `linewidth`, not `size`
+For lines, the argument was renamed from `size` to `linewidth` in ggplot2 3.4.
+Old code using `size` still works but warns. Use `linewidth` in anything new.
+:::
+
+### Distributions
+
+```{r}
+#| fig-height: 3.5
+alif |>
+  ggplot(aes(x = infrastructure_score, fill = province)) +
+  geom_density(alpha = 0.4, colour = NA) +
+  scale_fill_brewer(palette = "Dark2") +
+  labs(x = "Infrastructure score", y = NULL, fill = NULL)
+```
+
+## Facets
+
+Faceting splits one plot into a grid of small plots, one per group. It is
+usually clearer than cramming everything into one panel with six colours.
+
+```{r}
+#| fig-height: 5
+alif |>
+  pivot_longer(c(electricity, drinking_water, toilet, boundary_wall),
+               names_to = "facility", values_to = "pct") |>
+  ggplot(aes(x = pct)) +
+  geom_histogram(bins = 20, fill = "#0f2440") +
+  facet_wrap(~ facility, scales = "free_y") +
+  labs(x = "% of schools", y = "Districts")
+```
+
+`scales = "free_y"` lets each panel set its own y-axis. Use it when the panels
+have very different magnitudes; leave it fixed when you want them comparable.
+That is a real decision — free scales can make a small difference look large.
+
+## Scales
+
+Scales control how data values become visual values. This is where you fix
+ugly axis labels.
+
+```{r}
+#| fig-height: 3.5
+alif |>
+  ggplot(aes(x = infrastructure_score / 100, y = fct_reorder(district, infrastructure_score))) +
+  geom_col(fill = "#0f2440") +
+  scale_x_continuous(labels = percent_format()) +
+  labs(x = "Infrastructure score", y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+The `scales` package gives you formatters for everything:
+
+```{r}
+#| eval: false
+scale_y_continuous(labels = comma_format())                    # 1,234,567
+scale_y_continuous(labels = percent_format())                  # 45%
+scale_y_continuous(labels = label_currency(prefix = "PKR "))   # PKR 1,200
+scale_y_continuous(labels = label_number(scale_cut = cut_short_scale()))  # 1.2M
+scale_x_date(date_breaks = "2 years", date_labels = "%Y")
+```
+
+Colour scales:
+
+```{r}
+#| eval: false
+scale_colour_brewer(palette = "Dark2")        # categorical
+scale_fill_viridis_c()                        # continuous, colourblind-safe
+scale_fill_gradient2(low = "#b3541e", mid = "white", high = "#0f2440",
+                     midpoint = 0)            # diverging
+scale_colour_manual(values = c(Punjab = "#0f2440", Sindh = "#c9a227"))
+```
+
+::: {.callout-tip}
+## Choose colour deliberately
+Use a **sequential** scale for quantities that run low to high, a **diverging**
+scale when there is a meaningful midpoint (change, surplus/deficit), and a
+**categorical** palette for unordered groups. Viridis palettes are readable for
+colourblind viewers and in greyscale, which matters if your report gets printed.
+:::
+
+## Labels and themes
+
+Never publish a chart with `infrastructure_score` on the axis.
+
+```{r}
+#| fig-height: 4
+alif |>
+  summarise(mean_score = mean(infrastructure_score, na.rm = TRUE), .by = province) |>
+  ggplot(aes(x = mean_score, y = fct_reorder(province, mean_score))) +
+  geom_col(fill = "#0f2440") +
+  labs(
+    title    = "School infrastructure varies sharply across provinces",
+    subtitle = "Mean district infrastructure score, 2016",
+    x        = "Mean score (0-100)",
+    y        = NULL,
+    caption  = "Source: Alif Ailaan district education rankings."
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+Make the title the **finding**, not the description. "School infrastructure
+varies sharply across provinces" tells the reader what to see. "Infrastructure
+score by province" makes them work it out.
+
+Built-in themes worth knowing: `theme_minimal()`, `theme_bw()`,
+`theme_classic()`, `theme_void()` for maps.
+
+## A house theme
+
+Set it once at the top of your script and every chart inherits it:
+
+```{r}
+theme_d4d <- function(base_size = 12) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", colour = "#0f2440", size = rel(1.2)),
+      plot.subtitle    = element_text(colour = "grey35"),
+      plot.caption     = element_text(colour = "grey45", size = rel(0.8), hjust = 0),
+      axis.title       = element_text(colour = "grey25"),
+      panel.grid.minor = element_blank(),
+      legend.position  = "bottom"
+    )
+}
+
+theme_set(theme_d4d())
+```
+
+```{r}
+#| fig-height: 4
+alif |>
+  ggplot(aes(x = drinking_water, y = infrastructure_score, colour = province)) +
+  geom_point(size = 2, alpha = 0.8) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(
+    title = "Drinking water provision tracks overall infrastructure",
+    x = "% schools with drinking water", y = "Infrastructure score", colour = NULL
+  )
+```
+
+## Saving
+
+```{r}
+#| eval: false
+ggsave(
+  here("output/figures/province_scores.png"),
+  width = 8, height = 5, dpi = 300, bg = "white"
+)
+```
+
+`ggsave()` saves the last plot by default, or pass one explicitly. Set `width`
+and `height` in inches — this controls the *relative* size of text, so if your
+labels look too big, make the figure bigger rather than shrinking the font.
+
+Use `.png` at 300 dpi for documents, `.svg` or `.pdf` for anything that might
+be scaled up.
+
+## Common problems
+
+**Overlapping x labels:**
+
+```{r}
+#| eval: false
+theme(axis.text.x = element_text(angle = 45, hjust = 1))
+# or better: swap the axes so labels run horizontally
+```
+
+**Categories in alphabetical order:** use `fct_reorder(cat, value)` to sort by
+value, or `fct_infreq(cat)` to sort by frequency.
+
+**Legend in the way:**
+
+```{r}
+#| eval: false
+theme(legend.position = "bottom")   # or "none" to remove
+```
+
+**Too many colours:** more than about seven categories and nobody can match
+the legend to the lines. Facet instead, or highlight two series and grey out
+the rest.
+
+::: {.yourturn}
+**Your turn**
+
+1. Make a horizontal bar chart of the ten districts with the lowest
+   `toilet` coverage, coloured by province.
+2. Plot `electricity` against `drinking_water`, one facet per province, with a
+   linear fit in each. Which province shows the weakest relationship?
+3. Take the CPI data and plot the "General" index alongside "Food &
+   Non-alcoholic Bev." Add a title stating the finding.
+4. Build your own theme function, changing at least three elements from
+   `theme_d4d()`. Apply it with `theme_set()`.
+5. Save your best chart as a 300 dpi PNG sized 7 × 4.5 inches. Open the file
+   and check the text is legible.
+:::
